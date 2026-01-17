@@ -1,0 +1,115 @@
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../services/collection_service.dart';
+
+final collectionServiceProvider = Provider<CollectionService>((ref) {
+  return CollectionService();
+});
+
+final collectionDetailProvider = AutoDisposeAsyncNotifierProviderFamily<
+    CollectionDetailController,
+    CollectionDetailState,
+    String>(CollectionDetailController.new);
+
+class CollectionDetailController
+    extends AutoDisposeFamilyAsyncNotifier<CollectionDetailState, String> {
+  late final CollectionService _service;
+  late String _collectionId;
+
+  @override
+  FutureOr<CollectionDetailState> build(String collectionId) async {
+    _service = ref.watch(collectionServiceProvider);
+    _collectionId = collectionId;
+
+    final detail = await _service.fetchCollectionDetail(
+      collectionId: _collectionId,
+    );
+
+    return CollectionDetailState(
+      detail: detail,
+      selectedCategory: 'All',
+    );
+  }
+
+  void selectCategory(String category) {
+    final current = state.valueOrNull;
+    if (current == null || current.selectedCategory == category) {
+      return;
+    }
+    state = AsyncData(current.copyWith(selectedCategory: category));
+  }
+
+  Future<void> refresh() async {
+    final previousSelected = state.valueOrNull?.selectedCategory ?? 'All';
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final detail = await _service.fetchCollectionDetail(
+        collectionId: _collectionId,
+      );
+      final normalizedSelected = previousSelected == 'All' ||
+              detail.categories.contains(previousSelected)
+          ? previousSelected
+          : 'All';
+      return CollectionDetailState(
+        detail: detail,
+        selectedCategory: normalizedSelected,
+      );
+    });
+  }
+}
+
+class CollectionDetailState {
+  final CollectionDetail detail;
+  final String selectedCategory;
+
+  const CollectionDetailState({
+    required this.detail,
+    required this.selectedCategory,
+  });
+
+  List<String> get categories {
+    final ordered = <String>['All'];
+    for (final category in detail.categories) {
+      if (!ordered.contains(category)) {
+        ordered.add(category);
+      }
+    }
+    return ordered;
+  }
+
+  Iterable<String> get visibleCategories {
+    if (selectedCategory == 'All') {
+      return detail.categories;
+    }
+    return detail.categories.where((category) => category == selectedCategory);
+  }
+
+  List<CollectionItem> itemsForCategory(String category) {
+    if (category == 'All') {
+      return detail.items;
+    }
+    return detail.items
+        .where((item) => item.category.toLowerCase() == category.toLowerCase())
+        .toList();
+  }
+
+  int itemCountFor(String category) {
+    if (category == 'All') {
+      return detail.items.length;
+    }
+    return detail.items
+        .where((item) => item.category.toLowerCase() == category.toLowerCase())
+        .length;
+  }
+
+  CollectionDetailState copyWith({
+    CollectionDetail? detail,
+    String? selectedCategory,
+  }) {
+    return CollectionDetailState(
+      detail: detail ?? this.detail,
+      selectedCategory: selectedCategory ?? this.selectedCategory,
+    );
+  }
+}

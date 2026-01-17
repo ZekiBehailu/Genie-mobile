@@ -1,0 +1,38 @@
+# Production-ready analysis options with very_good_analysis
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/generated/**"
+    - "build/**"
+
+  errors:
+    # Treat certain warnings as errors in production
+    invalid_annotation_target: ignore
+    depend_on_referenced_packages: ignore # We use http_parser from http
+
+  strong-mode:
+    implicit-casts: false
+    implicit-dynamic: false
+
+linter:
+  rules:
+    # Disable rules that conflict with current codebase
+    avoid_print: false # We use print for debug logging
+    public_member_api_docs: false # Documentation in progress
+    lines_longer_than_80_chars: false # Allow longer lines for readability
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
+    sort_constructors_first: true
+    always_declare_return_types: true
+    avoid_dynamic_calls: true
+    avoid_slow_async_io: true
+    cancel_subscriptions: true
+    close_sinks: true
+    prefer_relative_imports: false
+    unnecessary_await_in_return: true
+    use_build_context_synchronously: true
