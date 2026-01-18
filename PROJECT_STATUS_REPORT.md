@@ -33,7 +33,17 @@ The Genie Mobile app is a Flutter-based mobile application that's functional and
    - Solution: Standardized error handling and fixed API field requirements
    - Impact: More reliable app behavior, clearer error messages for users
 
-4. **Fixed Asset Loading**
+4. **Fixed List Creation/Editing API Errors**
+   - Problem: Creating and editing lists failed with "property description should not exist" errors
+   - Solution: Removed unsupported "description" field from list creation/update requests
+   - Impact: Users can now successfully create and edit lists without errors
+
+5. **Fixed Product Update API Errors**
+   - Problem: Updating products failed with multiple field rejection errors (url, imageUrl, price, category, description)
+   - Solution: Removed all unsupported fields from product update requests - API only accepts "title" field
+   - Impact: Users can now successfully update product titles without errors
+
+6. **Fixed Asset Loading**
    - Problem: Some images weren't loading properly
    - Solution: Improved image loading with better error handling and placeholders
    - Impact: App displays content properly even when images fail to load
@@ -54,6 +64,23 @@ The Genie Mobile app is a Flutter-based mobile application that's functional and
    - Created unit tests for critical error handling logic
    - All tests passing
    - Foundation for future testing
+
+### ✅ Platform & Build System Upgrades
+
+1. **Migrated to Latest Flutter Build Tools**
+   - Upgraded Android Gradle Plugin: 8.1.4 → 8.9.1 (latest stable)
+   - Upgraded Kotlin: 1.7.10 → 2.1.0 (major version update)
+   - Upgraded Gradle Wrapper: → 8.11.1 (latest stable)
+   - Migrated build configuration from Groovy to Kotlin DSL (modern standard)
+   - Updated Java configuration to Java 21 (required for Kotlin 2.1.0 compatibility)
+   - Impact: Better build performance, latest security patches, future-proof compatibility
+
+2. **Updated Flutter Packages**
+   - Upgraded image_picker: ^1.0.5 → ^1.1.0 (bug fixes and improvements)
+   - Added logger: ^2.0.0 (structured logging to replace print statements)
+   - Added flutter_dotenv: ^5.1.0 (environment configuration management)
+   - Added sentry_flutter: ^8.0.0 (crash reporting - ready for integration)
+   - Impact: Better image handling, production-ready logging, improved configuration management
 
 ---
 
