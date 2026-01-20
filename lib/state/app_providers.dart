@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'app_providers.g.dart';
 
 /// Global app providers for state management
 /// This file contains all the main providers used throughout the app
 
 /// Theme mode provider (light/dark mode)
-final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
+@riverpod
+class ThemeModeNotifier extends _$ThemeModeNotifier {
+  @override
+  ThemeMode build() => ThemeMode.system;
+
+  void setThemeMode(ThemeMode mode) => state = mode;
+}
 
 /// App state provider for overall app status
-final appStateProvider =
-    StateNotifierProvider<AppStateNotifier, AppState>((ref) {
-  return AppStateNotifier();
-});
-
-/// App state notifier
-class AppStateNotifier extends StateNotifier<AppState> {
-  AppStateNotifier() : super(const AppState());
+@riverpod
+class AppStateNotifier extends _$AppStateNotifier {
+  @override
+  AppState build() => const AppState();
 
   void setLoading(bool loading) {
     state = state.copyWith(isLoading: loading);
