@@ -1,9 +1,11 @@
 import 'dart:io';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/errors.dart';
 import '../data/models/user_model.dart';
 import '../data/services/user_service.dart';
 import '../data/services/auth_service.dart';
+
+part 'user_providers.g.dart';
 
 /// User state model with comprehensive state management
 class UserState {
@@ -401,11 +403,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
   }
 }
 
-/// User state provider
-final userStateProvider =
-    StateNotifierProvider<UserStateNotifier, UserState>((ref) {
-  return UserStateNotifier();
-});
+// User state provider is now generated automatically by @riverpod
 
 /// Current user provider
 final currentUserProvider = Provider<UserModel?>((ref) {
