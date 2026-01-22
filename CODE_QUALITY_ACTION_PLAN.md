@@ -169,7 +169,7 @@ This will fix:
 ### High Priority (Post-Launch)
 - [x] Convert relative imports (333 instances) ✅ **COMPLETED** - Already using package imports
 - [x] Add exception types (240 instances) ✅ **COMPLETED** - January 17, 2026
-- [ ] Fix void async (68 instances) - **NEXT**
+- [x] Fix void async (68 instances) ✅ **COMPLETED** - Already using Future<void> or main() exception
 
 ### Medium Priority (Ongoing)
 - [ ] Fix deprecated APIs (50 instances)
