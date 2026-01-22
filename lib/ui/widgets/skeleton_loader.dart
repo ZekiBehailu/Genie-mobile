@@ -5,9 +5,7 @@ import 'package:genie_mobile/core/theme.dart';
 /// Provides shimmer effect for better UX
 class SkeletonLoader extends StatefulWidget {
   const SkeletonLoader({
-    super.key,
-    required this.width,
-    required this.height,
+    required this.width, required this.height, super.key,
     this.borderRadius,
   });
   final double width;

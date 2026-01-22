@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Service for getting share links for collections
 class CollectionShareService {
@@ -19,7 +19,7 @@ class CollectionShareService {
   /// Get collection share link
   static Future<String> getShareLink(String collectionId) async {
     AppLogger.d(
-        '[COLLECTION_SHARE] Getting share link for collection: $collectionId');
+        '[COLLECTION_SHARE] Getting share link for collection: $collectionId',);
 
     try {
       final token = await _getSessionToken();
@@ -50,16 +50,16 @@ class CollectionShareService {
           return shareLink;
         }
         throw const HttpException(
-            'Share link not available for this collection.');
+            'Share link not available for this collection.',);
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
         AppLogger.w(
-            '[COLLECTION_SHARE] 401 Unauthorized - Attempting token refresh...');
+            '[COLLECTION_SHARE] 401 Unauthorized - Attempting token refresh...',);
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[COLLECTION_SHARE] Token refresh successful! Retrying request...');
+              '[COLLECTION_SHARE] Token refresh successful! Retrying request...',);
           // Retry the request with new token
           return await getShareLink(collectionId);
         } else {
@@ -72,13 +72,13 @@ class CollectionShareService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } catch (e) {
-      throw HttpException('Error getting share link: ${e}');
+      throw HttpException('Error getting share link: $e');
     }
   }
 }

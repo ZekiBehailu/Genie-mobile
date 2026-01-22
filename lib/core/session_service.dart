@@ -65,7 +65,7 @@ class SessionService {
       // No logging for routine session save - only log errors
     } on Exception catch (e, stackTrace) {
       AppLogger.e('[SESSION_SERVICE] Error saving session: $e', e, stackTrace);
-      throw Exception('Failed to save session: ${e}');
+      throw Exception('Failed to save session: $e');
     }
   }
 
@@ -78,8 +78,8 @@ class SessionService {
       // No logging for routine session clear - only log errors
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[SESSION_SERVICE] Error clearing session: $e', e, stackTrace);
-      throw Exception('Failed to clear session: ${e}');
+          '[SESSION_SERVICE] Error clearing session: $e', e, stackTrace,);
+      throw Exception('Failed to clear session: $e');
     }
   }
 
@@ -111,12 +111,12 @@ class SessionService {
         return true;
       } else {
         AppLogger.w(
-            '[SESSION_SERVICE] Token refresh failed - user needs to login');
+            '[SESSION_SERVICE] Token refresh failed - user needs to login',);
         return false;
       }
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[SESSION_SERVICE] Error restoring session: $e', e, stackTrace);
+          '[SESSION_SERVICE] Error restoring session: $e', e, stackTrace,);
       return false;
     }
   }
@@ -189,7 +189,7 @@ class SessionNotifier extends Notifier<SessionState> {
       // No logging for routine session load - only log errors
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[SESSION_NOTIFIER] Error loading session: $e', e, stackTrace);
+          '[SESSION_NOTIFIER] Error loading session: $e', e, stackTrace,);
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -238,7 +238,7 @@ class SessionNotifier extends Notifier<SessionState> {
       state = const SessionState();
 
       AppLogger.i(
-          '[SESSION_NOTIFIER] User logged out'); // Critical event - keep
+          '[SESSION_NOTIFIER] User logged out',); // Critical event - keep
     } on Exception catch (e, stackTrace) {
       AppLogger.e('[SESSION_NOTIFIER] Logout error: $e', e, stackTrace);
       state = state.copyWith(
@@ -269,7 +269,7 @@ class SessionNotifier extends Notifier<SessionState> {
       // No logging for routine reload - only log errors
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[SESSION_NOTIFIER] Error reloading session: $e', e, stackTrace);
+          '[SESSION_NOTIFIER] Error reloading session: $e', e, stackTrace,);
       // Don't update state on error, keep current state
     }
   }
@@ -300,12 +300,12 @@ class SessionNotifier extends Notifier<SessionState> {
         // Session could not be restored
         state = const SessionState();
         AppLogger.w(
-            '[SESSION_NOTIFIER] Session restore failed - user needs to login');
+            '[SESSION_NOTIFIER] Session restore failed - user needs to login',);
         return false;
       }
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[SESSION_NOTIFIER] Error during session restore: $e', e, stackTrace);
+          '[SESSION_NOTIFIER] Error during session restore: $e', e, stackTrace,);
 
       state = state.copyWith(
         isLoading: false,

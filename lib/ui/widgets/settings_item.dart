@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 
 class SettingsItem extends StatelessWidget {
   const SettingsItem({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.onTap,
+    required this.icon, required this.title, required this.onTap, super.key,
     this.showDivider = true,
   });
   final IconData icon;

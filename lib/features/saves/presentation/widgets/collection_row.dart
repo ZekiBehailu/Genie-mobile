@@ -7,17 +7,13 @@
 library;
 
 import 'package:flutter/material.dart';
-
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
 import 'package:genie_mobile/features/saves/presentation/widgets/collage_card.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
 
 class CollectionRow extends StatelessWidget {
   const CollectionRow({
-    super.key,
-    required this.collection,
-    required this.onSeeAll,
-    required this.onCardTap,
+    required this.collection, required this.onSeeAll, required this.onCardTap, super.key,
   });
   final CollectionSection collection;
   final VoidCallback onSeeAll;

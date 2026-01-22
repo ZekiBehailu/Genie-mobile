@@ -4,8 +4,8 @@ import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/data/services/user_service.dart';
 import 'package:genie_mobile/ui/widgets/add_address_popup.dart';
-import 'package:genie_mobile/ui/widgets/edit_address_popup.dart';
 import 'package:genie_mobile/ui/widgets/delete_address_popup.dart';
+import 'package:genie_mobile/ui/widgets/edit_address_popup.dart';
 
 class SavedAddressesPopup extends StatefulWidget {
   const SavedAddressesPopup({
@@ -514,7 +514,7 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
     } catch (e, stackTrace) {
       // Handle any other exceptions
       AppLogger.e(
-          '[SAVED_ADDRESSES_POPUP] Unexpected error: $e', e, stackTrace);
+          '[SAVED_ADDRESSES_POPUP] Unexpected error: $e', e, stackTrace,);
 
       if (mounted) {
         setState(() {

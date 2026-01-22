@@ -10,9 +10,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/features/saves/domain/sort_option.dart';
 import 'package:genie_mobile/features/saves/application/sort_provider.dart';
+import 'package:genie_mobile/features/saves/domain/sort_option.dart';
 
 class SortSheet extends ConsumerWidget {
   const SortSheet({super.key});

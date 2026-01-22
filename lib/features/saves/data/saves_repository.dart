@@ -11,8 +11,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/saves/data/api_saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 abstract class SavesRepository {
   Future<List<CollectionSection>> fetchHomeCollections({
@@ -146,7 +146,7 @@ class MockSavesRepository implements SavesRepository {
     }
 
     // Apply sorting if provided
-    var sortedCollections = List<CollectionSection>.from(_mockCollections);
+    final sortedCollections = List<CollectionSection>.from(_mockCollections);
     if (sort != null) {
       switch (sort) {
         case 'title_asc':
@@ -235,7 +235,7 @@ class MockSavesRepository implements SavesRepository {
 
   @override
   Future<CollectionSummary> createCollection(String title,
-      {String? privacy}) async {
+      {String? privacy,}) async {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 500));
 

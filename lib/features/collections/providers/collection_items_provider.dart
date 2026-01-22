@@ -1,9 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod/src/providers/async_notifier.dart';
-
 import 'package:genie_mobile/features/collections/services/collection_items_service.dart';
+import 'package:riverpod/src/providers/async_notifier.dart';
 
 final collectionItemsServiceProvider = Provider<CollectionItemsService>((ref) {
   return CollectionItemsService();
@@ -37,7 +37,7 @@ class ListItemsController extends AsyncNotifier<ListItemsResponse> {
     _service = ref.watch(collectionItemsServiceProvider);
 
     debugPrint(
-        '🔨 [LIST_ITEMS_PROVIDER] Building provider for listId: $_listId');
+        '🔨 [LIST_ITEMS_PROVIDER] Building provider for listId: $_listId',);
     debugPrint('   Key: $_key');
     final result = await _service.fetchListItems(
       listId: _listId,

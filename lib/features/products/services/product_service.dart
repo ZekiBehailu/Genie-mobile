@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
@@ -10,6 +8,7 @@ import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Product service for handling product CRUD operations
 class ProductService {
@@ -29,7 +28,7 @@ class ProductService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_productsEndpoint/single/$productId');
+          '${AppConstants.baseUrl}/$_productsEndpoint/single/$productId',);
 
       final response = await http.get(
         url,
@@ -94,16 +93,16 @@ class ProductService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
-          '[PRODUCT_SERVICE] Error fetching product: $e', e, stackTrace);
-      throw HttpException('Error fetching product: ${e}');
+          '[PRODUCT_SERVICE] Error fetching product: $e', e, stackTrace,);
+      throw HttpException('Error fetching product: $e');
     }
   }
 
@@ -146,7 +145,7 @@ class ProductService {
       final uri = Uri.tryParse(normalizedUrl);
       if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
         throw const HttpException(
-            'Invalid URL format. Please provide a valid URL.');
+            'Invalid URL format. Please provide a valid URL.',);
       }
 
       // Use /api/items/create which handles scraping automatically
@@ -194,7 +193,7 @@ class ProductService {
           data = jsonDecode(response.body) as Map<String, dynamic>;
         } on Exception catch (e, stackTrace) {
           AppLogger.e('[PRODUCT_SERVICE] Failed to parse response JSON: $e', e,
-              stackTrace);
+              stackTrace,);
           throw const HttpException('Invalid response format from server.');
         }
 
@@ -208,15 +207,15 @@ class ProductService {
 
         if (itemId == null || itemId.isEmpty) {
           AppLogger.e(
-              '[PRODUCT_SERVICE] Missing product ID in response. Available keys: ${itemData.keys.toList()}');
+              '[PRODUCT_SERVICE] Missing product ID in response. Available keys: ${itemData.keys.toList()}',);
           throw const HttpException(
-              'Product ID is missing in response. Unable to fetch product data.');
+              'Product ID is missing in response. Unable to fetch product data.',);
         }
         if (itemTitle == null || itemTitle.isEmpty) {
           AppLogger.e(
-              '[PRODUCT_SERVICE] Missing product title in response. Available keys: ${itemData.keys.toList()}');
+              '[PRODUCT_SERVICE] Missing product title in response. Available keys: ${itemData.keys.toList()}',);
           throw const HttpException(
-              'Product title is missing in response. Unable to fetch product data.');
+              'Product title is missing in response. Unable to fetch product data.',);
         }
 
         // Parse image using ImageUtils helper
@@ -276,15 +275,15 @@ class ProductService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[PRODUCT_SERVICE] Error adding product: $e', e, stackTrace);
-      throw HttpException('Error adding product: ${e}');
+      throw HttpException('Error adding product: $e');
     }
   }
 
@@ -305,7 +304,7 @@ class ProductService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_productsEndpoint/update/$productId');
+          '${AppConstants.baseUrl}/$_productsEndpoint/update/$productId',);
 
       final requestBody = <String, dynamic>{};
 
@@ -399,16 +398,16 @@ class ProductService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
-          '[PRODUCT_SERVICE] Error updating product: $e', e, stackTrace);
-      throw HttpException('Error updating product: ${e}');
+          '[PRODUCT_SERVICE] Error updating product: $e', e, stackTrace,);
+      throw HttpException('Error updating product: $e');
     }
   }
 
@@ -421,7 +420,7 @@ class ProductService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_productsEndpoint/delete/$productId');
+          '${AppConstants.baseUrl}/$_productsEndpoint/delete/$productId',);
 
       final response = await http.delete(
         url,
@@ -452,14 +451,14 @@ class ProductService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
-          '[PRODUCT_SERVICE] Error deleting product: $e', e, stackTrace);
-      throw HttpException('Error deleting product: ${e}');
+          '[PRODUCT_SERVICE] Error deleting product: $e', e, stackTrace,);
+      throw HttpException('Error deleting product: $e');
     }
   }
 
@@ -476,7 +475,7 @@ class ProductService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_productsEndpoint/move/single/$productId/$targetListId');
+          '${AppConstants.baseUrl}/$_productsEndpoint/move/single/$productId/$targetListId',);
 
       final requestBody = <String, dynamic>{};
 
@@ -518,13 +517,13 @@ class ProductService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[PRODUCT_SERVICE] Error moving product: $e', e, stackTrace);
-      throw HttpException('Error moving product: ${e}');
+      throw HttpException('Error moving product: $e');
     }
   }
 
@@ -545,7 +544,7 @@ class ProductService {
 
       // Use affiliate-links endpoint as per API docs: POST /api/affiliate-links/create/{itemId}
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/api/affiliate-links/create/$productId');
+          '${AppConstants.baseUrl}/api/affiliate-links/create/$productId',);
 
       // API expects UTM parameters in request body
       final requestBody = {
@@ -592,18 +591,18 @@ class ProductService {
         }
       } else {
         throw HttpException(
-            'Failed to add affiliate UTMs: ${response.statusCode}');
+            'Failed to add affiliate UTMs: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
-          '[PRODUCT_SERVICE] Error adding affiliate UTMs: $e', e, stackTrace);
-      throw HttpException('Error adding affiliate UTMs: ${e}');
+          '[PRODUCT_SERVICE] Error adding affiliate UTMs: $e', e, stackTrace,);
+      throw HttpException('Error adding affiliate UTMs: $e');
     }
   }
 
@@ -703,20 +702,20 @@ class ProductService {
         }
       } else {
         throw HttpException(
-            'Failed to search products: ${response.statusCode}');
+            'Failed to search products: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
-          '[PRODUCT_SERVICE] Error searching products: $e', e, stackTrace);
-      throw HttpException('Error searching products: ${e}');
+          '[PRODUCT_SERVICE] Error searching products: $e', e, stackTrace,);
+      throw HttpException('Error searching products: $e');
     }
   }
 }

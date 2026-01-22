@@ -7,8 +7,7 @@ import 'package:genie_mobile/data/services/user_service.dart';
 
 class DeleteAddressPopup extends StatefulWidget {
   const DeleteAddressPopup({
-    super.key,
-    required this.address,
+    required this.address, super.key,
   });
   final Address address;
 

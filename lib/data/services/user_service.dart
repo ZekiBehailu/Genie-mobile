@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart'; // For MediaType
 
+import 'package:flutter/foundation.dart';
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart'; // For MediaType
 
 /// User service for API operations
 class UserService {
@@ -27,13 +27,13 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         return null;
       }
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me');
@@ -50,7 +50,7 @@ class UserService {
       ).timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
 
       if (response.statusCode == 200) {
         AppLogger.i('[USER_SERVICE] User profile fetched successfully!');
@@ -63,7 +63,7 @@ class UserService {
 
         if (kDebugMode) {
           AppLogger.d(
-              '[USER_SERVICE] User: ${user.fullName} (${user.displayUsername})');
+              '[USER_SERVICE] User: ${user.fullName} (${user.displayUsername})',);
           AppLogger.d('[USER_SERVICE] Email: ${user.email}');
           AppLogger.d('[USER_SERVICE] Addresses: ${user.addresses.length}');
         }
@@ -71,30 +71,30 @@ class UserService {
         return user;
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying user profile fetch...');
+              '[USER_SERVICE] Token refresh successful! Retrying user profile fetch...',);
           // Retry the API call with new token
           return await getCurrentUser();
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           return null;
         }
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server temporarily unavailable. Please try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to load user profile. Status: ${response.statusCode}',
         );
@@ -106,7 +106,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -120,7 +120,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to load user profile: ${e}');
+      throw HttpException('Failed to load user profile: $e');
     }
   }
 
@@ -143,7 +143,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -151,7 +151,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me');
@@ -182,7 +182,7 @@ class UserService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
 
       if (response.statusCode == 200) {
         AppLogger.i('[USER_SERVICE] Profile updated successfully!');
@@ -202,14 +202,14 @@ class UserService {
         return updatedUser;
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying profile update...');
+              '[USER_SERVICE] Token refresh successful! Retrying profile update...',);
           // Retry the API call with new token
           return await updateUserProfile(
             firstName: firstName,
@@ -218,7 +218,7 @@ class UserService {
           );
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
@@ -230,13 +230,13 @@ class UserService {
         throw HttpException(errorMessage);
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to update profile. Status: ${response.statusCode}',
         );
@@ -248,7 +248,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -262,7 +262,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to update profile: ${e}');
+      throw HttpException('Failed to update profile: $e');
     }
   }
 
@@ -279,7 +279,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -287,7 +287,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/avatar');
@@ -315,7 +315,7 @@ class UserService {
       request.files.add(multipartFile);
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] File added: ${multipartFile.filename} (${multipartFile.length} bytes)');
+            '[USER_SERVICE] File added: ${multipartFile.filename} (${multipartFile.length} bytes)',);
       }
 
       // Send request with timeout
@@ -327,7 +327,7 @@ class UserService {
       // Get response body
       final responseBody = await streamedResponse.stream.bytesToString();
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${streamedResponse.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${streamedResponse.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[USER_SERVICE] Response Body: $responseBody');
       }
@@ -349,36 +349,36 @@ class UserService {
         }
       } else if (streamedResponse.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying avatar upload...');
+              '[USER_SERVICE] Token refresh successful! Retrying avatar upload...',);
           // Retry the API call with new token
           return await uploadAvatar(imageFile);
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (streamedResponse.statusCode == 400) {
         AppLogger.e(
-            '[USER_SERVICE] Bad Request - Status: ${streamedResponse.statusCode}');
+            '[USER_SERVICE] Bad Request - Status: ${streamedResponse.statusCode}',);
         throw const HttpException(
           'Invalid file. Please upload a valid image.',
         );
       } else if (streamedResponse.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${streamedResponse.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${streamedResponse.statusCode}',);
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${streamedResponse.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${streamedResponse.statusCode}',);
         throw HttpException(
           'Failed to upload avatar. Status: ${streamedResponse.statusCode}',
         );
@@ -390,7 +390,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -409,7 +409,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to upload avatar: ${e}');
+      throw HttpException('Failed to upload avatar: $e');
     }
   }
 
@@ -438,7 +438,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -446,7 +446,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       // Prepare request body
@@ -483,7 +483,7 @@ class UserService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
       }
@@ -491,7 +491,7 @@ class UserService {
       // If 404, try the alternative endpoint
       if (response.statusCode == 404) {
         AppLogger.w(
-            '[USER_SERVICE] 404 on /me/address, trying /me/add-address...');
+            '[USER_SERVICE] 404 on /me/address, trying /me/add-address...',);
         url =
             Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/add-address');
         AppLogger.d('[USER_SERVICE] Request URL (fallback): $url');
@@ -509,10 +509,10 @@ class UserService {
             .timeout(AppConstants.apiTimeout);
 
         AppLogger.d(
-            '[USER_SERVICE] Response Status Code (fallback): ${response.statusCode}');
+            '[USER_SERVICE] Response Status Code (fallback): ${response.statusCode}',);
         if (kDebugMode) {
           AppLogger.d(
-              '[USER_SERVICE] Response Body (fallback): ${response.body}');
+              '[USER_SERVICE] Response Body (fallback): ${response.body}',);
         }
       }
 
@@ -523,7 +523,7 @@ class UserService {
         final updatedUser = UserModel.fromJson(data);
 
         AppLogger.i(
-            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses',);
 
         return updatedUser;
       } else if (response.statusCode == 201) {
@@ -537,19 +537,19 @@ class UserService {
         final updatedUser = UserModel.fromJson(data);
 
         AppLogger.i(
-            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses',);
 
         return updatedUser;
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying add address...');
+              '[USER_SERVICE] Token refresh successful! Retrying add address...',);
           // Retry the API call with new token
           return await addUserAddress(
             title: title,
@@ -563,12 +563,12 @@ class UserService {
           );
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
         AppLogger.e(
-            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}',);
         if (kDebugMode) {
           AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
         }
@@ -594,13 +594,13 @@ class UserService {
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to add address. Status: ${response.statusCode}',
         );
@@ -612,7 +612,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -631,7 +631,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to add address: ${e}');
+      throw HttpException('Failed to add address: $e');
     }
   }
 
@@ -662,7 +662,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -670,7 +670,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse(
@@ -708,7 +708,7 @@ class UserService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
       }
@@ -720,19 +720,19 @@ class UserService {
         final updatedUser = UserModel.fromJson(data);
 
         AppLogger.i(
-            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses',);
 
         return updatedUser;
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying update address...');
+              '[USER_SERVICE] Token refresh successful! Retrying update address...',);
           // Retry the API call with new token
           return await updateUserAddress(
             addressId: addressId,
@@ -747,12 +747,12 @@ class UserService {
           );
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
         AppLogger.e(
-            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}',);
         if (kDebugMode) {
           AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
         }
@@ -773,7 +773,7 @@ class UserService {
         }
       } else if (response.statusCode == 404) {
         AppLogger.e(
-            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}',);
         throw const HttpException(
           'Address not found.',
         );
@@ -784,13 +784,13 @@ class UserService {
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to update address. Status: ${response.statusCode}',
         );
@@ -802,7 +802,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -821,7 +821,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to update address: ${e}');
+      throw HttpException('Failed to update address: $e');
     }
   }
 
@@ -838,7 +838,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -846,7 +846,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse(
@@ -865,7 +865,7 @@ class UserService {
       ).timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
 
       if (response.statusCode == 200) {
         AppLogger.i('[USER_SERVICE] Address deleted successfully!');
@@ -877,55 +877,55 @@ class UserService {
         final updatedUser = UserModel.fromJson(data);
 
         AppLogger.i(
-            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses remaining');
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses remaining',);
 
         return updatedUser;
       } else if (response.statusCode == 204) {
         // Some APIs return 204 No Content for successful deletion
         AppLogger.i(
-            '[USER_SERVICE] Address deleted successfully (204 No Content)!');
+            '[USER_SERVICE] Address deleted successfully (204 No Content)!',);
 
         // Since there's no body, we need to fetch the updated user
         AppLogger.d('[USER_SERVICE] Fetching updated user profile...');
         return await getCurrentUser();
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying delete address...');
+              '[USER_SERVICE] Token refresh successful! Retrying delete address...',);
           // Retry the API call with new token
           return await deleteUserAddress(addressId);
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
         AppLogger.e(
-            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}',);
         throw const HttpException(
           'Invalid address ID.',
         );
       } else if (response.statusCode == 404) {
         AppLogger.e(
-            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}',);
         throw const HttpException(
           'Address not found or already deleted.',
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to delete address. Status: ${response.statusCode}',
         );
@@ -937,7 +937,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -956,7 +956,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to delete address: ${e}');
+      throw HttpException('Failed to delete address: $e');
     }
   }
 
@@ -973,7 +973,7 @@ class UserService {
 
       if (token == null) {
         AppLogger.w(
-            '[USER_SERVICE] No session token found - user needs to login');
+            '[USER_SERVICE] No session token found - user needs to login',);
         throw const HttpException(
           'User not authenticated. Please login again.',
         );
@@ -981,7 +981,7 @@ class UserService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...',);
       }
 
       final url = Uri.parse(
@@ -1000,7 +1000,7 @@ class UserService {
       ).timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
       }
@@ -1015,29 +1015,29 @@ class UserService {
         final defaultCount =
             updatedUser.addresses.where((addr) => addr.isDefault).length;
         AppLogger.i(
-            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses ($defaultCount default)');
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses ($defaultCount default)',);
 
         return updatedUser;
       } else if (response.statusCode == 401) {
         AppLogger.w(
-            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...',);
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           AppLogger.i(
-              '[USER_SERVICE] Token refresh successful! Retrying set default address...');
+              '[USER_SERVICE] Token refresh successful! Retrying set default address...',);
           // Retry the API call with new token
           return await setDefaultAddress(addressId);
         } else {
           AppLogger.e(
-              '[USER_SERVICE] Token refresh failed - user needs to login');
+              '[USER_SERVICE] Token refresh failed - user needs to login',);
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
         AppLogger.e(
-            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}',);
         if (kDebugMode) {
           AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
         }
@@ -1058,19 +1058,19 @@ class UserService {
         }
       } else if (response.statusCode == 404) {
         AppLogger.e(
-            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}',);
         throw const HttpException(
           'Address not found or already deleted.',
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Unable to update default address. Try again later.',
         );
       } else {
         AppLogger.e(
-            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to set default address. Status: ${response.statusCode}',
         );
@@ -1082,7 +1082,7 @@ class UserService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -1101,7 +1101,7 @@ class UserService {
         rethrow;
       }
 
-      throw HttpException('Failed to set default address: ${e}');
+      throw HttpException('Failed to set default address: $e');
     }
   }
 

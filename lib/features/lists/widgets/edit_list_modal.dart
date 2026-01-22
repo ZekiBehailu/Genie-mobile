@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/core/errors.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
-import 'package:genie_mobile/ui/widgets/custom_button.dart';
-import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/features/lists/services/list_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 /// Show edit list modal bottom sheet
 Future<void> showEditListModal(
@@ -19,7 +18,7 @@ Future<void> showEditListModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => EditListModal(
       listId: listId,
       currentName: currentName,
@@ -30,10 +29,7 @@ Future<void> showEditListModal(
 
 class EditListModal extends StatefulWidget {
   const EditListModal({
-    super.key,
-    required this.listId,
-    required this.currentName,
-    required this.onSaved,
+    required this.listId, required this.currentName, required this.onSaved, super.key,
   });
   final String listId;
   final String currentName;
@@ -80,7 +76,7 @@ class _EditListModalState extends State<EditListModal> {
           context,
           message: 'List updated successfully',
         );
-        Navigator.of(context).pop(); // ignore: unawaited_futures
+        Navigator.of(context).pop();
         widget.onSaved();
       }
     } on HttpException catch (e) {
@@ -94,7 +90,7 @@ class _EditListModalState extends State<EditListModal> {
       if (mounted) {
         ToastMessage.showError(
           context,
-          message: 'Failed to update list: ${e}',
+          message: 'Failed to update list: $e',
         );
       }
     } finally {
@@ -157,10 +153,10 @@ class _EditListModalState extends State<EditListModal> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.close,
-                            color: AppTheme.textPrimary),
+                            color: AppTheme.textPrimary,),
                         onPressed: () {
                           HapticFeedback.lightImpact();
-                          Navigator.of(context).pop(); // ignore: discarded_futures
+                          Navigator.of(context).pop();
                         },
                       ),
                     ],

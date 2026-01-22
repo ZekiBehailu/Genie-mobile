@@ -2,19 +2,18 @@
 // Current Navigator-based routing works great - this is for future enhancement
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/ui/screens/welcome_screen.dart';
-import 'package:genie_mobile/ui/screens/login_screen.dart';
-import 'package:genie_mobile/ui/screens/signup_screen.dart';
-import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
-import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
-import 'package:genie_mobile/ui/screens/home_screen.dart';
-import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
-import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
-import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
+import 'package:genie_mobile/ui/screens/home_screen.dart';
+import 'package:genie_mobile/ui/screens/login_screen.dart';
+import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
+import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/signup_screen.dart';
+import 'package:genie_mobile/ui/screens/welcome_screen.dart';
+import 'package:go_router/go_router.dart';
 
 /// Router configuration with auth guards
 ///

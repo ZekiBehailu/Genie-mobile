@@ -15,10 +15,9 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 /// Show the share bottom sheet
 Future<void> showShareBottomSheet(
@@ -30,7 +29,7 @@ Future<void> showShareBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha: 0.4),
     builder: (_) => ShareBottomSheet(
       shareLink: shareLink,
       title: title,
@@ -71,7 +70,7 @@ class ShareBottomSheet extends StatelessWidget {
                   border: Border(
                     top: BorderSide(
                       width: 3,
-                      color: const Color(0xFF121212).withOpacity(0.2),
+                      color: const Color(0xFF121212).withValues(alpha: 0.2),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(3),
@@ -104,7 +103,7 @@ class ShareBottomSheet extends StatelessWidget {
                         final fullUrl = 'https://heygenie.com/share/$shareLink';
                         await Clipboard.setData(ClipboardData(text: fullUrl));
                         if (context.mounted) {
-                          Navigator.of(context).pop(); // ignore: unawaited_futures
+                          Navigator.of(context).pop();
                           ToastMessage.showSuccess(
                             context,
                             message: 'Link copied to clipboard',
@@ -144,8 +143,10 @@ class ShareBottomSheet extends StatelessWidget {
                           'https://wa.me/?text=${Uri.encodeComponent(shareText)}',
                         );
                         if (await canLaunchUrl(whatsappUrl)) {
-                          await launchUrl(whatsappUrl,
-                              mode: LaunchMode.externalApplication);
+                          await launchUrl(
+                            whatsappUrl,
+                            mode: LaunchMode.externalApplication,
+                          );
                           if (context.mounted) {
                             Navigator.of(context).pop();
                           }
@@ -201,9 +202,11 @@ class ShareBottomSheet extends StatelessWidget {
                           }
                         } else {
                           // Fallback to share_plus
-                          await Share.share(
-                            body,
-                            subject: subject,
+                          await SharePlus.instance.share(
+                            ShareParams(
+                              text: body,
+                              subject: subject,
+                            ),
                           );
                           if (context.mounted) {
                             Navigator.of(context).pop();

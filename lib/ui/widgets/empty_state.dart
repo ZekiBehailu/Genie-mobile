@@ -4,8 +4,7 @@ import 'package:genie_mobile/core/theme.dart';
 /// Empty state widget for consistent empty states across the app
 class EmptyState extends StatelessWidget {
   const EmptyState({
-    super.key,
-    required this.title,
+    required this.title, super.key,
     this.message,
     this.icon,
     this.actionButton,
@@ -83,7 +82,7 @@ class EmptyState extends StatelessWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: (iconColor ?? AppTheme.primaryColor).withOpacity(0.1),
+                  color: (iconColor ?? AppTheme.primaryColor).withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(40),
                 ),
                 child: Icon(

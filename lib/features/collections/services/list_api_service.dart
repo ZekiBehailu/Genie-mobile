@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 
+import 'package:flutter/foundation.dart';
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/image_utils.dart';
@@ -10,6 +9,7 @@ import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
 import 'package:genie_mobile/features/collections/services/collection_items_service.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Real API service for Lists and List Items
 class ListApiService {
@@ -64,9 +64,9 @@ class ListApiService {
       final itemsInList = listInfo['items'] as List<dynamic>?;
       if (itemsInList != null && itemsInList.isNotEmpty) {
         debugPrint(
-            '✅ [LIST_API] Found ${itemsInList.length} items in list response!');
+            '✅ [LIST_API] Found ${itemsInList.length} items in list response!',);
         debugPrint(
-            '📦 [LIST_API] Using items from list response instead of separate API call');
+            '📦 [LIST_API] Using items from list response instead of separate API call',);
 
         final items = <CollectionItem>[];
         for (var i = 0; i < itemsInList.length; i++) {
@@ -119,7 +119,7 @@ class ListApiService {
         );
       } else {
         debugPrint(
-            'ℹ️ [LIST_API] No items in list response, fetching from separate endpoint...');
+            'ℹ️ [LIST_API] No items in list response, fetching from separate endpoint...',);
       }
 
       // Then get items for this list
@@ -137,10 +137,10 @@ class ListApiService {
       ).timeout(AppConstants.apiTimeout);
 
       debugPrint(
-          '📡 [LIST_API] Items Response Status Code: ${itemsResponse.statusCode}');
+          '📡 [LIST_API] Items Response Status Code: ${itemsResponse.statusCode}',);
       debugPrint('📄 [LIST_API] Full Response Body: ${itemsResponse.body}');
       debugPrint(
-          '📏 [LIST_API] Response body length: ${itemsResponse.body.length}');
+          '📏 [LIST_API] Response body length: ${itemsResponse.body.length}',);
 
       if (itemsResponse.statusCode == 200) {
         final dynamic responseData = jsonDecode(itemsResponse.body);
@@ -154,26 +154,26 @@ class ListApiService {
           // Direct list of items
           itemsList = responseData;
           debugPrint(
-              '✅ Found items in direct list format (${itemsList.length} items)');
+              '✅ Found items in direct list format (${itemsList.length} items)',);
         } else if (responseData is Map<String, dynamic>) {
           // Check for nested items
           if (responseData.containsKey('items') &&
               responseData['items'] is List) {
             itemsList = responseData['items'] as List<dynamic>;
             debugPrint(
-                '✅ Found items in "items" key (${itemsList.length} items)');
+                '✅ Found items in "items" key (${itemsList.length} items)',);
           } else if (responseData.containsKey('data') &&
               responseData['data'] is List) {
             itemsList = responseData['data'] as List<dynamic>;
             debugPrint(
-                '✅ Found items in "data" key (${itemsList.length} items)');
+                '✅ Found items in "data" key (${itemsList.length} items)',);
           } else if (responseData.containsKey('list') &&
               responseData['list'] is Map) {
             final listData = responseData['list'] as Map<String, dynamic>;
             if (listData.containsKey('items') && listData['items'] is List) {
               itemsList = listData['items'] as List<dynamic>;
               debugPrint(
-                  '✅ Found items in "list.items" key (${itemsList.length} items)');
+                  '✅ Found items in "list.items" key (${itemsList.length} items)',);
             }
           } else {
             // Check if it's a single item
@@ -183,7 +183,7 @@ class ListApiService {
               debugPrint('✅ Found single item in response');
             } else {
               debugPrint(
-                  '⚠️ [LIST_API] Unknown response structure. Keys: ${responseData.keys.toList()}');
+                  '⚠️ [LIST_API] Unknown response structure. Keys: ${responseData.keys.toList()}',);
             }
           }
         }
@@ -215,7 +215,7 @@ class ListApiService {
           }
 
           debugPrint(
-              '🔍 [LIST_API] Processing item $i: ${itemMap['title'] ?? 'no title'}');
+              '🔍 [LIST_API] Processing item $i: ${itemMap['title'] ?? 'no title'}',);
           debugPrint('   Item keys: ${itemMap.keys.toList()}');
 
           final itemId = itemMap['id'] as String?;
@@ -235,7 +235,7 @@ class ListApiService {
           // Parse image using ImageUtils
           final imageUrl = ImageUtils.getItemImageUrl(itemMap);
           debugPrint(
-              '   Image URL: ${imageUrl.isNotEmpty ? "${imageUrl.substring(0, imageUrl.length > 50 ? 50 : imageUrl.length)}..." : "none"}');
+              '   Image URL: ${imageUrl.isNotEmpty ? "${imageUrl.substring(0, imageUrl.length > 50 ? 50 : imageUrl.length)}..." : "none"}',);
 
           // API uses 'url' for item link
           final itemUrl =
@@ -256,7 +256,7 @@ class ListApiService {
               } else if (additionalData['salePrice'] != null) {
                 price = (additionalData['salePrice'] as num).toDouble();
                 debugPrint(
-                    '   💰 Price from "additionalData.salePrice": $price');
+                    '   💰 Price from "additionalData.salePrice": $price',);
               }
             }
           }
@@ -276,9 +276,9 @@ class ListApiService {
 
           items.add(collectionItem);
           debugPrint(
-              '✅ [LIST_API] Added item to list: ${collectionItem.title} (ID: ${collectionItem.id})');
+              '✅ [LIST_API] Added item to list: ${collectionItem.title} (ID: ${collectionItem.id})',);
           debugPrint(
-              '   Item details: price=${collectionItem.price}, category=${collectionItem.category}, hasImage=${collectionItem.imageUrl.isNotEmpty}');
+              '   Item details: price=${collectionItem.price}, category=${collectionItem.category}, hasImage=${collectionItem.imageUrl.isNotEmpty}',);
         }
 
         debugPrint('✅ [LIST_API] Successfully parsed ${items.length} items');
@@ -308,31 +308,31 @@ class ListApiService {
       } else if (itemsResponse.statusCode == 401) {
         // Attempt token refresh on 401
         debugPrint(
-            '⚠️ [LIST_API] 401 Unauthorized - Attempting token refresh...');
+            '⚠️ [LIST_API] 401 Unauthorized - Attempting token refresh...',);
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
           debugPrint(
-              '✅ [LIST_API] Token refresh successful! Retrying request...');
+              '✅ [LIST_API] Token refresh successful! Retrying request...',);
           // Retry the request with new token
           return await fetchListItems(
-              listId: listId, collectionId: collectionId);
+              listId: listId, collectionId: collectionId,);
         } else {
           throw const HttpException('Session expired. Please login again.');
         }
       } else {
         throw HttpException(
-            'Failed to fetch list items: ${itemsResponse.statusCode}');
+            'Failed to fetch list items: ${itemsResponse.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } catch (e) {
-      throw HttpException('Error fetching list items: ${e}');
+      throw HttpException('Error fetching list items: $e');
     }
   }
 }

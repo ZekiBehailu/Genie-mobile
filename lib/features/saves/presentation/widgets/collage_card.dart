@@ -6,15 +6,13 @@
 /// - Title and item count below
 library;
 
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-
+import 'package:flutter/material.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class CollageCard extends StatelessWidget {
   const CollageCard({
-    super.key,
-    required this.list,
+    required this.list, super.key,
   });
   final SavedListCard list;
 
@@ -73,7 +71,7 @@ class CollageCard extends StatelessWidget {
       return Center(
         child: Icon(
           Icons.list_alt,
-          color: const Color(0xFF7D54E3).withOpacity(0.3),
+          color: const Color(0xFF7D54E3).withValues(alpha:0.3),
           size: 48,
         ),
       );
@@ -125,9 +123,9 @@ class CollageCard extends StatelessWidget {
           ? CachedNetworkImage(
               imageUrl: imageUrl,
               fit: BoxFit.cover,
-              placeholder: (context, url) => ColoredBox(
-                color: const Color(0xFFE0E0E0),
-                child: const Center(
+              placeholder: (context, url) => const ColoredBox(
+                color: Color(0xFFE0E0E0),
+                child: Center(
                   child: SizedBox(
                     width: 16,
                     height: 16,
@@ -139,18 +137,18 @@ class CollageCard extends StatelessWidget {
                   ),
                 ),
               ),
-              errorWidget: (context, url, error) => ColoredBox(
-                color: const Color(0xFFE0E0E0),
-                child: const Icon(
+              errorWidget: (context, url, error) => const ColoredBox(
+                color: Color(0xFFE0E0E0),
+                child: Icon(
                   Icons.image_not_supported,
                   color: Color(0xFF999999),
                   size: 24,
                 ),
               ),
             )
-          : ColoredBox(
-              color: const Color(0xFFE0E0E0),
-              child: const Icon(
+          : const ColoredBox(
+              color: Color(0xFFE0E0E0),
+              child: Icon(
                 Icons.image_not_supported,
                 color: Color(0xFF999999),
                 size: 24,

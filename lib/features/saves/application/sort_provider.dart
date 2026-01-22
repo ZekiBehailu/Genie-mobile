@@ -7,12 +7,11 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/features/saves/domain/sort_option.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/domain/sort_option.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Provider for the current sort option
 final sortOptionProvider =

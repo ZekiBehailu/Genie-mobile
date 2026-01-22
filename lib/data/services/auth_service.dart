@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/session_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Authentication service for handling user registration, login, and token management
 class AuthService {
@@ -63,7 +63,7 @@ class AuthService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -74,9 +74,9 @@ class AuthService {
         AppLogger.i('[AUTH_SERVICE] Registration successful!');
         if (kDebugMode) {
           AppLogger.d(
-              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
+              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...',);
           AppLogger.d(
-              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...',);
         }
 
         return responseData;
@@ -97,13 +97,13 @@ class AuthService {
         throw HttpException(errorMessage);
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Something went wrong on our end. Please try again later.',
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Registration failed with status ${response.statusCode}. Please try again.',
         );
@@ -115,7 +115,7 @@ class AuthService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -123,7 +123,7 @@ class AuthService {
       );
     } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
-      throw HttpException('Registration failed: ${e}');
+      throw HttpException('Registration failed: $e');
     }
   }
 
@@ -154,13 +154,13 @@ class AuthService {
       AppLogger.i('[AUTH_SERVICE] Tokens saved successfully!');
       if (kDebugMode) {
         AppLogger.d(
-            '[AUTH_SERVICE] Session Token: ${sessionToken.substring(0, 20)}...');
+            '[AUTH_SERVICE] Session Token: ${sessionToken.substring(0, 20)}...',);
         AppLogger.d(
-            '[AUTH_SERVICE] Refresh Token: ${refreshToken.substring(0, 20)}...');
+            '[AUTH_SERVICE] Refresh Token: ${refreshToken.substring(0, 20)}...',);
       }
     } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Error saving tokens: $e', e, stackTrace);
-      throw Exception('Failed to save authentication tokens: ${e}');
+      throw Exception('Failed to save authentication tokens: $e');
     }
   }
 
@@ -171,7 +171,7 @@ class AuthService {
       if (token != null) {
         if (kDebugMode) {
           AppLogger.d(
-              '[AUTH_SERVICE] Retrieved session token: ${token.substring(0, 20)}...');
+              '[AUTH_SERVICE] Retrieved session token: ${token.substring(0, 20)}...',);
         }
       } else {
         AppLogger.w('[AUTH_SERVICE] No session token found');
@@ -179,7 +179,7 @@ class AuthService {
       return token;
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[AUTH_SERVICE] Error retrieving session token: $e', e, stackTrace);
+          '[AUTH_SERVICE] Error retrieving session token: $e', e, stackTrace,);
       return null;
     }
   }
@@ -191,7 +191,7 @@ class AuthService {
       if (token != null) {
         if (kDebugMode) {
           AppLogger.d(
-              '[AUTH_SERVICE] Retrieved refresh token: ${token.substring(0, 20)}...');
+              '[AUTH_SERVICE] Retrieved refresh token: ${token.substring(0, 20)}...',);
         }
       } else {
         AppLogger.w('[AUTH_SERVICE] No refresh token found');
@@ -199,7 +199,7 @@ class AuthService {
       return token;
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[AUTH_SERVICE] Error retrieving refresh token: $e', e, stackTrace);
+          '[AUTH_SERVICE] Error retrieving refresh token: $e', e, stackTrace,);
       return null;
     }
   }
@@ -215,7 +215,7 @@ class AuthService {
       AppLogger.i('[AUTH_SERVICE] All tokens cleared successfully!');
     } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Error clearing tokens: $e', e, stackTrace);
-      throw Exception('Failed to clear tokens: ${e}');
+      throw Exception('Failed to clear tokens: $e');
     }
   }
 
@@ -258,7 +258,7 @@ class AuthService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -269,27 +269,27 @@ class AuthService {
         AppLogger.i('[AUTH_SERVICE] Login successful!');
         if (kDebugMode) {
           AppLogger.d(
-              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
+              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...',);
           AppLogger.d(
-              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...',);
         }
 
         return responseData;
       } else if (response.statusCode == 400 || response.statusCode == 401) {
         AppLogger.e(
-            '[AUTH_SERVICE] Invalid credentials - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Invalid credentials - Status: ${response.statusCode}',);
         throw const HttpException(
           'Invalid credentials. Please try again.',
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Please try again later.',
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Login failed with status ${response.statusCode}. Please try again.',
         );
@@ -301,7 +301,7 @@ class AuthService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -315,7 +315,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Login failed: ${e}');
+      throw HttpException('Login failed: $e');
     }
   }
 
@@ -333,7 +333,7 @@ class AuthService {
 
       if (sessionToken == null) {
         AppLogger.w(
-            '[AUTH_SERVICE] No session token found - user may already be logged out');
+            '[AUTH_SERVICE] No session token found - user may already be logged out',);
         // Still try to clear any remaining tokens
         await clearTokens();
         return true;
@@ -341,7 +341,7 @@ class AuthService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[AUTH_SERVICE] Session Token found: ${sessionToken.substring(0, 20)}...');
+            '[AUTH_SERVICE] Session Token found: ${sessionToken.substring(0, 20)}...',);
       }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/sign-out');
@@ -358,7 +358,7 @@ class AuthService {
       ).timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -370,17 +370,17 @@ class AuthService {
           if (responseData is Map<String, dynamic>) {
             AppLogger.i('[AUTH_SERVICE] Logout successful!');
             AppLogger.d(
-                '[AUTH_SERVICE] Message: ${responseData['message'] ?? 'Logged out successfully'}');
+                '[AUTH_SERVICE] Message: ${responseData['message'] ?? 'Logged out successfully'}',);
           } else {
             AppLogger.i(
-                '[AUTH_SERVICE] Logout successful! (Response is not a map)');
+                '[AUTH_SERVICE] Logout successful! (Response is not a map)',);
           }
         } on Exception catch (e, stackTrace) {
           // If response body is empty or not JSON, still treat as success
           AppLogger.w(
               '[AUTH_SERVICE] Logout successful! (Could not parse response: $e)',
               e,
-              stackTrace);
+              stackTrace,);
         }
 
         // Clear tokens from secure storage
@@ -395,13 +395,13 @@ class AuthService {
         return true;
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Please try again later.',
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Logout failed with status ${response.statusCode}.',
         );
@@ -413,7 +413,7 @@ class AuthService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -427,7 +427,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Logout failed: ${e}');
+      throw HttpException('Logout failed: $e');
     }
   }
 
@@ -459,7 +459,7 @@ class AuthService {
   static Future<bool> _performTokenRefresh() async {
     if (_isRefreshing) {
       AppLogger.w(
-          '[AUTH_SERVICE] Refresh already in progress, skipping duplicate call');
+          '[AUTH_SERVICE] Refresh already in progress, skipping duplicate call',);
       return false;
     }
 
@@ -472,13 +472,13 @@ class AuthService {
 
       if (refreshToken == null) {
         AppLogger.w(
-            '[AUTH_SERVICE] No refresh token found - user needs to login');
+            '[AUTH_SERVICE] No refresh token found - user needs to login',);
         return false;
       }
 
       if (kDebugMode) {
         AppLogger.d(
-            '[AUTH_SERVICE] Refresh Token found: ${refreshToken.substring(0, 20)}...');
+            '[AUTH_SERVICE] Refresh Token found: ${refreshToken.substring(0, 20)}...',);
       }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/refresh');
@@ -495,7 +495,7 @@ class AuthService {
       ).timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -520,10 +520,10 @@ class AuthService {
 
         if (kDebugMode) {
           AppLogger.d(
-              '[AUTH_SERVICE] New Session Token: ${newSessionToken.substring(0, 20)}...');
+              '[AUTH_SERVICE] New Session Token: ${newSessionToken.substring(0, 20)}...',);
         }
         AppLogger.d(
-            '[AUTH_SERVICE] New Refresh Token: ${newRefreshToken.substring(0, 20)}...');
+            '[AUTH_SERVICE] New Refresh Token: ${newRefreshToken.substring(0, 20)}...',);
 
         // Save new tokens to secure storage (overwrite old ones)
         await saveTokens(
@@ -537,7 +537,7 @@ class AuthService {
         return true;
       } else if (response.statusCode == 401 || response.statusCode == 403) {
         AppLogger.w(
-            '[AUTH_SERVICE] Refresh token expired or invalid - user needs to login');
+            '[AUTH_SERVICE] Refresh token expired or invalid - user needs to login',);
         // Clear all tokens
         await clearTokens();
         // Also clear SessionService state
@@ -546,7 +546,7 @@ class AuthService {
         return false;
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         // Don't clear tokens on server errors - might be temporary
         _isRefreshing = false;
         throw const HttpException(
@@ -554,7 +554,7 @@ class AuthService {
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         _isRefreshing = false;
         throw HttpException(
           'Token refresh failed with status ${response.statusCode}.',
@@ -570,7 +570,7 @@ class AuthService {
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
       _isRefreshing = false;
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       _isRefreshing = false;
@@ -586,7 +586,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Token refresh failed: ${e}');
+      throw HttpException('Token refresh failed: $e');
     }
   }
 
@@ -607,7 +607,7 @@ class AuthService {
       return true;
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[AUTH_SERVICE] Error checking session validity: $e', e, stackTrace);
+          '[AUTH_SERVICE] Error checking session validity: $e', e, stackTrace,);
       return false;
     }
   }
@@ -625,13 +625,13 @@ class AuthService {
 
       if (hasSession) {
         AppLogger.i(
-            '[AUTH_SERVICE] Session token found - user appears to be logged in');
+            '[AUTH_SERVICE] Session token found - user appears to be logged in',);
         return true;
       }
 
       // No session token, try to refresh
       AppLogger.w(
-          '[AUTH_SERVICE] No session token, attempting token refresh...');
+          '[AUTH_SERVICE] No session token, attempting token refresh...',);
       final refreshed = await refreshTokens();
 
       if (refreshed) {
@@ -639,7 +639,7 @@ class AuthService {
         return true;
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Token refresh failed - user needs to login');
+            '[AUTH_SERVICE] Token refresh failed - user needs to login',);
         return false;
       }
     } on Exception catch (e, stackTrace) {
@@ -684,7 +684,7 @@ class AuthService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -705,7 +705,7 @@ class AuthService {
         }
       } else if (response.statusCode == 400 || response.statusCode == 404) {
         AppLogger.e(
-            '[AUTH_SERVICE] Email not found - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Email not found - Status: ${response.statusCode}',);
         // Note: For security, we might still show "Email sent" to user
         // but the API might indicate the email wasn't found
         throw const HttpException(
@@ -713,13 +713,13 @@ class AuthService {
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Try later.',
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Failed to send reset email. Status: ${response.statusCode}',
         );
@@ -731,7 +731,7 @@ class AuthService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -745,7 +745,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Failed to send reset email: ${e}');
+      throw HttpException('Failed to send reset email: $e');
     }
   }
 
@@ -776,7 +776,7 @@ class AuthService {
 
       if (kDebugMode) {
         AppLogger.d(
-            '[AUTH_SERVICE] Request Body: {"token": "${token.substring(0, 20)}...", "newPassword": "***"}');
+            '[AUTH_SERVICE] Request Body: {"token": "${token.substring(0, 20)}...", "newPassword": "***"}',);
       }
 
       // Make POST request
@@ -792,7 +792,7 @@ class AuthService {
           .timeout(AppConstants.apiTimeout);
 
       AppLogger.d(
-          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}',);
       if (kDebugMode) {
         AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
       }
@@ -813,19 +813,19 @@ class AuthService {
         }
       } else if (response.statusCode == 400 || response.statusCode == 401) {
         AppLogger.e(
-            '[AUTH_SERVICE] Invalid or expired token - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Invalid or expired token - Status: ${response.statusCode}',);
         throw const HttpException(
           'Token invalid or expired. Please request a new reset link.',
         );
       } else if (response.statusCode >= 500) {
         AppLogger.e(
-            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}',);
         throw const HttpException(
           'Server error. Please try later.',
         );
       } else {
         AppLogger.e(
-            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}',);
         throw HttpException(
           'Password reset failed. Status: ${response.statusCode}',
         );
@@ -837,7 +837,7 @@ class AuthService {
       );
     } on http.ClientException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
@@ -851,7 +851,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Password reset failed: ${e}');
+      throw HttpException('Password reset failed: $e');
     }
   }
 

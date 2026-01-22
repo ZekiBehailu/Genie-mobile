@@ -4,8 +4,8 @@ import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/core/session_service.dart';
-import 'package:genie_mobile/state/user_providers.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/state/user_providers.dart';
 
 class LogoutDialog extends ConsumerWidget {
   const LogoutDialog({super.key});
@@ -152,7 +152,7 @@ class LogoutDialog extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
+          onTap: () => Navigator.of(context).pop(),
           child: const Center(
             child: Text(
               'Cancel',
@@ -250,14 +250,14 @@ class LogoutDialog extends ConsumerWidget {
         const Duration(seconds: 10),
         onTimeout: () {
           AppLogger.w(
-              '[LOGOUT_DIALOG] Logout timeout - proceeding with local logout');
+              '[LOGOUT_DIALOG] Logout timeout - proceeding with local logout',);
           return false;
         },
       );
 
       if (!success) {
         AppLogger.w(
-            '[LOGOUT_DIALOG] Logout API returned false - proceeding with local logout');
+            '[LOGOUT_DIALOG] Logout API returned false - proceeding with local logout',);
       }
 
       // Always clear state, even if API call failed
@@ -322,7 +322,7 @@ class LogoutDialog extends ConsumerWidget {
         await sessionNotifier.logout();
       } catch (clearError, stackTrace) {
         AppLogger.e('[LOGOUT_DIALOG] Error clearing state: $clearError',
-            clearError, stackTrace);
+            clearError, stackTrace,);
       }
 
       // Close loading dialog
@@ -372,7 +372,7 @@ class LogoutDialog extends ConsumerWidget {
         await sessionNotifier.logout();
       } catch (clearError, stackTrace2) {
         AppLogger.e('[LOGOUT_DIALOG] Error clearing state: $clearError',
-            clearError, stackTrace2);
+            clearError, stackTrace2,);
       }
 
       // Close loading dialog - ensure it's closed

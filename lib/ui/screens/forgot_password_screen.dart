@@ -345,7 +345,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     } catch (e, stackTrace) {
       // Handle any other exceptions
       AppLogger.e(
-          '[FORGOT_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace);
+          '[FORGOT_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace,);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

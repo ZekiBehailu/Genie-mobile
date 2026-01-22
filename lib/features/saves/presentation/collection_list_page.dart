@@ -15,29 +15,27 @@ library;
 
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
 import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
 import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
 import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
-import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 class CollectionListPage extends ConsumerStatefulWidget {
   const CollectionListPage({
-    super.key,
-    required this.collection,
+    required this.collection, super.key,
   });
   final CollectionSection collection;
 
@@ -109,7 +107,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F7FC).withOpacity(0.6),
+      backgroundColor: const Color(0xFFF8F7FC).withValues(alpha:0.6),
       body: SafeArea(
         child: Column(
           children: [
@@ -154,7 +152,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();
-              Navigator.of(context).pop(); // ignore: discarded_futures
+              Navigator.of(context).pop();
             },
             child: const Icon(
               Icons.chevron_left,
@@ -213,7 +211,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                 if (!context.mounted) return;
                 ToastMessage.showError(
                   context,
-                  message: 'Failed to get share link: ${e}',
+                  message: 'Failed to get share link: $e',
                 );
               }
             },
@@ -253,7 +251,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                     AppLogger.e(
                         '[COLLECTION_LIST_PAGE] Attempt $attempt failed: $e',
                         e,
-                        stackTrace);
+                        stackTrace,);
                     if (attempt == 3) {
                       // Last attempt - use current collection
                       updatedCollection = _collection;
@@ -388,7 +386,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(40),
             ),
             child: const Icon(
@@ -451,7 +449,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
       // Navigate back to My Saves
       Navigator.of(context).popUntil(
-          (route) => route.isFirst || route.settings.name == AppRoutes.saves);
+          (route) => route.isFirst || route.settings.name == AppRoutes.saves,);
       if (!Navigator.of(context).canPop()) {
         NavigationService.navigateAndReplace(AppRoutes.saves);
       }
@@ -460,7 +458,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
       ToastMessage.showError(
         context,
-        message: 'Failed to delete collection: ${e}',
+        message: 'Failed to delete collection: $e',
       );
     }
   }
@@ -474,8 +472,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 /// - Title and item count below image
 class CollectionItemCard extends StatelessWidget {
   const CollectionItemCard({
-    super.key,
-    required this.list,
+    required this.list, super.key,
   });
   final SavedListCard list;
 
@@ -532,7 +529,7 @@ class CollectionItemCard extends StatelessWidget {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF7D54E3)),
+                                Color(0xFF7D54E3),),
                           ),
                         ),
                       ),
@@ -565,7 +562,7 @@ class CollectionItemCard extends StatelessWidget {
       child: Center(
         child: Icon(
           Icons.list_alt,
-          color: const Color(0xFF7D54E3).withOpacity(0.3),
+          color: const Color(0xFF7D54E3).withValues(alpha:0.3),
           size: 36,
         ),
       ),
@@ -646,8 +643,7 @@ class CollectionItemCard extends StatelessWidget {
 /// - Item count chip and "U" badge
 class CollectionListItemRow extends StatelessWidget {
   const CollectionListItemRow({
-    super.key,
-    required this.list,
+    required this.list, super.key,
   });
   final SavedListCard list;
 
@@ -714,7 +710,7 @@ class CollectionListItemRow extends StatelessWidget {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF7D54E3)),
+                                Color(0xFF7D54E3),),
                           ),
                         ),
                       ),
@@ -747,7 +743,7 @@ class CollectionListItemRow extends StatelessWidget {
       child: Center(
         child: Icon(
           Icons.list_alt,
-          color: const Color(0xFF7D54E3).withOpacity(0.3),
+          color: const Color(0xFF7D54E3).withValues(alpha:0.3),
           size: 32,
         ),
       ),

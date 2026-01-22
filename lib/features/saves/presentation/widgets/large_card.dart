@@ -6,15 +6,13 @@
 /// - Title and item count below
 library;
 
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-
+import 'package:flutter/material.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class LargeCard extends StatelessWidget {
   const LargeCard({
-    super.key,
-    required this.list,
+    required this.list, super.key,
   });
   final SavedListCard list;
 
@@ -103,7 +101,7 @@ class LargeCard extends StatelessWidget {
       child: Center(
         child: Icon(
           Icons.list_alt,
-          color: const Color(0xFF7D54E3).withOpacity(0.3),
+          color: const Color(0xFF7D54E3).withValues(alpha:0.3),
           size: 48,
         ),
       ),

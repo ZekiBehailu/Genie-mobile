@@ -82,8 +82,7 @@ class ResponsiveLayout {
 /// Responsive container that adapts to screen size
 class ResponsiveContainer extends StatelessWidget {
   const ResponsiveContainer({
-    super.key,
-    required this.child,
+    required this.child, super.key,
     this.width,
     this.height,
     this.padding,

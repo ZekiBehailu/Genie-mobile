@@ -3,26 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/features/saves/data/saves_repository.dart';
-import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
-import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
-import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
+import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
+import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
 import 'package:genie_mobile/features/saves/presentation/collection_list_page.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 class EmptyCollectionListScreen extends ConsumerStatefulWidget {
   const EmptyCollectionListScreen({
-    super.key,
-    required this.collection,
+    required this.collection, super.key,
   });
   final CollectionSection collection;
 
@@ -129,7 +127,7 @@ class _EmptyCollectionListScreenState
                   try {
                     // Wait progressively longer: 1s, 2s, 3s, 4s, 5s
                     await Future.delayed(
-                        Duration(milliseconds: 1000 * attempt));
+                        Duration(milliseconds: 1000 * attempt),);
 
                     // Fetch collection directly by ID
                     updatedCollection = await repository
@@ -142,7 +140,7 @@ class _EmptyCollectionListScreenState
                     }
                   } on Exception catch (e, stackTrace) {
                     AppLogger.e('[EMPTY_SCREEN] Error on attempt $attempt: $e',
-                        e, stackTrace);
+                        e, stackTrace,);
                     if (attempt == 5) {
                       // Last attempt failed, try fetching all collections as fallback
                       try {
@@ -154,7 +152,7 @@ class _EmptyCollectionListScreenState
                         );
                       } on Exception catch (e2, stackTrace2) {
                         AppLogger.e('[EMPTY_SCREEN] Fallback also failed: $e2',
-                            e2, stackTrace2);
+                            e2, stackTrace2,);
                         updatedCollection = widget.collection;
                       }
                     }
@@ -168,7 +166,7 @@ class _EmptyCollectionListScreenState
 
                 if (finalCollection.lists.isEmpty && !foundLists) {
                   AppLogger.w(
-                      '[EMPTY_SCREEN] No lists found after all attempts. This might indicate backend sync delay, API response structure issue, or list not actually created.');
+                      '[EMPTY_SCREEN] No lists found after all attempts. This might indicate backend sync delay, API response structure issue, or list not actually created.',);
                 }
 
                 // Update local state
@@ -184,7 +182,7 @@ class _EmptyCollectionListScreenState
                       collection: finalCollection,
                     ),
                   ),
-                ));
+                ),);
               }
             },
           ),
@@ -208,7 +206,7 @@ class _EmptyCollectionListScreenState
                 if (!context.mounted) return;
                 ToastMessage.showError(
                   context,
-                  message: 'Failed to get share link: ${e}',
+                  message: 'Failed to get share link: $e',
                 );
               }
             },
@@ -237,7 +235,7 @@ class _EmptyCollectionListScreenState
                 onDelete: () async {
                   await _handleDeleteCollection();
                 },
-              ));
+              ),);
             },
           ),
         ],
@@ -255,7 +253,7 @@ class _EmptyCollectionListScreenState
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -313,7 +311,7 @@ class _EmptyCollectionListScreenState
       // Navigate back to My Saves
       Navigator.of(context).popUntil((route) =>
           route.isFirst ||
-          route.settings.name == AppRoutes.saves); // ignore: unawaited_futures
+          route.settings.name == AppRoutes.saves,);
       if (!Navigator.of(context).canPop()) {
         unawaited(NavigationService.navigateAndReplace(AppRoutes.saves));
       }
@@ -322,7 +320,7 @@ class _EmptyCollectionListScreenState
 
       ToastMessage.showError(
         context,
-        message: 'Failed to delete collection: ${e}',
+        message: 'Failed to delete collection: $e',
       );
     }
   }

@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
@@ -9,8 +7,9 @@ import 'package:genie_mobile/core/image_utils.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:http/http.dart' as http;
 
 /// Real API implementation of SavesRepository
 class ApiSavesRepository implements SavesRepository {
@@ -132,19 +131,19 @@ class ApiSavesRepository implements SavesRepository {
         }
       } else {
         throw HttpException(
-            'Failed to fetch collections: ${response.statusCode}');
+            'Failed to fetch collections: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error fetching collections: $e', e, stackTrace);
-      throw HttpException('Error fetching collections: ${e}');
+      throw HttpException('Error fetching collections: $e');
     }
   }
 
@@ -273,13 +272,13 @@ class ApiSavesRepository implements SavesRepository {
       }
 
       AppLogger.w(
-          '[SAVES_REPO] Unexpected status code: ${response.statusCode}');
+          '[SAVES_REPO] Unexpected status code: ${response.statusCode}',);
       return [];
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SAVES_REPO] Error fetching lists for collection $collectionId: $e',
           e,
-          stackTrace);
+          stackTrace,);
       return [];
     }
   }
@@ -330,7 +329,7 @@ class ApiSavesRepository implements SavesRepository {
         throw Exception('Failed to fetch collection: ${response.statusCode}');
       }
     } on Exception catch (e) {
-      throw Exception('Error fetching collection: ${e}');
+      throw Exception('Error fetching collection: $e');
     }
   }
 
@@ -385,7 +384,7 @@ class ApiSavesRepository implements SavesRepository {
         throw Exception('Failed to fetch list: ${response.statusCode}');
       }
     } on Exception catch (e) {
-      throw Exception('Error fetching list: ${e}');
+      throw Exception('Error fetching list: $e');
     }
   }
 
@@ -451,14 +450,14 @@ class ApiSavesRepository implements SavesRepository {
       return [];
     } on Exception catch (e, stackTrace) {
       AppLogger.w(
-          '[SAVES_REPO] Error searching collections: $e', e, stackTrace);
+          '[SAVES_REPO] Error searching collections: $e', e, stackTrace,);
       return [];
     }
   }
 
   @override
   Future<CollectionSummary> createCollection(String title,
-      {String? privacy}) async {
+      {String? privacy,}) async {
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -534,19 +533,19 @@ class ApiSavesRepository implements SavesRepository {
         }
       } else {
         throw HttpException(
-            'Failed to create collection: ${response.statusCode}');
+            'Failed to create collection: ${response.statusCode}',);
       }
     } on HttpException {
       rethrow;
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error creating collection: $e', e, stackTrace);
-      throw HttpException('Error creating collection: ${e}');
+      throw HttpException('Error creating collection: $e');
     }
   }
 
@@ -611,7 +610,7 @@ class ApiSavesRepository implements SavesRepository {
         } on Exception catch (e) {
           if (e is HttpException) rethrow;
           throw const HttpException(
-              'Failed to update collection: Invalid request (400)');
+              'Failed to update collection: Invalid request (400)',);
         }
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
@@ -625,17 +624,17 @@ class ApiSavesRepository implements SavesRepository {
         }
       } else {
         throw HttpException(
-            'Failed to update collection: ${response.statusCode}');
+            'Failed to update collection: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error updating collection: $e', e, stackTrace);
-      throw HttpException('Error updating collection: ${e}');
+      throw HttpException('Error updating collection: $e');
     }
   }
 
@@ -677,19 +676,19 @@ class ApiSavesRepository implements SavesRepository {
         }
       } else {
         throw HttpException(
-            'Failed to delete collection: ${response.statusCode}');
+            'Failed to delete collection: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } catch (e, stackTrace) {
       if (e is HttpException) {
         rethrow;
       }
       AppLogger.e('[SAVES_REPO] Error deleting collection: $e', e, stackTrace);
-      throw HttpException('Error deleting collection: ${e}');
+      throw HttpException('Error deleting collection: $e');
     }
   }
 }

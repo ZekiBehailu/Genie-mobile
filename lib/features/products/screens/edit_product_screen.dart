@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/features/collections/services/collection_service.dart';
-import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/theme.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Edit Product Screen
@@ -22,8 +21,7 @@ import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 /// - Image URL
 class EditProductScreen extends ConsumerStatefulWidget {
   const EditProductScreen({
-    super.key,
-    required this.product,
+    required this.product, super.key,
   });
   final CollectionItem product;
 
@@ -158,7 +156,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
           ),
         );
 
-        Navigator.of(context).pop(true); // ignore: unawaited_futures
+        Navigator.of(context).pop(true);
       }
     } on HttpException catch (e) {
       if (mounted) {
@@ -177,7 +175,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update product: ${e}'),
+            content: Text('Failed to update product: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(

@@ -28,7 +28,7 @@ Future<void> showCollectionActionSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => CollectionActionSheet(
       onEdit: onEdit,
       onDelete: onDelete,
@@ -38,9 +38,7 @@ Future<void> showCollectionActionSheet(
 
 class CollectionActionSheet extends StatelessWidget {
   const CollectionActionSheet({
-    super.key,
-    required this.onEdit,
-    required this.onDelete,
+    required this.onEdit, required this.onDelete, super.key,
   });
   final Future<void> Function() onEdit;
   final Future<void> Function() onDelete;
@@ -69,7 +67,7 @@ class CollectionActionSheet extends StatelessWidget {
                   border: Border(
                     top: BorderSide(
                       width: 3,
-                      color: const Color(0xFF121212).withOpacity(0.2),
+                      color: const Color(0xFF121212).withValues(alpha:0.2),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(3),
@@ -99,7 +97,7 @@ class CollectionActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: unawaited_futures
+                      Navigator.of(context).pop();
                       await onEdit();
                     },
                   ),
@@ -120,7 +118,7 @@ class CollectionActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFFE30808),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: unawaited_futures
+                      Navigator.of(context).pop();
                       _showDeleteConfirmation(context);
                     },
                   ),
@@ -233,7 +231,7 @@ class CollectionActionSheet extends StatelessWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Failed to delete collection: ${e}'),
+                        content: Text('Failed to delete collection: $e'),
                         backgroundColor: Colors.red,
                       ),
                     );

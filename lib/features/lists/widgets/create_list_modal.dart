@@ -8,16 +8,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/features/lists/services/list_service.dart';
 import 'package:genie_mobile/core/errors.dart';
-import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
+import 'package:genie_mobile/features/lists/services/list_service.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
-import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
-import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 /// Show the create list modal
 Future<bool?> showCreateListModal(
@@ -32,7 +31,7 @@ Future<bool?> showCreateListModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (context) => CreateListModal(
       collectionId: collectionId,
       initialName: initialName,
@@ -45,8 +44,7 @@ Future<bool?> showCreateListModal(
 
 class CreateListModal extends ConsumerStatefulWidget {
   const CreateListModal({
-    super.key,
-    required this.collectionId,
+    required this.collectionId, super.key,
     this.initialName,
     this.initialDescription,
     this.initialCategory,
@@ -120,7 +118,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       if (createdList.isEmpty) {
         AppLogger.e('[CREATE_LIST_MODAL] Empty response from API');
         throw const HttpException(
-            'List creation returned empty response. Please try again.');
+            'List creation returned empty response. Please try again.',);
       }
 
       // Verify the list was created with an ID
@@ -129,9 +127,9 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
 
       if (listId == null || listId.isEmpty) {
         AppLogger.e(
-            '[CREATE_LIST_MODAL] List created but has no ID. Response structure: $createdList');
+            '[CREATE_LIST_MODAL] List created but has no ID. Response structure: $createdList',);
         throw const HttpException(
-            'List created but missing ID. The list may not have been saved. Please check and try again.');
+            'List created but missing ID. The list may not have been saved. Please check and try again.',);
       }
 
       // CRITICAL: Immediately test if we can fetch the list back
@@ -166,7 +164,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
         }
       } on Exception catch (e, stackTrace) {
         AppLogger.e(
-            '[CREATE_LIST_MODAL] Error testing list fetch: $e', e, stackTrace);
+            '[CREATE_LIST_MODAL] Error testing list fetch: $e', e, stackTrace,);
       }
 
       // Refresh collections on home screen
@@ -182,7 +180,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       );
 
       if (!context.mounted) return;
-      Navigator.of(context).pop(true); // ignore: unawaited_futures
+      Navigator.of(context).pop(true);
     } on HttpException catch (e) {
       if (!context.mounted) return;
       ToastMessage.showError(
@@ -193,7 +191,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       if (!context.mounted) return;
       ToastMessage.showError(
         context,
-        message: 'Failed to create list: ${e}',
+        message: 'Failed to create list: $e',
       );
     } finally {
       if (mounted) {
@@ -247,7 +245,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                         border: Border(
                           top: BorderSide(
                             width: 3,
-                            color: const Color(0xFF121212).withOpacity(0.2),
+                            color: const Color(0xFF121212).withValues(alpha:0.2),
                           ),
                         ),
                         borderRadius: BorderRadius.circular(3),

@@ -69,7 +69,7 @@ class LinkService {
     } on HttpException {
       rethrow;
     } on Exception catch (e) {
-      throw HttpException('Error adding link: ${e}');
+      throw HttpException('Error adding link: $e');
     }
   }
 
@@ -92,7 +92,7 @@ class LinkService {
         return host.substring(4);
       }
       return host;
-    } on Exception catch (e) {
+    } on Exception {
       return 'New Link';
     }
   }

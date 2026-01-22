@@ -141,7 +141,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       children: [
         // Back button
         GestureDetector(
-          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
+          onTap: () => Navigator.of(context).pop(),
           child: Container(
             width: 24,
             height: 24,
@@ -464,7 +464,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     } on Exception catch (e, stackTrace) {
       // Handle any other exceptions
       AppLogger.e(
-          '[RESET_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace);
+          '[RESET_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace,);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

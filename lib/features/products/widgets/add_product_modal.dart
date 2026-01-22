@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/theme.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
-import 'package:genie_mobile/ui/widgets/custom_button.dart';
-import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Show the add product modal bottom sheet
 Future<Map<String, dynamic>?> showAddProductModal(
@@ -20,7 +19,7 @@ Future<Map<String, dynamic>?> showAddProductModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => AddProductModal(
       collectionId: collectionId,
       listId: listId,
@@ -30,9 +29,7 @@ Future<Map<String, dynamic>?> showAddProductModal(
 
 class AddProductModal extends ConsumerStatefulWidget {
   const AddProductModal({
-    super.key,
-    required this.collectionId,
-    required this.listId,
+    required this.collectionId, required this.listId, super.key,
   });
   final String collectionId;
   final String listId;
@@ -164,7 +161,7 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
         // Also invalidate the list items provider to force refresh
         // This ensures the list screen will refetch items when it rebuilds
         AppLogger.d(
-            '[ADD_PRODUCT_MODAL] Invalidating list items provider for listId: ${widget.listId}');
+            '[ADD_PRODUCT_MODAL] Invalidating list items provider for listId: ${widget.listId}',);
 
         Navigator.of(context).pop({
           'success': true,
@@ -189,7 +186,7 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add product: ${e}'),
+            content: Text('Failed to add product: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -250,7 +247,7 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                         border: Border(
                           top: BorderSide(
                             width: 3,
-                            color: const Color(0xFF121212).withOpacity(0.2),
+                            color: const Color(0xFF121212).withValues(alpha:0.2),
                           ),
                         ),
                         borderRadius: BorderRadius.circular(3),

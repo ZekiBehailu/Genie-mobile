@@ -20,9 +20,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
 
 /// Show the product action bottom sheet
 Future<void> showProductActionSheet(
@@ -37,7 +36,7 @@ Future<void> showProductActionSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => ProductActionSheet(
       item: item,
       onEdit: onEdit,
@@ -50,12 +49,7 @@ Future<void> showProductActionSheet(
 
 class ProductActionSheet extends StatelessWidget {
   const ProductActionSheet({
-    super.key,
-    required this.item,
-    required this.onEdit,
-    required this.onAddAffiliateUtms,
-    required this.onMove,
-    required this.onDelete,
+    required this.item, required this.onEdit, required this.onAddAffiliateUtms, required this.onMove, required this.onDelete, super.key,
   });
   final CollectionItem item;
   final VoidCallback onEdit;
@@ -86,7 +80,7 @@ class ProductActionSheet extends StatelessWidget {
                   border: Border(
                     top: BorderSide(
                       width: 3,
-                      color: const Color(0xFF121212).withOpacity(0.2),
+                      color: const Color(0xFF121212).withValues(alpha:0.2),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(3),
@@ -110,7 +104,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: discarded_futures
+                      Navigator.of(context).pop();
                       onEdit();
                     },
                   ),
@@ -126,7 +120,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: unawaited_futures
+                      Navigator.of(context).pop();
                       // Show share bottom sheet with item shareLink
                       await showShareBottomSheet(
                         context,
@@ -147,7 +141,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: discarded_futures
+                      Navigator.of(context).pop();
                       onAddAffiliateUtms();
                     },
                   ),
@@ -163,7 +157,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: discarded_futures
+                      Navigator.of(context).pop();
                       onMove();
                     },
                   ),
@@ -179,7 +173,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFFE30808),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop(); // ignore: discarded_futures
+                      Navigator.of(context).pop();
                       onDelete();
                     },
                   ),

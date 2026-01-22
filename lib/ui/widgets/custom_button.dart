@@ -4,8 +4,7 @@ import 'package:genie_mobile/core/theme.dart';
 /// Custom button widget matching Figma design exactly
 class CustomButton extends StatelessWidget {
   const CustomButton({
-    super.key,
-    required this.text,
+    required this.text, super.key,
     this.onPressed,
     this.isLoading = false,
     this.isSecondary = false,
@@ -22,8 +21,7 @@ class CustomButton extends StatelessWidget {
   });
 
   const CustomButton.secondary({
-    super.key,
-    required this.text,
+    required this.text, super.key,
     this.onPressed,
     this.isLoading = false,
     this.width,
@@ -74,8 +72,8 @@ class CustomButton extends StatelessWidget {
 
     // Disabled state
     if (!isEnabled) {
-      bgColor = bgColor.withOpacity(0.5);
-      txtColor = txtColor.withOpacity(0.5);
+      bgColor = bgColor.withValues(alpha:0.5);
+      txtColor = txtColor.withValues(alpha:0.5);
     }
 
     // Shadow for primary buttons

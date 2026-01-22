@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Creates a colored placeholder image when assets are empty
 class PlaceholderImage {
@@ -66,9 +65,9 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
   }
 
   @override
-  ImageStreamCompleter loadBuffer(
+  ImageStreamCompleter loadImage(
     _UiImageProvider key,
-    DecoderBufferCallback decode,
+    ImageDecoderCallback decode,
   ) {
     return MultiFrameImageStreamCompleter(
       codec: _loadImage(key, decode),
@@ -78,7 +77,7 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
 
   Future<ui.Codec> _loadImage(
     _UiImageProvider key,
-    DecoderBufferCallback decode,
+    ImageDecoderCallback decode,
   ) async {
     final byteData = await image.toByteData(
       format: ui.ImageByteFormat.png,
@@ -89,6 +88,8 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
     final buffer = await ui.ImmutableBuffer.fromUint8List(
       byteData.buffer.asUint8List(),
     );
-    return decode(buffer);
+    // ImageDecoderCallback in Flutter 3.38.7 still expects ImmutableBuffer
+    // Pass the buffer directly to the decode callback
+    return await decode(buffer);
   }
 }

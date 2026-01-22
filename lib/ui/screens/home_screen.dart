@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/state/app_providers.dart';
 import 'package:genie_mobile/state/user_providers.dart';

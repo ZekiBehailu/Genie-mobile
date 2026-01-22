@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
+import 'package:http/http.dart' as http;
 
 /// Base API service class
 class ApiService {

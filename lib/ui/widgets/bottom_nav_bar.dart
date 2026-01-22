@@ -5,8 +5,7 @@ import 'package:genie_mobile/core/navigation_service.dart';
 
 class BottomNavBar extends StatelessWidget {
   const BottomNavBar({
-    super.key,
-    required this.activeIndex,
+    required this.activeIndex, super.key,
   });
   final int activeIndex;
 

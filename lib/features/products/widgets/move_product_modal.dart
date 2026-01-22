@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
@@ -23,7 +22,7 @@ Future<void> showMoveProductModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => MoveProductModal(
       productId: productId,
       currentCollectionId: currentCollectionId,
@@ -35,11 +34,7 @@ Future<void> showMoveProductModal(
 
 class MoveProductModal extends ConsumerStatefulWidget {
   const MoveProductModal({
-    super.key,
-    required this.productId,
-    required this.currentCollectionId,
-    required this.currentListId,
-    required this.onMoved,
+    required this.productId, required this.currentCollectionId, required this.currentListId, required this.onMoved, super.key,
   });
   final String productId;
   final String currentCollectionId;
@@ -82,7 +77,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load collections: ${e}'),
+            content: Text('Failed to load collections: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -140,7 +135,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
           ),
         );
 
-        Navigator.of(context).pop(); // ignore: unawaited_futures
+        Navigator.of(context).pop();
         // Call the callback to refresh UI
         widget.onMoved();
         // Also refresh collections to ensure UI is up to date
@@ -163,7 +158,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to move product: ${e}'),
+            content: Text('Failed to move product: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -214,7 +209,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
                   border: Border(
                     top: BorderSide(
                       width: 3,
-                      color: const Color(0xFF121212).withOpacity(0.2),
+                      color: const Color(0xFF121212).withValues(alpha:0.2),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(3),
@@ -342,7 +337,7 @@ class _CollectionSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppTheme.primaryColor.withOpacity(0.1)
+                  ? AppTheme.primaryColor.withValues(alpha:0.1)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(AppTheme.radiusSM),
             ),
@@ -390,11 +385,11 @@ class _CollectionSection extends StatelessWidget {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 16),
+                        vertical: 10, horizontal: 16,),
                     margin: const EdgeInsets.only(bottom: 4),
                     decoration: BoxDecoration(
                       color: isListSelected
-                          ? AppTheme.primaryColor.withOpacity(0.1)
+                          ? AppTheme.primaryColor.withValues(alpha:0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppTheme.radiusSM),
                     ),

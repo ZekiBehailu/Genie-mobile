@@ -1,17 +1,17 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/core/session_service.dart';
-import 'package:genie_mobile/state/user_providers.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/state/user_providers.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
-import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/google_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -159,7 +159,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       children: [
         // Back button
         GestureDetector(
-          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
+          onTap: () => Navigator.of(context).pop(),
           child: Container(
             width: 24,
             height: 24,
@@ -562,7 +562,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'An unexpected error occurred: ${e}',
+                    'An unexpected error occurred: $e',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),

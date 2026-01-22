@@ -424,7 +424,7 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add address: ${e}'),
+            content: Text('Failed to add address: $e'),
             backgroundColor: Colors.red,
           ),
         );

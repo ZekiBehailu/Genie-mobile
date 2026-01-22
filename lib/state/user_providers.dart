@@ -1,10 +1,11 @@
 import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
-import 'package:genie_mobile/data/services/user_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
 
 /// User state model with comprehensive state management
 class UserState {
@@ -92,7 +93,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to load profile: ${e}',
+        error: 'Failed to load profile: $e',
       );
     }
   }
@@ -135,7 +136,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to update profile: ${e}',
+        error: 'Failed to update profile: $e',
       );
       return false;
     }
@@ -177,7 +178,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to upload avatar: ${e}',
+        error: 'Failed to upload avatar: $e',
       );
       return false;
     }
@@ -233,7 +234,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
-            error: 'Failed to add address: ${e}',
+            error: 'Failed to add address: $e',
           );
       return false;
     }
@@ -289,7 +290,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
-            error: 'Failed to update address: ${e}',
+            error: 'Failed to update address: $e',
           );
       return false;
     }
@@ -327,7 +328,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to delete address: ${e}',
+        error: 'Failed to delete address: $e',
       );
       return false;
     }
@@ -363,7 +364,7 @@ class UserStateNotifier extends Notifier<UserState> {
       AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to set default address: ${e}',
+        error: 'Failed to set default address: $e',
       );
       return false;
     }
@@ -382,7 +383,7 @@ class UserStateNotifier extends Notifier<UserState> {
       state = const UserState();
     } catch (e, stackTrace) {
       AppLogger.w('[USER_PROVIDER] Logout error (clearing state anyway): $e', e,
-          stackTrace);
+          stackTrace,);
       // Still clear state even if API call fails
       state = const UserState();
     }

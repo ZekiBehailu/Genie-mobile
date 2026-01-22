@@ -1,40 +1,37 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
-import 'package:genie_mobile/ui/widgets/empty_state.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/core/theme.dart';
-
+import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
+import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
+import 'package:genie_mobile/features/collections/screens/empty_collection_list_screen.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
+import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
 import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
-import 'package:genie_mobile/features/collections/services/collection_service.dart';
-import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
-import 'package:genie_mobile/features/collections/screens/empty_collection_list_screen.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
 import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/core/errors.dart';
-import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
-import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
-import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
-import 'package:genie_mobile/features/products/services/product_service.dart';
-import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
-import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/ui/widgets/empty_state.dart';
+import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
 import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CollectionDetailScreen extends ConsumerStatefulWidget {
   const CollectionDetailScreen({
-    super.key,
-    required this.collection,
+    required this.collection, super.key,
   });
   final CollectionSection collection;
 
@@ -93,7 +90,7 @@ class _CollectionDetailScreenState
                   if (result != null && mounted) {
                     // Refresh the collection detail
                     ref.invalidate(
-                        collectionDetailProvider(widget.collection.id));
+                        collectionDetailProvider(widget.collection.id),);
                     // Also refresh the parent collections list
                     ref.invalidate(mySavesControllerProvider);
                   }
@@ -122,7 +119,7 @@ class _CollectionDetailScreenState
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
-                    message: 'Failed to get share link: ${e}',
+                    message: 'Failed to get share link: $e',
                   );
                 }
               },
@@ -148,7 +145,7 @@ class _CollectionDetailScreenState
                             collection: updatedCollection,
                           ),
                         ),
-                      ));
+                      ),);
                     }
                   },
                   onDelete: () async {
@@ -173,7 +170,7 @@ class _CollectionDetailScreenState
                   error: error,
                   onRetry: () => ref
                       .read(collectionDetailProvider(widget.collection.id)
-                          .notifier)
+                          .notifier,)
                       .refresh(),
                 ),
                 data: (detailState) {
@@ -220,14 +217,14 @@ class _CollectionDetailScreenState
                     searchQuery: _searchQuery,
                     onChipTap: (category) => ref
                         .read(collectionDetailProvider(widget.collection.id)
-                            .notifier)
+                            .notifier,)
                         .selectCategory(category),
                     onSeeAll: (category) {
                       // Navigate to filtered view showing all products in this category
                       // For now, filter the current view by category
                       ref
                           .read(collectionDetailProvider(widget.collection.id)
-                              .notifier)
+                              .notifier,)
                           .selectCategory(category);
                     },
                     onProductTap: (item) async {
@@ -245,8 +242,8 @@ class _CollectionDetailScreenState
                       if (result == true && mounted) {
                         unawaited(ref
                             .read(collectionDetailProvider(widget.collection.id)
-                                .notifier)
-                            .refresh());
+                                .notifier,)
+                            .refresh(),);
                         ref.invalidate(mySavesControllerProvider);
                       }
                     },
@@ -263,9 +260,9 @@ class _CollectionDetailScreenState
                             // Refresh the collection
                             unawaited(ref
                                 .read(collectionDetailProvider(
-                                        widget.collection.id)
-                                    .notifier)
-                                .refresh());
+                                        widget.collection.id,)
+                                    .notifier,)
+                                .refresh(),);
                           }
                         },
                         onAddAffiliateUtms: () {
@@ -276,11 +273,11 @@ class _CollectionDetailScreenState
                               // Refresh the collection to show updated product
                               unawaited(ref
                                   .read(collectionDetailProvider(
-                                          widget.collection.id)
-                                      .notifier)
-                                  .refresh());
+                                          widget.collection.id,)
+                                      .notifier,)
+                                  .refresh(),);
                             },
-                          ));
+                          ),);
                         },
                         onMove: () {
                           unawaited(showMoveProductModal(
@@ -294,11 +291,11 @@ class _CollectionDetailScreenState
                               // Refresh the collection
                               unawaited(ref
                                   .read(collectionDetailProvider(
-                                          widget.collection.id)
-                                      .notifier)
-                                  .refresh());
+                                          widget.collection.id,)
+                                      .notifier,)
+                                  .refresh(),);
                             },
-                          ));
+                          ),);
                         },
                         onDelete: () async {
                           final confirmed = await showDialog<bool>(
@@ -338,7 +335,7 @@ class _CollectionDetailScreenState
                                     content: const Row(
                                       children: [
                                         Icon(Icons.check_circle,
-                                            color: Colors.white),
+                                            color: Colors.white,),
                                         SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
@@ -359,9 +356,9 @@ class _CollectionDetailScreenState
                                 // Refresh the collection
                                 unawaited(ref
                                     .read(collectionDetailProvider(
-                                            widget.collection.id)
-                                        .notifier)
-                                    .refresh());
+                                            widget.collection.id,)
+                                        .notifier,)
+                                    .refresh(),);
                               }
                             } on HttpException catch (e) {
                               if (context.mounted) {
@@ -379,7 +376,7 @@ class _CollectionDetailScreenState
                             }
                           }
                         },
-                      ));
+                      ),);
                     },
                   );
                 },
@@ -412,7 +409,7 @@ class _CollectionDetailScreenState
               // Refresh the collection
               unawaited(ref
                   .read(collectionDetailProvider(widget.collection.id).notifier)
-                  .refresh());
+                  .refresh(),);
             }
           },
         ),
@@ -423,7 +420,7 @@ class _CollectionDetailScreenState
 
   Future<void> _handleDelete(BuildContext context) async {
     Navigator.of(context)
-        .pop(); // ignore: unawaited_futures - Close action sheet first
+        .pop();
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -464,7 +461,7 @@ class _CollectionDetailScreenState
         // Refresh parent collections
         ref.invalidate(mySavesControllerProvider);
         // Navigate back
-        Navigator.of(context).pop(); // ignore: unawaited_futures
+        Navigator.of(context).pop();
       } on HttpException catch (e) {
         if (!context.mounted) return;
         ToastMessage.showError(
@@ -475,7 +472,7 @@ class _CollectionDetailScreenState
         if (!context.mounted) return;
         ToastMessage.showError(
           context,
-          message: 'Failed to delete collection: ${e}',
+          message: 'Failed to delete collection: $e',
         );
       }
     }
@@ -588,11 +585,7 @@ class _CollectionDetailContent extends StatelessWidget {
     required this.state,
     required this.horizontalPadding,
     required this.sectionSpacing,
-    this.searchQuery = '',
-    required this.onChipTap,
-    required this.onSeeAll,
-    required this.onProductTap,
-    required this.onMoreTap,
+    required this.onChipTap, required this.onSeeAll, required this.onProductTap, required this.onMoreTap, this.searchQuery = '',
   });
   final CollectionDetailState state;
   final double horizontalPadding;
@@ -918,7 +911,7 @@ class _ProductCard extends StatelessWidget {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                              AppTheme.primaryColor),
+                              AppTheme.primaryColor,),
                         ),
                       ),
                     ),
@@ -1035,7 +1028,7 @@ class _ProductCard extends StatelessWidget {
                       final uri = Uri.parse(item.link);
                       if (await canLaunchUrl(uri)) {
                         await launchUrl(uri,
-                            mode: LaunchMode.externalApplication);
+                            mode: LaunchMode.externalApplication,);
                       } else {
                         if (!context.mounted) return;
                         ToastMessage.showError(
@@ -1047,7 +1040,7 @@ class _ProductCard extends StatelessWidget {
                       if (!context.mounted) return;
                       ToastMessage.showError(
                         context,
-                        message: 'Invalid link: ${e}',
+                        message: 'Invalid link: $e',
                       );
                     }
                   }

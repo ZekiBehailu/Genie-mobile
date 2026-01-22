@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
@@ -8,6 +7,7 @@ import 'package:genie_mobile/core/image_utils.dart';
 import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Real API service for Collections
 class CollectionApiService {
@@ -28,7 +28,7 @@ class CollectionApiService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_collectionsEndpoint/single/$collectionId');
+          '${AppConstants.baseUrl}/$_collectionsEndpoint/single/$collectionId',);
 
       final response = await http.get(
         url,
@@ -125,17 +125,17 @@ class CollectionApiService {
         }
       } else {
         throw HttpException(
-            'Failed to fetch collection: ${response.statusCode}');
+            'Failed to fetch collection: ${response.statusCode}',);
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } catch (e) {
-      throw HttpException('Error fetching collection: ${e}');
+      throw HttpException('Error fetching collection: $e');
     }
   }
 }

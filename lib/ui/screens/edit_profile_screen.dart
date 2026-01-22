@@ -1,16 +1,15 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/state/user_providers.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:image_picker/image_picker.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({
@@ -410,7 +409,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     // Show user initials if available
     final initials = widget.currentUser?.initials ?? '?';
     return ColoredBox(
-      color: const Color(0xFF6C63FF).withOpacity(0.1),
+      color: const Color(0xFF6C63FF).withValues(alpha:0.1),
       child: Center(
         child: Text(
           initials,
@@ -558,7 +557,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await _uploadAvatar(File(pickedFile.path));
     } catch (e, stackTrace) {
       AppLogger.e(
-          '[EDIT_PROFILE_SCREEN] Error picking image: $e', e, stackTrace);
+          '[EDIT_PROFILE_SCREEN] Error picking image: $e', e, stackTrace,);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -569,7 +568,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Failed to pick image: ${e}',
+                    'Failed to pick image: $e',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
@@ -752,7 +751,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
         // Navigate back and pass updated user data
         if (mounted) {
-          Navigator.of(context).pop(updatedUser); // ignore: unawaited_futures
+          Navigator.of(context).pop(updatedUser);
         }
       }
     } catch (e, stackTrace) {

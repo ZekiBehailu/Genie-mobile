@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod/src/providers/async_notifier.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:riverpod/src/providers/async_notifier.dart';
 
 final collectionServiceProvider = Provider<CollectionService>((ref) {
   return CollectionService();

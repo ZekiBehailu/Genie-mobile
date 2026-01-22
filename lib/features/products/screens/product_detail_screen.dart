@@ -1,17 +1,16 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
 import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
 import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
 import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/core/errors.dart';
-import 'package:genie_mobile/core/theme.dart';
 
 /// Product Detail Screen
 ///
@@ -23,8 +22,7 @@ import 'package:genie_mobile/core/theme.dart';
 /// - Action buttons (Share, Edit, Delete)
 class ProductDetailScreen extends ConsumerStatefulWidget {
   const ProductDetailScreen({
-    super.key,
-    required this.productId,
+    required this.productId, super.key,
     this.collectionId,
     this.listId,
   });
@@ -415,9 +413,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         placeholder: (context, url) => const Center(
           child: CircularProgressIndicator(),
         ),
-        errorWidget: (context, url, error) => ColoredBox(
+        errorWidget: (context, url, error) => const ColoredBox(
           color: AppTheme.grey100,
-          child: const Icon(
+          child: Icon(
             Icons.image_not_supported,
             size: 64,
             color: AppTheme.grey500,

@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'dart:io' as io;
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 
 import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/session_service.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:http/http.dart' as http;
 
 /// Service for list operations
 class ListService {
@@ -37,7 +36,7 @@ class ListService {
       }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_listsEndpoint/create/$collectionId');
+          '${AppConstants.baseUrl}/$_listsEndpoint/create/$collectionId',);
 
       // Validate name is not empty after trim
       final trimmedName = name.trim();
@@ -86,7 +85,7 @@ class ListService {
 
         if (listId == null || listName == null) {
           AppLogger.w(
-              '[LIST_SERVICE] List data missing ID or name. ID: $listId, Name: $listName');
+              '[LIST_SERVICE] List data missing ID or name. ID: $listId, Name: $listName',);
         }
 
         // CRITICAL: Verify the list was actually created and appears in collection
@@ -97,7 +96,7 @@ class ListService {
 
             // Test 1: Fetch the list directly
             final testUrl = Uri.parse(
-                '${AppConstants.baseUrl}/$_listsEndpoint/single/$listId');
+                '${AppConstants.baseUrl}/$_listsEndpoint/single/$listId',);
             final testResponse = await http.get(
               testUrl,
               headers: {
@@ -109,13 +108,13 @@ class ListService {
 
             if (testResponse.statusCode != 200) {
               AppLogger.w(
-                  '[LIST_SERVICE] Verification: Could not fetch list (status: ${testResponse.statusCode})');
+                  '[LIST_SERVICE] Verification: Could not fetch list (status: ${testResponse.statusCode})',);
             }
 
             // Test 2: Check if list appears in collection lists
             await Future<void>.delayed(const Duration(milliseconds: 500));
             final collectionListsUrl = Uri.parse(
-                '${AppConstants.baseUrl}/$_listsEndpoint/collection/$collectionId');
+                '${AppConstants.baseUrl}/$_listsEndpoint/collection/$collectionId',);
             final collectionListsResponse = await http.get(
               collectionListsUrl,
               headers: {
@@ -146,11 +145,11 @@ class ListService {
 
               if (!foundInCollection) {
                 AppLogger.w(
-                    '[LIST_SERVICE] Verification: List not found in collection lists. ID=$listId, Name=$listName');
+                    '[LIST_SERVICE] Verification: List not found in collection lists. ID=$listId, Name=$listName',);
               }
             } else {
               AppLogger.w(
-                  '[LIST_SERVICE] Verification: Could not fetch collection lists (status: ${collectionListsResponse.statusCode})');
+                  '[LIST_SERVICE] Verification: Could not fetch collection lists (status: ${collectionListsResponse.statusCode})',);
             }
           } on Exception catch (e, stackTrace) {
             AppLogger.e('[LIST_SERVICE] Verification error: $e', e, stackTrace);
@@ -192,7 +191,7 @@ class ListService {
         } on Exception catch (e) {
           if (e is HttpException) rethrow;
           throw HttpException(
-              'Server error (${response.statusCode}). Please try again later.');
+              'Server error (${response.statusCode}). Please try again later.',);
         }
       } else {
         try {
@@ -210,13 +209,13 @@ class ListService {
       rethrow;
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error creating list: $e', e, stackTrace);
-      throw HttpException('Error creating list: ${e}');
+      throw HttpException('Error creating list: $e');
     }
   }
 
@@ -282,15 +281,15 @@ class ListService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error updating list: $e', e, stackTrace);
-      throw HttpException('Error updating list: ${e}');
+      throw HttpException('Error updating list: $e');
     }
   }
 
@@ -334,15 +333,15 @@ class ListService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error deleting list: $e', e, stackTrace);
-      throw HttpException('Error deleting list: ${e}');
+      throw HttpException('Error deleting list: $e');
     }
   }
 
@@ -392,15 +391,15 @@ class ListService {
       }
     } on io.SocketException {
       throw const HttpException(
-          'No internet connection. Please check your network.');
+          'No internet connection. Please check your network.',);
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e}');
+      throw HttpException('Network error: $e');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
     } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error getting share link: $e', e, stackTrace);
-      throw HttpException('Error getting share link: ${e}');
+      throw HttpException('Error getting share link: $e');
     }
   }
 }

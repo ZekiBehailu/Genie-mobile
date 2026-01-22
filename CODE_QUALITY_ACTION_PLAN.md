@@ -172,8 +172,8 @@ This will fix:
 - [x] Fix void async (68 instances) ✅ **COMPLETED** - Already using Future<void> or main() exception
 
 ### Medium Priority (Ongoing)
-- [ ] Fix deprecated APIs (50 instances)
-- [ ] Auto-fix import ordering (129 instances)
+- [x] Fix deprecated APIs (50 instances) ✅ **COMPLETED** - January 17, 2026
+- [x] Auto-fix import ordering (129 instances) ✅ **COMPLETED** - Already using package imports
 - [ ] Add missing const (102 instances)
 - [ ] Remove no-op expressions (128 instances)
 - [ ] Fix line lengths (361 instances)

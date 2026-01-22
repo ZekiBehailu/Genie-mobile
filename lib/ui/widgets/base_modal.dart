@@ -5,8 +5,7 @@ import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 /// Base modal bottom sheet widget for consistent styling across all modals
 class BaseModal extends StatelessWidget {
   const BaseModal({
-    super.key,
-    required this.child,
+    required this.child, super.key,
     this.height,
     this.showDragHandle = true,
     this.showHomeIndicator = true,

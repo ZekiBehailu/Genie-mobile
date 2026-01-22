@@ -7,8 +7,7 @@ import 'package:genie_mobile/data/services/user_service.dart';
 
 class EditAddressPopup extends StatefulWidget {
   const EditAddressPopup({
-    super.key,
-    required this.address,
+    required this.address, super.key,
   });
   final Address address;
 

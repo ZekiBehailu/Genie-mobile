@@ -9,8 +9,7 @@ class AppLogger {
   static logger_pkg.Logger get instance {
     _instance ??= logger_pkg.Logger(
       printer: logger_pkg.PrettyPrinter(
-        errorMethodCount: 8,
-        printTime: true,
+        dateTimeFormat: logger_pkg.DateTimeFormat.onlyTimeAndSinceStart,
       ),
       level: kDebugMode ? logger_pkg.Level.debug : logger_pkg.Level.warning,
       output: _MultiOutput([

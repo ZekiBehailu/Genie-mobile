@@ -16,16 +16,15 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/collection_text_field.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/confirm_button.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/privacy_selector.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/collection_text_field.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/privacy_selector.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/confirm_button.dart';
 
 /// Show the create/edit collection bottom sheet.
 /// Returns the updated [CollectionSection] when editing, otherwise null.
@@ -38,7 +37,7 @@ Future<CollectionSection?> showCreateCollectionBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => CreateCollectionBottomSheet(
       initialCollection: initialCollection,
       initialPrivacy: initialPrivacy,
@@ -116,7 +115,7 @@ class _CreateCollectionBottomSheetState
                       border: Border(
                         top: BorderSide(
                           width: 3,
-                          color: const Color(0xFF121212).withOpacity(0.2),
+                          color: const Color(0xFF121212).withValues(alpha:0.2),
                         ),
                       ),
                       borderRadius: BorderRadius.circular(3),
@@ -198,7 +197,7 @@ class _CreateCollectionBottomSheetState
       'mode': _isEditMode ? 'edit' : 'create',
     };
     AppLogger.i(
-        '[CREATE_COLLECTION] Collection ${_isEditMode ? 'Saved' : 'Created'}: ${jsonEncode(payload)}');
+        '[CREATE_COLLECTION] Collection ${_isEditMode ? 'Saved' : 'Created'}: ${jsonEncode(payload)}',);
 
     setState(() {
       _isSaving = true;
@@ -230,7 +229,7 @@ class _CreateCollectionBottomSheetState
           ),
         );
 
-        Navigator.of(context).pop(updatedSection); // ignore: unawaited_futures
+        Navigator.of(context).pop(updatedSection);
       } else {
         await repository.createCollection(trimmedName, privacy: _privacy);
 
@@ -247,7 +246,7 @@ class _CreateCollectionBottomSheetState
         ref.invalidate(mySavesControllerProvider);
 
         // Close the bottom sheet
-        Navigator.of(context).pop(); // ignore: unawaited_futures
+        Navigator.of(context).pop();
 
         // Return null to indicate creation (not editing)
         // The parent widget will handle refresh

@@ -3,8 +3,7 @@ import 'package:genie_mobile/core/asset_helper.dart';
 
 class GoogleButton extends StatelessWidget {
   const GoogleButton({
-    super.key,
-    required this.onPressed,
+    required this.onPressed, super.key,
   });
   final VoidCallback onPressed;
 

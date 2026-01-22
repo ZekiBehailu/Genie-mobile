@@ -1,24 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:genie_mobile/ui/screens/signup_screen.dart';
-import 'package:genie_mobile/ui/screens/login_screen.dart';
-import 'package:genie_mobile/ui/screens/welcome_screen.dart';
-import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
-import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
-import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
-import 'package:genie_mobile/ui/screens/change_password_screen.dart';
-import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
-import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
-import 'package:genie_mobile/features/saves/presentation/search/search_page.dart';
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/collections/screens/collection_detail_screen.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
 import 'package:genie_mobile/features/collections/screens/empty_collection_list_screen.dart';
-import 'package:genie_mobile/features/products/screens/product_detail_screen.dart';
-import 'package:genie_mobile/features/products/screens/edit_product_screen.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
 import 'package:genie_mobile/features/links/screens/add_new_link_screen.dart';
+import 'package:genie_mobile/features/products/screens/edit_product_screen.dart';
+import 'package:genie_mobile/features/products/screens/product_detail_screen.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/saves/presentation/search/search_page.dart';
+import 'package:genie_mobile/ui/screens/change_password_screen.dart';
+import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
+import 'package:genie_mobile/ui/screens/login_screen.dart';
+import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
+import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/signup_screen.dart';
+import 'package:genie_mobile/ui/screens/welcome_screen.dart';
 
 class NavigationService {
   static final GlobalKey<NavigatorState> navigatorKey =

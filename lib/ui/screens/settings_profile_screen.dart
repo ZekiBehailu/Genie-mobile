@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 import 'package:genie_mobile/state/user_providers.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/ui/widgets/settings_item.dart';
-import 'package:genie_mobile/ui/widgets/profile_header.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/ui/widgets/logout_dialog.dart';
-import 'package:genie_mobile/ui/widgets/delete_account_dialog.dart';
-import 'package:genie_mobile/ui/widgets/saved_addresses_popup.dart';
 import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/delete_account_dialog.dart';
+import 'package:genie_mobile/ui/widgets/logout_dialog.dart';
+import 'package:genie_mobile/ui/widgets/profile_header.dart';
+import 'package:genie_mobile/ui/widgets/saved_addresses_popup.dart';
+import 'package:genie_mobile/ui/widgets/settings_item.dart';
 
 class SettingsProfileScreen extends ConsumerStatefulWidget {
   const SettingsProfileScreen({super.key});
@@ -130,7 +129,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
         children: [
           // Back button
           GestureDetector(
-            onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
+            onTap: () => Navigator.of(context).pop(),
             child: Container(
               width: 20,
               height: 20,

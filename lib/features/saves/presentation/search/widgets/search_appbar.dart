@@ -13,9 +13,7 @@ import 'package:flutter/services.dart';
 
 class SearchAppBar extends StatelessWidget {
   const SearchAppBar({
-    super.key,
-    required this.controller,
-    required this.onCancel,
+    required this.controller, required this.onCancel, super.key,
   });
   final TextEditingController controller;
   final VoidCallback onCancel;
@@ -50,7 +48,7 @@ class SearchAppBar extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 75, sigmaY: 75),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7D54E3).withOpacity(0.1),
+                    color: const Color(0xFF7D54E3).withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(375 / 2),
                   ),
                 ),
@@ -62,13 +60,13 @@ class SearchAppBar extends StatelessWidget {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF8F7FC).withOpacity(0.6),
+                color: const Color(0xFFF8F7FC).withValues(alpha:0.6),
               ),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 82.4, sigmaY: 82.4),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F7FC).withOpacity(0.6),
+                    color: const Color(0xFFF8F7FC).withValues(alpha:0.6),
                   ),
                 ),
               ),

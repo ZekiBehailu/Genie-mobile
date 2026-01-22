@@ -5,9 +5,7 @@ import 'package:flutter/services.dart';
 
 class CollectionDeleteConfirmation extends StatefulWidget {
   const CollectionDeleteConfirmation({
-    super.key,
-    required this.onCancel,
-    required this.onConfirmDelete,
+    required this.onCancel, required this.onConfirmDelete, super.key,
   });
   final VoidCallback onCancel;
   final Future<void> Function() onConfirmDelete;
@@ -94,7 +92,7 @@ class _CollectionDeleteConfirmationState
         border: Border(
           top: BorderSide(
             width: 3,
-            color: const Color(0xFF121212).withOpacity(0.2),
+            color: const Color(0xFF121212).withValues(alpha:0.2),
           ),
         ),
         borderRadius: BorderRadius.circular(3),

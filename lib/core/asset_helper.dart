@@ -1,8 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
 import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/core/placeholder_image.dart';
 
 /// Helper class for loading and verifying assets
 class AssetHelper {
@@ -136,7 +134,7 @@ class AssetHelper {
             )
           : Icon(
               Icons.image,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
               size: (width ?? 100) / 2,
             ),
     );

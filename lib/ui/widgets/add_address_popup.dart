@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/services/user_service.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 
 class AddAddressPopup extends StatefulWidget {
   const AddAddressPopup({super.key});
@@ -351,7 +350,7 @@ class _AddAddressPopupState extends State<AddAddressPopup>
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -448,7 +447,7 @@ class _AddAddressPopupState extends State<AddAddressPopup>
 
         // Navigate back and pass updated addresses
         if (mounted) {
-          Navigator.of(context).pop(updatedUser.addresses); // ignore: unawaited_futures
+          Navigator.of(context).pop(updatedUser.addresses);
         }
       }
     } on HttpException catch (e) {

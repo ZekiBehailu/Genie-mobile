@@ -12,9 +12,8 @@ import 'package:flutter/services.dart';
 
 class ConfirmButton extends StatelessWidget {
   const ConfirmButton({
-    super.key,
+    required this.label, super.key,
     this.onPressed,
-    required this.label,
     this.isEnabled = true,
   });
   final VoidCallback? onPressed;
@@ -36,7 +35,7 @@ class ConfirmButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isEnabled
               ? const Color(0xFF7D54E3)
-              : const Color(0xFF7D54E3).withOpacity(0.5),
+              : const Color(0xFF7D54E3).withValues(alpha:0.5),
           borderRadius: BorderRadius.circular(12),
           boxShadow: const [
             BoxShadow(

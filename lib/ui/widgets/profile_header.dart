@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:genie_mobile/data/models/user_model.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -37,7 +37,7 @@ class ProfileHeader extends StatelessWidget {
                     height: 73,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => ColoredBox(
-                      color: const Color(0xFFFABD16).withOpacity(0.3),
+                      color: const Color(0xFFFABD16).withValues(alpha:0.3),
                       child: Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,

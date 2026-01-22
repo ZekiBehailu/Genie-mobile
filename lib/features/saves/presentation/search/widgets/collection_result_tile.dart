@@ -13,9 +13,7 @@ import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class CollectionResultTile extends StatelessWidget {
   const CollectionResultTile({
-    super.key,
-    required this.item,
-    required this.onTap,
+    required this.item, required this.onTap, super.key,
   });
   final CollectionSummary item;
   final VoidCallback onTap;

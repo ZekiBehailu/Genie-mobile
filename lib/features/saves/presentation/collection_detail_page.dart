@@ -11,22 +11,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
-import 'package:genie_mobile/features/saves/presentation/widgets/collage_card.dart';
+import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
 import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
-import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
-import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
-import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/collage_card.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
 import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 class CollectionDetailPage extends ConsumerStatefulWidget {
   const CollectionDetailPage({
-    super.key,
-    required this.collection,
+    required this.collection, super.key,
   });
   final CollectionSection collection;
 
@@ -147,7 +145,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
           Icons.arrow_back_ios,
           color: Color(0xFF121212),
         ),
-        onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
+        onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
         widget.collection.title,
@@ -184,7 +182,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               builder: _buildFilterBottomSheet,
-            ));
+            ),);
           },
         ),
         IconButton(
@@ -206,7 +204,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
                 );
               },
               onDelete: () => _handleDeleteCollection(context),
-            ));
+            ),);
           },
         ),
       ],
@@ -243,7 +241,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -256,7 +254,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -382,7 +380,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
               ),
               IconButton(
                 icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),
@@ -462,7 +460,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF7D54E3).withOpacity(0.1)
+              ? const Color(0xFF7D54E3).withValues(alpha:0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
@@ -503,7 +501,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(40),
             ),
             child: const Icon(
@@ -597,7 +595,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
         context,
         message: e is HttpException
             ? e.message
-            : 'Failed to delete collection: ${e}',
+            : 'Failed to delete collection: $e',
       );
       rethrow; // Re-throw so action sheet can handle it
     }

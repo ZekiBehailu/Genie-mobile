@@ -10,24 +10,24 @@
 library;
 
 import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
-import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
-import 'package:genie_mobile/ui/widgets/custom_button.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/features/links/services/link_service.dart';
+import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/features/links/models/link_model.dart';
+import 'package:genie_mobile/features/links/services/link_service.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class AddNewLinkScreen extends ConsumerStatefulWidget {
   const AddNewLinkScreen({super.key});
@@ -101,7 +101,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
       }
     } on Exception catch (e, stackTrace) {
       AppLogger.e(
-          '[ADD_NEW_LINK] Error loading collections: $e', e, stackTrace);
+          '[ADD_NEW_LINK] Error loading collections: $e', e, stackTrace,);
     }
   }
 
@@ -279,7 +279,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add link: ${e}'),
+            content: Text('Failed to add link: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -458,7 +458,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                       ),
 
                       SizedBox(
-                          height: MediaQuery.of(context).padding.bottom + 20),
+                          height: MediaQuery.of(context).padding.bottom + 20,),
                     ],
                   ),
                 ),

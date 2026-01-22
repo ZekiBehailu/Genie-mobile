@@ -1,6 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -74,7 +75,7 @@ class AppUtils {
           ],
         ),
       ),
-    ));
+    ),);
   }
 
   /// Hide loading dialog

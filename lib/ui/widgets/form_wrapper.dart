@@ -5,9 +5,8 @@ import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 /// with keyboard-aware scrolling and proper padding
 class FormWrapper extends StatelessWidget {
   const FormWrapper({
-    super.key,
+    required this.children, super.key,
     this.formKey,
-    required this.children,
     this.padding,
     this.physics,
     this.controller,
@@ -61,9 +60,8 @@ class FormWrapper extends StatelessWidget {
 /// Form wrapper specifically for modal bottom sheets
 class ModalFormWrapper extends StatelessWidget {
   const ModalFormWrapper({
-    super.key,
+    required this.children, super.key,
     this.formKey,
-    required this.children,
     this.padding,
     this.physics,
     this.controller,
@@ -103,9 +101,8 @@ class ModalFormWrapper extends StatelessWidget {
 /// Form wrapper for full-screen forms with app bar
 class FullScreenFormWrapper extends StatelessWidget {
   const FullScreenFormWrapper({
-    super.key,
+    required this.children, super.key,
     this.formKey,
-    required this.children,
     this.padding,
     this.physics,
     this.controller,

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 class CustomInputField extends StatefulWidget {
   const CustomInputField({
-    super.key,
-    required this.label,
-    required this.placeholder,
+    required this.label, required this.placeholder, super.key,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
     this.validator,

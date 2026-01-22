@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/core/asset_helper.dart';
 import 'package:genie_mobile/core/constants.dart';
+import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/core/session_service.dart';
-import 'package:genie_mobile/core/asset_helper.dart';
+import 'package:genie_mobile/core/theme.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
 import 'package:genie_mobile/state/app_providers.dart';
 import 'package:genie_mobile/state/user_providers.dart';

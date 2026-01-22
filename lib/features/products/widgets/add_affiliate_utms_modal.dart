@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/core/errors.dart';
 import 'package:genie_mobile/core/theme.dart';
-import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
 import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Show the add affiliate UTMs modal bottom sheet
@@ -18,7 +17,7 @@ Future<void> showAddAffiliateUTMsModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.4),
+    barrierColor: Colors.black.withValues(alpha:0.4),
     builder: (_) => AddAffiliateUTMsModal(
       productId: productId,
       onSaved: onSaved,
@@ -28,9 +27,7 @@ Future<void> showAddAffiliateUTMsModal(
 
 class AddAffiliateUTMsModal extends ConsumerStatefulWidget {
   const AddAffiliateUTMsModal({
-    super.key,
-    required this.productId,
-    required this.onSaved,
+    required this.productId, required this.onSaved, super.key,
   });
   final String productId;
   final VoidCallback onSaved;
@@ -113,7 +110,7 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add affiliate UTMs: ${e}'),
+            content: Text('Failed to add affiliate UTMs: $e'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
@@ -174,7 +171,7 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
                         border: Border(
                           top: BorderSide(
                             width: 3,
-                            color: const Color(0xFF121212).withOpacity(0.2),
+                            color: const Color(0xFF121212).withValues(alpha:0.2),
                           ),
                         ),
                         borderRadius: BorderRadius.circular(3),

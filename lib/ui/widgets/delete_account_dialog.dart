@@ -148,7 +148,7 @@ class DeleteAccountDialog extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
+          onTap: () => Navigator.of(context).pop(),
           child: const Center(
             child: Text(
               'Cancel',
@@ -269,7 +269,7 @@ class DeleteAccountDialog extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete account: ${e}'),
+            content: Text('Failed to delete account: $e'),
             backgroundColor: Colors.red,
           ),
         );

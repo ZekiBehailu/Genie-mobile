@@ -338,7 +338,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to change password: ${e}'),
+            content: Text('Failed to change password: $e'),
             backgroundColor: Colors.red,
           ),
         );

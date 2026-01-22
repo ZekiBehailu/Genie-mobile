@@ -12,8 +12,7 @@ import 'package:flutter/services.dart';
 
 class CreateCollectionButton extends StatelessWidget {
   const CreateCollectionButton({
-    super.key,
-    required this.onTap,
+    required this.onTap, super.key,
   });
   final VoidCallback onTap;
 

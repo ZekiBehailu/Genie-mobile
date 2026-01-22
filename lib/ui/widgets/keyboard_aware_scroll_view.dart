@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 /// Use this instead of SingleChildScrollView in forms to prevent keyboard overlap
 class KeyboardAwareScrollView extends StatelessWidget {
   const KeyboardAwareScrollView({
-    super.key,
-    required this.child,
+    required this.child, super.key,
     this.padding,
     this.physics,
     this.controller,

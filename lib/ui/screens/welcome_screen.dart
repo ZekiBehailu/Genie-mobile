@@ -1,7 +1,8 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/core/asset_helper.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/ui/widgets/custom_button.dart';
 import 'package:genie_mobile/ui/widgets/product_grid.dart';
 

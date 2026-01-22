@@ -8,11 +8,9 @@ class ListItem {
   const ListItem({
     required this.id,
     required this.title,
-    this.description,
+    required this.createdAt, required this.updatedAt, this.description,
     this.imageUrl,
     this.url,
-    required this.createdAt,
-    required this.updatedAt,
     this.isCompleted = false,
   });
   final String id;

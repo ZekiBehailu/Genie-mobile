@@ -1,10 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-
+import 'package:genie_mobile/core/constants.dart';
 import 'package:genie_mobile/core/logger.dart';
 import 'package:genie_mobile/data/services/auth_service.dart';
-import 'package:genie_mobile/core/constants.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 /// Production-grade Dio client with automatic token refresh and retry logic
 class DioClient {
@@ -33,11 +32,6 @@ class DioClient {
         PrettyDioLogger(
           requestHeader: true,
           requestBody: true,
-          responseBody: true,
-          responseHeader: false,
-          error: true,
-          compact: true,
-          maxWidth: 90,
           // Redact sensitive data
           filter: (options, args) {
             // Redact Authorization header in logs
@@ -102,7 +96,7 @@ class _AuthInterceptor extends Interceptor {
               return handler.resolve(response);
             } on Exception catch (e, stackTrace) {
               AppLogger.e(
-                  '[DIO] Retry failed after token refresh: $e', e, stackTrace);
+                  '[DIO] Retry failed after token refresh: $e', e, stackTrace,);
               return handler.next(err);
             }
           }

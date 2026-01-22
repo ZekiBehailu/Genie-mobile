@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:genie_mobile/core/logger.dart';
-import 'package:genie_mobile/data/services/auth_service.dart';
 import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
 
 /// Helper class for token refresh that also updates SessionNotifier state
 /// This ensures state stays in sync after token refresh

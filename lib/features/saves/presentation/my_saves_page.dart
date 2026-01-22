@@ -8,20 +8,20 @@
 library;
 
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
+import 'package:genie_mobile/features/saves/application/sort_provider.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/features/saves/application/sort_provider.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_list_page.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
 import 'package:genie_mobile/features/saves/presentation/widgets/collection_row.dart';
 import 'package:genie_mobile/features/saves/presentation/widgets/sort_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/collection_list_page.dart';
-import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
 import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/core/errors.dart';
 
 /// Provider for the My Saves view model
 final mySavesControllerProvider =
@@ -95,7 +95,7 @@ class _MySavesPageState extends ConsumerState<MySavesPage> {
                 filter: ImageFilter.blur(sigmaX: 75, sigmaY: 75),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7D54E3).withOpacity(0.1),
+                    color: const Color(0xFF7D54E3).withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(375 / 2),
                   ),
                 ),

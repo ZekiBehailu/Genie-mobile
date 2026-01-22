@@ -9,17 +9,17 @@
 library;
 
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod/src/providers/future_provider.dart';
-
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/features/saves/presentation/search/widgets/search_appbar.dart';
-import 'package:genie_mobile/features/saves/presentation/search/widgets/create_collection_button.dart';
 import 'package:genie_mobile/features/saves/presentation/search/widgets/collection_result_tile.dart';
+import 'package:genie_mobile/features/saves/presentation/search/widgets/create_collection_button.dart';
+import 'package:genie_mobile/features/saves/presentation/search/widgets/search_appbar.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:riverpod/src/providers/future_provider.dart';
 
 /// Provider for search query state
 final searchQueryProvider =
@@ -96,7 +96,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
             // Search app bar
             SearchAppBar(
               controller: _searchController,
-              onCancel: () => Navigator.of(context).pop(), // ignore: discarded_futures
+              onCancel: () => Navigator.of(context).pop(),
             ),
 
             // Main content
@@ -170,7 +170,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(40),
             ),
             child: const Icon(
@@ -212,7 +212,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withOpacity(0.1),
+              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(40),
             ),
             child: const Icon(

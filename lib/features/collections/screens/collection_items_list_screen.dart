@@ -1,38 +1,34 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
-
-import 'package:genie_mobile/features/saves/domain/models/collection.dart';
-import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
-import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
 import 'package:genie_mobile/features/collections/providers/collection_items_provider.dart';
 import 'package:genie_mobile/features/collections/services/collection_items_service.dart';
 import 'package:genie_mobile/features/collections/services/collection_service.dart';
-import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
-import 'package:genie_mobile/core/navigation_service.dart';
-import 'package:genie_mobile/core/errors.dart';
-import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
-import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
-import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
-import 'package:genie_mobile/features/products/services/product_service.dart';
 import 'package:genie_mobile/features/lists/services/list_service.dart';
 import 'package:genie_mobile/features/lists/widgets/edit_list_modal.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
+import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
 import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CollectionItemsListScreen extends ConsumerStatefulWidget {
   const CollectionItemsListScreen({
-    super.key,
-    required this.list,
-    required this.collectionId,
+    required this.list, required this.collectionId, super.key,
   });
   final SavedListCard list;
   final String collectionId;
@@ -208,7 +204,7 @@ class _CollectionItemsListScreenState
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
-                    message: 'Failed to get share link: ${e}',
+                    message: 'Failed to get share link: $e',
                   );
                 }
               },
@@ -233,7 +229,7 @@ class _CollectionItemsListScreenState
                   onDelete: () async {
                     await _handleDelete(context);
                   },
-                ));
+                ),);
               },
             ),
             // Search Bar
@@ -367,7 +363,7 @@ class _CollectionItemsListScreenState
                         if (result == true && mounted) {
                           unawaited(ref
                               .read(listItemsProvider(providerKey).notifier)
-                              .refresh());
+                              .refresh(),);
                         }
                       },
                       onMoreTap: (item) {
@@ -383,7 +379,7 @@ class _CollectionItemsListScreenState
                               // Refresh the list
                               unawaited(ref
                                   .read(listItemsProvider(providerKey).notifier)
-                                  .refresh());
+                                  .refresh(),);
                             }
                           },
                           onAddAffiliateUtms: () {
@@ -396,9 +392,9 @@ class _CollectionItemsListScreenState
                                     .read(
                                       listItemsProvider(providerKey).notifier,
                                     )
-                                    .refresh());
+                                    .refresh(),);
                               },
-                            ));
+                            ),);
                           },
                           onMove: () {
                             unawaited(showMoveProductModal(
@@ -412,9 +408,9 @@ class _CollectionItemsListScreenState
                                     .read(
                                       listItemsProvider(providerKey).notifier,
                                     )
-                                    .refresh());
+                                    .refresh(),);
                               },
-                            ));
+                            ),);
                           },
                           onDelete: () async {
                             final confirmed = await showDialog<bool>(
@@ -479,7 +475,7 @@ class _CollectionItemsListScreenState
                                       .read(
                                         listItemsProvider(providerKey).notifier,
                                       )
-                                      .refresh());
+                                      .refresh(),);
                                 }
                               } on HttpException catch (e) {
                                 if (context.mounted) {
@@ -497,7 +493,7 @@ class _CollectionItemsListScreenState
                               }
                             }
                           },
-                        ));
+                        ),);
                       },
                     );
                   },
@@ -615,7 +611,7 @@ class _CollectionItemsListScreenState
         if (!context.mounted) return;
         ToastMessage.showError(
           context,
-          message: 'Failed to delete list: ${e}',
+          message: 'Failed to delete list: $e',
         );
       }
     }
@@ -724,9 +720,7 @@ class _ListItemsContent extends StatelessWidget {
     required this.isGridView,
     required this.collectionId,
     required this.listId,
-    this.searchQuery = '',
-    required this.onProductTap,
-    required this.onMoreTap,
+    required this.onProductTap, required this.onMoreTap, this.searchQuery = '',
   });
   final ListItemsResponse listItems;
   final bool isGridView;
@@ -1142,7 +1136,7 @@ class _ProductListItemRow extends StatelessWidget {
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
-                    message: 'Invalid link: ${e}',
+                    message: 'Invalid link: $e',
                   );
                 }
               }
@@ -1344,7 +1338,7 @@ class _ProductCard extends StatelessWidget {
                       if (!context.mounted) return;
                       ToastMessage.showError(
                         context,
-                        message: 'Invalid link: ${e}',
+                        message: 'Invalid link: $e',
                       );
                     }
                   }
@@ -1561,7 +1555,7 @@ class _EmptyStateView extends StatelessWidget {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF7D54E3).withOpacity(0.1),
+                    color: const Color(0xFF7D54E3).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
