@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../core/asset_helper.dart';
+import 'package:genie_mobile/core/asset_helper.dart';
 
 class GoogleButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
   const GoogleButton({
     super.key,
     required this.onPressed,
   });
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {

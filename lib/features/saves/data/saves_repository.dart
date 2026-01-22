@@ -8,10 +8,11 @@
 /// 2. Update savesRepositoryProvider to return ApiSavesRepository
 /// 3. Add API endpoints for collections and lists
 /// 4. Handle network errors and loading states
+library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../domain/models/collection.dart';
-import 'api_saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/data/api_saves_repository.dart';
 
 abstract class SavesRepository {
   Future<List<CollectionSection>> fetchHomeCollections({
@@ -23,8 +24,10 @@ abstract class SavesRepository {
   Future<SavedListCard> fetchListById(String listId);
 
   // Search functionality
-  Future<List<CollectionSummary>> searchCollections(String query,
-      {int limit = 20});
+  Future<List<CollectionSummary>> searchCollections(
+    String query, {
+    int limit = 20,
+  });
   Future<CollectionSummary> createCollection(String title, {String? privacy});
   Future<CollectionSummary> updateCollection({
     required String id,
@@ -47,23 +50,21 @@ class MockSavesRepository implements SavesRepository {
       createdAt: DateTime(2024, 1, 15),
       updatedAt: DateTime(2024, 1, 20),
       lists: [
-        SavedListCard(
+        const SavedListCard(
           id: 'list-1',
           title: 'My first list',
           itemsCount: 12,
           previewImages: [
             'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
           ],
-          isCollage: false,
         ),
-        SavedListCard(
+        const SavedListCard(
           id: 'list-2',
           title: 'My first list',
           itemsCount: 12,
           previewImages: [
             'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
           ],
-          isCollage: false,
         ),
       ],
     ),
@@ -74,7 +75,7 @@ class MockSavesRepository implements SavesRepository {
       createdAt: DateTime(2024, 1, 10),
       updatedAt: DateTime(2024, 1, 18),
       lists: [
-        SavedListCard(
+        const SavedListCard(
           id: 'list-3',
           title: 'For kids',
           itemsCount: 3,
@@ -85,14 +86,13 @@ class MockSavesRepository implements SavesRepository {
           ],
           isCollage: true,
         ),
-        SavedListCard(
+        const SavedListCard(
           id: 'list-4',
           title: 'My first list',
           itemsCount: 12,
           previewImages: [
             'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=400&h=300&fit=crop',
           ],
-          isCollage: false,
         ),
       ],
     ),
@@ -103,23 +103,21 @@ class MockSavesRepository implements SavesRepository {
       createdAt: DateTime(2024, 1, 5),
       updatedAt: DateTime(2024, 1, 25),
       lists: [
-        SavedListCard(
+        const SavedListCard(
           id: 'list-5',
           title: 'My first list',
           itemsCount: 12,
           previewImages: [
             'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
           ],
-          isCollage: false,
         ),
-        SavedListCard(
+        const SavedListCard(
           id: 'list-6',
           title: 'My first list',
           itemsCount: 12,
           previewImages: [
             'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
           ],
-          isCollage: false,
         ),
       ],
     ),
@@ -136,31 +134,31 @@ class MockSavesRepository implements SavesRepository {
     // Apply search filter if query is provided
     if (query != null && query.isNotEmpty) {
       return _mockCollections
-          .where((collection) =>
-              collection.title.toLowerCase().contains(query.toLowerCase()) ||
-              collection.lists.any((list) =>
-                  list.title.toLowerCase().contains(query.toLowerCase())))
+          .where(
+            (collection) =>
+                collection.title.toLowerCase().contains(query.toLowerCase()) ||
+                collection.lists.any(
+                  (list) =>
+                      list.title.toLowerCase().contains(query.toLowerCase()),
+                ),
+          )
           .toList();
     }
 
     // Apply sorting if provided
-    List<CollectionSection> sortedCollections = List.from(_mockCollections);
+    var sortedCollections = List<CollectionSection>.from(_mockCollections);
     if (sort != null) {
       switch (sort) {
         case 'title_asc':
           sortedCollections.sort((a, b) => a.title.compareTo(b.title));
-          break;
         case 'title_desc':
           sortedCollections.sort((a, b) => b.title.compareTo(a.title));
-          break;
         case 'count_asc':
           sortedCollections
               .sort((a, b) => a.listsCount.compareTo(b.listsCount));
-          break;
         case 'count_desc':
           sortedCollections
               .sort((a, b) => b.listsCount.compareTo(a.listsCount));
-          break;
       }
     }
 
@@ -199,8 +197,10 @@ class MockSavesRepository implements SavesRepository {
   }
 
   @override
-  Future<List<CollectionSummary>> searchCollections(String query,
-      {int limit = 20}) async {
+  Future<List<CollectionSummary>> searchCollections(
+    String query, {
+    int limit = 20,
+  }) async {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 300));
 
@@ -210,19 +210,23 @@ class MockSavesRepository implements SavesRepository {
 
     // Search in both existing collections and created collections
     final allCollections = [
-      ..._mockCollections.map((collection) => CollectionSummary(
-            id: collection.id,
-            title: collection.title,
-            listsCount: collection.listsCount,
-            createdAt: collection.createdAt,
-            updatedAt: collection.updatedAt,
-          )),
+      ..._mockCollections.map(
+        (collection) => CollectionSummary(
+          id: collection.id,
+          title: collection.title,
+          listsCount: collection.listsCount,
+          createdAt: collection.createdAt,
+          updatedAt: collection.updatedAt,
+        ),
+      ),
       ..._createdCollections,
     ];
 
     final filteredCollections = allCollections
-        .where((collection) =>
-            collection.title.toLowerCase().contains(query.toLowerCase()))
+        .where(
+          (collection) =>
+              collection.title.toLowerCase().contains(query.toLowerCase()),
+        )
         .take(limit)
         .toList();
 
@@ -230,7 +234,8 @@ class MockSavesRepository implements SavesRepository {
   }
 
   @override
-  Future<CollectionSummary> createCollection(String title, {String? privacy}) async {
+  Future<CollectionSummary> createCollection(String title,
+      {String? privacy}) async {
     // Simulate network delay
     await Future.delayed(const Duration(milliseconds: 500));
 

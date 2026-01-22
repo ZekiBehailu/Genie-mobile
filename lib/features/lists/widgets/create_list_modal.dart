@@ -132,8 +132,6 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
             'List created but missing ID. The list may not have been saved. Please check and try again.');
       }
 
-      if (!mounted) return;
-
       // CRITICAL: Immediately test if we can fetch the list back
       try {
         final repository = ref.read(savesRepositoryProvider);
@@ -175,20 +173,22 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       // Refresh collection detail provider
       ref.invalidate(collectionDetailProvider(widget.collectionId));
 
+      if (!context.mounted) return;
       ToastMessage.showSuccess(
         context,
         message: 'List created successfully',
       );
 
+      if (!context.mounted) return;
       Navigator.of(context).pop(true);
     } on HttpException catch (e) {
-      if (!mounted) return;
+      if (!context.mounted) return;
       ToastMessage.showError(
         context,
         message: e.message,
       );
     } catch (e) {
-      if (!mounted) return;
+      if (!context.mounted) return;
       ToastMessage.showError(
         context,
         message: 'Failed to create list: ${e}',

@@ -5,20 +5,20 @@
 /// - Collection title on the left
 /// - List count on the right
 /// - Proper tap handling with InkWell
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class CollectionResultTile extends StatelessWidget {
-  final CollectionSummary item;
-  final VoidCallback onTap;
-
   const CollectionResultTile({
     super.key,
     required this.item,
     required this.onTap,
   });
+  final CollectionSummary item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {

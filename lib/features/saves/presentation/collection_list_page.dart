@@ -201,20 +201,18 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                 final shareLink = await CollectionShareService.getShareLink(
                   widget.collection.id,
                 );
-                if (mounted) {
-                  await showShareBottomSheet(
-                    context,
-                    shareLink: shareLink,
-                    title: widget.collection.title,
-                  );
-                }
+                if (!context.mounted) return;
+                await showShareBottomSheet(
+                  context,
+                  shareLink: shareLink,
+                  title: widget.collection.title,
+                );
               } catch (e) {
-                if (mounted) {
-                  ToastMessage.showError(
-                    context,
-                    message: 'Failed to get share link: ${e}',
-                  );
-                }
+                if (!context.mounted) return;
+                ToastMessage.showError(
+                  context,
+                  message: 'Failed to get share link: ${e}',
+                );
               }
             },
           ),

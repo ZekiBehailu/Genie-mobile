@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/navigation_service.dart';
-import '../../core/session_service.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/session_service.dart';
 
 class DeleteAccountDialog extends ConsumerWidget {
   const DeleteAccountDialog({super.key});
@@ -91,9 +91,9 @@ class DeleteAccountDialog extends ConsumerWidget {
         const SizedBox(height: 16),
 
         // Title and subtitle
-        Column(
+        const Column(
           children: [
-            const Text(
+            Text(
               'Delete Account?',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -104,8 +104,8 @@ class DeleteAccountDialog extends ConsumerWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Deleting your account is permanent. Your profile, lists, and followers will be permanently deleted',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -221,7 +221,7 @@ class DeleteAccountDialog extends ConsumerWidget {
     );
   }
 
-  void _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
+  Future<void> _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
     // Close the modal first
     Navigator.of(context).pop();
 
@@ -269,7 +269,7 @@ class DeleteAccountDialog extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete account: ${e.toString()}'),
+            content: Text('Failed to delete account: ${e}'),
             backgroundColor: Colors.red,
           ),
         );

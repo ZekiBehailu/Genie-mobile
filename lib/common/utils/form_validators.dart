@@ -31,15 +31,15 @@ class FormValidators {
       return 'Password must be at least 8 characters';
     }
 
-    if (!value.contains(RegExp(r'[A-Z]'))) {
+    if (!value.contains(RegExp('[A-Z]'))) {
       return 'Password must contain at least 1 uppercase letter';
     }
 
-    if (!value.contains(RegExp(r'[a-z]'))) {
+    if (!value.contains(RegExp('[a-z]'))) {
       return 'Password must contain at least 1 lowercase letter';
     }
 
-    if (!value.contains(RegExp(r'[0-9]'))) {
+    if (!value.contains(RegExp('[0-9]'))) {
       return 'Password must contain at least 1 number';
     }
 
@@ -72,7 +72,7 @@ class FormValidators {
 
     final name = value.trim();
 
-    if (name.length < 1 || name.length > 40) {
+    if (name.isEmpty || name.length > 40) {
       return '$fieldName must be 1-40 characters';
     }
 

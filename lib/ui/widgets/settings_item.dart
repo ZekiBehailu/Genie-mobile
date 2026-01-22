@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
 class SettingsItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-  final bool showDivider;
-
   const SettingsItem({
     super.key,
     required this.icon,
@@ -13,6 +8,10 @@ class SettingsItem extends StatelessWidget {
     required this.onTap,
     this.showDivider = true,
   });
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {

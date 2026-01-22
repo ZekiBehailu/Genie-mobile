@@ -5,37 +5,36 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../ui/widgets/skeleton_loader.dart';
+import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
 
-import '../../saves/domain/models/collection.dart';
-import '../../saves/presentation/collection_action_sheet.dart';
-import '../../saves/presentation/share_bottom_sheet.dart';
-import '../../saves/presentation/my_saves_page.dart';
-import '../presentation/product_action_sheet.dart';
-import '../providers/collection_items_provider.dart';
-import '../services/collection_items_service.dart';
-import '../services/collection_service.dart';
-import '../../../ui/widgets/bottom_nav_bar.dart';
-import '../../../core/navigation_service.dart';
-import '../../../core/errors.dart';
-import '../../products/widgets/add_product_modal.dart';
-import '../../products/widgets/move_product_modal.dart';
-import '../../products/widgets/add_affiliate_utms_modal.dart';
-import '../../products/services/product_service.dart';
-import '../../lists/services/list_service.dart';
-import '../../lists/widgets/edit_list_modal.dart';
-import '../../../ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
+import 'package:genie_mobile/features/collections/providers/collection_items_provider.dart';
+import 'package:genie_mobile/features/collections/services/collection_items_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/features/lists/services/list_service.dart';
+import 'package:genie_mobile/features/lists/widgets/edit_list_modal.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CollectionItemsListScreen extends ConsumerStatefulWidget {
-  final SavedListCard list;
-  final String collectionId;
-
   const CollectionItemsListScreen({
     super.key,
     required this.list,
     required this.collectionId,
   });
+  final SavedListCard list;
+  final String collectionId;
 
   @override
   ConsumerState<CollectionItemsListScreen> createState() =>
@@ -60,8 +59,7 @@ class _CollectionItemsListScreenState
     final safeBottom = mediaQuery.padding.bottom;
     const desiredFabOffset = 106.0;
     final defaultFabOffset = 16.0 + safeBottom;
-    final extraFabPadding =
-        math.max(desiredFabOffset - defaultFabOffset, 0.0).toDouble();
+    final extraFabPadding = math.max(desiredFabOffset - defaultFabOffset, 0);
 
     // Create a stable string key to avoid map equality issues
     final providerKey = '${widget.list.id}|${widget.collectionId}';
@@ -77,7 +75,8 @@ class _CollectionItemsListScreenState
 
     // Log state changes - this runs on every build
     debugPrint(
-        '🔄 [COLLECTION_ITEMS_LIST] Building widget, checking asyncState...');
+      '🔄 [COLLECTION_ITEMS_LIST] Building widget, checking asyncState...',
+    );
     debugPrint('   asyncState.hasValue: ${asyncState.hasValue}');
     debugPrint('   asyncState.hasError: ${asyncState.hasError}');
     debugPrint('   asyncState.isLoading: ${asyncState.isLoading}');
@@ -86,17 +85,21 @@ class _CollectionItemsListScreenState
     if (asyncState.hasValue) {
       final data = asyncState.value!;
       debugPrint(
-          '✅ [COLLECTION_ITEMS_LIST] Provider HAS VALUE: ${data.items.length} items');
+        '✅ [COLLECTION_ITEMS_LIST] Provider HAS VALUE: ${data.items.length} items',
+      );
       debugPrint(
-          '   First item: ${data.items.isNotEmpty ? data.items.first.title : "none"}');
+        '   First item: ${data.items.isNotEmpty ? data.items.first.title : "none"}',
+      );
     }
 
     asyncState.when(
       data: (data) {
         debugPrint(
-            '✅ [COLLECTION_ITEMS_LIST] Provider state: DATA with ${data.items.length} items');
+          '✅ [COLLECTION_ITEMS_LIST] Provider state: DATA with ${data.items.length} items',
+        );
         debugPrint(
-            '   First item: ${data.items.isNotEmpty ? data.items.first.title : "none"}');
+          '   First item: ${data.items.isNotEmpty ? data.items.first.title : "none"}',
+        );
       },
       loading: () {
         debugPrint('⏳ [COLLECTION_ITEMS_LIST] Provider state: LOADING');
@@ -135,7 +138,8 @@ class _CollectionItemsListScreenState
                 );
                 if (result != null && mounted) {
                   debugPrint(
-                      '🔄 [COLLECTION_ITEMS_LIST] Product added, refreshing list...');
+                    '🔄 [COLLECTION_ITEMS_LIST] Product added, refreshing list...',
+                  );
 
                   // Invalidate the provider first to force a fresh fetch
                   ref.invalidate(listItemsProvider(providerKey));
@@ -145,11 +149,12 @@ class _CollectionItemsListScreenState
                       ref.read(listItemsProvider(providerKey).notifier);
 
                   // Retry up to 5 times with progressive delays
-                  for (int attempt = 1; attempt <= 5; attempt++) {
+                  for (var attempt = 1; attempt <= 5; attempt++) {
                     await Future.delayed(Duration(milliseconds: 500 * attempt));
                     if (mounted) {
                       debugPrint(
-                          '🔄 [COLLECTION_ITEMS_LIST] Refresh attempt $attempt/5...');
+                        '🔄 [COLLECTION_ITEMS_LIST] Refresh attempt $attempt/5...',
+                      );
                       try {
                         await provider.refresh();
                         // Check if we got items
@@ -157,7 +162,8 @@ class _CollectionItemsListScreenState
                             ref.read(listItemsProvider(providerKey));
                         currentState.whenData((listItems) {
                           debugPrint(
-                              '✅ [COLLECTION_ITEMS_LIST] Found ${listItems.items.length} items after attempt $attempt');
+                            '✅ [COLLECTION_ITEMS_LIST] Found ${listItems.items.length} items after attempt $attempt',
+                          );
                           if (listItems.items.isNotEmpty || attempt == 5) {
                             return; // Stop retrying if we have items or this is the last attempt
                           }
@@ -165,19 +171,20 @@ class _CollectionItemsListScreenState
                         if (attempt == 5) break; // Stop after last attempt
                       } catch (e) {
                         debugPrint(
-                            '⚠️ [COLLECTION_ITEMS_LIST] Error on attempt $attempt: $e');
+                          '⚠️ [COLLECTION_ITEMS_LIST] Error on attempt $attempt: $e',
+                        );
                         if (attempt == 5) {
                           // Last attempt failed, show error
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    'Product added but failed to refresh list. Please pull to refresh.'),
-                                backgroundColor: Colors.orange,
-                                duration: const Duration(seconds: 3),
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Product added but failed to refresh list. Please pull to refresh.',
                               ),
-                            );
-                          }
+                              backgroundColor: Colors.orange,
+                              duration: Duration(seconds: 3),
+                            ),
+                          );
                         }
                       }
                     }
@@ -190,20 +197,18 @@ class _CollectionItemsListScreenState
                   // Get list share link
                   final shareLink =
                       await ListService.getShareLink(widget.list.id);
-                  if (mounted) {
-                    await showShareBottomSheet(
-                      context,
-                      shareLink: shareLink,
-                      title: widget.list.title,
-                    );
-                  }
+                  if (!context.mounted) return;
+                  await showShareBottomSheet(
+                    context,
+                    shareLink: shareLink,
+                    title: widget.list.title,
+                  );
                 } catch (e) {
-                  if (mounted) {
-                    ToastMessage.showError(
-                      context,
-                      message: 'Failed to get share link: ${e.toString()}',
-                    );
-                  }
+                  if (!context.mounted) return;
+                  ToastMessage.showError(
+                    context,
+                    message: 'Failed to get share link: ${e}',
+                  );
                 }
               },
               onMore: () {
@@ -243,7 +248,8 @@ class _CollectionItemsListScreenState
               child: RefreshIndicator(
                 onRefresh: () async {
                   debugPrint(
-                      '🔄 [COLLECTION_ITEMS_LIST] Pull to refresh triggered');
+                    '🔄 [COLLECTION_ITEMS_LIST] Pull to refresh triggered',
+                  );
                   ref.invalidate(listItemsProvider(providerKey));
                   await ref
                       .read(listItemsProvider(providerKey).notifier)
@@ -252,17 +258,20 @@ class _CollectionItemsListScreenState
                 child: asyncState.when(
                   loading: () {
                     debugPrint(
-                        '⏳ [COLLECTION_ITEMS_LIST] Showing loading view');
+                      '⏳ [COLLECTION_ITEMS_LIST] Showing loading view',
+                    );
                     return const _LoadingView();
                   },
                   error: (error, stackTrace) {
                     debugPrint(
-                        '❌ [COLLECTION_ITEMS_LIST] Showing error view: $error');
+                      '❌ [COLLECTION_ITEMS_LIST] Showing error view: $error',
+                    );
                     return _ErrorView(
                       error: error,
                       onRetry: () async {
                         debugPrint(
-                            '🔄 [COLLECTION_ITEMS_LIST] Retry button clicked');
+                          '🔄 [COLLECTION_ITEMS_LIST] Retry button clicked',
+                        );
                         ref.invalidate(listItemsProvider(providerKey));
                         await ref
                             .read(listItemsProvider(providerKey).notifier)
@@ -273,13 +282,17 @@ class _CollectionItemsListScreenState
                   data: (listItems) {
                     // Use debugPrint which works in release mode
                     debugPrint(
-                        '🎯 [COLLECTION_ITEMS_LIST] DATA STATE REACHED! Rendering with ${listItems.items.length} items');
+                      '🎯 [COLLECTION_ITEMS_LIST] DATA STATE REACHED! Rendering with ${listItems.items.length} items',
+                    );
                     debugPrint(
-                        '   📦 listItems.items.length: ${listItems.items.length}');
+                      '   📦 listItems.items.length: ${listItems.items.length}',
+                    );
                     debugPrint(
-                        '   📦 listItems.items.isEmpty: ${listItems.items.isEmpty}');
+                      '   📦 listItems.items.isEmpty: ${listItems.items.isEmpty}',
+                    );
                     debugPrint(
-                        '   📦 listItems.productsCount: ${listItems.productsCount}');
+                      '   📦 listItems.productsCount: ${listItems.productsCount}',
+                    );
                     debugPrint('   List ID: ${listItems.listId}');
                     debugPrint('   List Name: ${listItems.listName}');
                     debugPrint('   Category: ${listItems.category}');
@@ -287,7 +300,8 @@ class _CollectionItemsListScreenState
 
                     if (listItems.items.isEmpty) {
                       debugPrint(
-                          '⚠️ [COLLECTION_ITEMS_LIST] No items to display - showing empty state');
+                        '⚠️ [COLLECTION_ITEMS_LIST] No items to display - showing empty state',
+                      );
                       return _EmptyStateView(
                         listId: widget.list.id,
                         collectionId: widget.collectionId,
@@ -301,11 +315,13 @@ class _CollectionItemsListScreenState
                           );
                           if (result != null && mounted) {
                             debugPrint(
-                                '🔄 [COLLECTION_ITEMS_LIST] Product added, invalidating provider...');
+                              '🔄 [COLLECTION_ITEMS_LIST] Product added, invalidating provider...',
+                            );
                             ref.invalidate(listItemsProvider(providerKey));
                             // Wait and refresh
                             await Future.delayed(
-                                const Duration(milliseconds: 1500));
+                              const Duration(milliseconds: 1500),
+                            );
                             if (mounted) {
                               await ref
                                   .read(listItemsProvider(providerKey).notifier)
@@ -318,15 +334,18 @@ class _CollectionItemsListScreenState
 
                     // Filter items by search query
                     debugPrint(
-                        '🔍 [COLLECTION_ITEMS_LIST] Search query: "$_searchQuery"');
+                      '🔍 [COLLECTION_ITEMS_LIST] Search query: "$_searchQuery"',
+                    );
                     final filteredItems = _searchQuery.isEmpty
                         ? listItems
                         : _filterItemsBySearch(listItems, _searchQuery);
 
                     debugPrint(
-                        '📦 [COLLECTION_ITEMS_LIST] After filtering: ${filteredItems.items.length} items');
+                      '📦 [COLLECTION_ITEMS_LIST] After filtering: ${filteredItems.items.length} items',
+                    );
                     debugPrint(
-                        '🎨 [COLLECTION_ITEMS_LIST] Building _ListItemsContent widget');
+                      '🎨 [COLLECTION_ITEMS_LIST] Building _ListItemsContent widget',
+                    );
 
                     return _ListItemsContent(
                       listItems: filteredItems,
@@ -374,7 +393,8 @@ class _CollectionItemsListScreenState
                                 // Refresh the list to show updated product
                                 ref
                                     .read(
-                                        listItemsProvider(providerKey).notifier)
+                                      listItemsProvider(providerKey).notifier,
+                                    )
                                     .refresh();
                               },
                             );
@@ -389,7 +409,8 @@ class _CollectionItemsListScreenState
                                 // Refresh the list
                                 ref
                                     .read(
-                                        listItemsProvider(providerKey).notifier)
+                                      listItemsProvider(providerKey).notifier,
+                                    )
                                     .refresh();
                               },
                             );
@@ -423,22 +444,23 @@ class _CollectionItemsListScreenState
                               ),
                             );
 
-                            if (confirmed == true) {
+                            if (confirmed ?? false) {
                               try {
                                 await ProductService.deleteProduct(item.id);
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Row(
+                                      content: const Row(
                                         children: [
-                                          const Icon(Icons.check_circle,
-                                              color: Colors.white),
-                                          const SizedBox(width: 12),
+                                          Icon(
+                                            Icons.check_circle,
+                                            color: Colors.white,
+                                          ),
+                                          SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
                                               'Product deleted successfully',
-                                              style:
-                                                  const TextStyle(fontSize: 16),
+                                              style: TextStyle(fontSize: 16),
                                             ),
                                           ),
                                         ],
@@ -453,8 +475,9 @@ class _CollectionItemsListScreenState
                                   );
                                   // Refresh the list
                                   ref
-                                      .read(listItemsProvider(providerKey)
-                                          .notifier)
+                                      .read(
+                                        listItemsProvider(providerKey).notifier,
+                                      )
                                       .refresh();
                                 }
                               } on HttpException catch (e) {
@@ -463,7 +486,6 @@ class _CollectionItemsListScreenState
                                     SnackBar(
                                       content: Text(e.message),
                                       backgroundColor: Colors.red,
-                                      duration: const Duration(seconds: 4),
                                       behavior: SnackBarBehavior.floating,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
@@ -486,7 +508,7 @@ class _CollectionItemsListScreenState
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: extraFabPadding),
+        padding: EdgeInsets.only(bottom: extraFabPadding.toDouble()),
         child: _FloatingActionButton(
           onPressed: () async {
             HapticFeedback.lightImpact();
@@ -497,7 +519,8 @@ class _CollectionItemsListScreenState
             );
             if (result != null && result['success'] == true) {
               debugPrint(
-                  '🔄 [COLLECTION_ITEMS_LIST] Product added via FAB, refreshing list...');
+                '🔄 [COLLECTION_ITEMS_LIST] Product added via FAB, refreshing list...',
+              );
 
               // Invalidate the provider first to force a fresh fetch
               ref.invalidate(listItemsProvider(providerKey));
@@ -507,11 +530,12 @@ class _CollectionItemsListScreenState
                   ref.read(listItemsProvider(providerKey).notifier);
 
               // Retry up to 5 times with progressive delays
-              for (int attempt = 1; attempt <= 5; attempt++) {
+              for (var attempt = 1; attempt <= 5; attempt++) {
                 await Future.delayed(Duration(milliseconds: 500 * attempt));
                 if (mounted) {
                   debugPrint(
-                      '🔄 [COLLECTION_ITEMS_LIST] FAB refresh attempt $attempt/5...');
+                    '🔄 [COLLECTION_ITEMS_LIST] FAB refresh attempt $attempt/5...',
+                  );
                   try {
                     await provider.refresh();
                     // Check if we got items
@@ -519,12 +543,14 @@ class _CollectionItemsListScreenState
                         ref.read(listItemsProvider(providerKey));
                     currentState.whenData((listItems) {
                       debugPrint(
-                          '✅ [COLLECTION_ITEMS_LIST] Found ${listItems.items.length} items after attempt $attempt');
+                        '✅ [COLLECTION_ITEMS_LIST] Found ${listItems.items.length} items after attempt $attempt',
+                      );
                     });
                     if (attempt == 5) break; // Stop after last attempt
                   } catch (e) {
                     debugPrint(
-                        '⚠️ [COLLECTION_ITEMS_LIST] Error on FAB attempt $attempt: $e');
+                      '⚠️ [COLLECTION_ITEMS_LIST] Error on FAB attempt $attempt: $e',
+                    );
                   }
                 }
               }
@@ -565,33 +591,31 @@ class _CollectionItemsListScreenState
       ),
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed ?? false) {
+      if (!context.mounted) return;
       try {
         await ListService.deleteList(widget.list.id);
-        if (mounted) {
-          ToastMessage.showSuccess(
-            context,
-            message: 'List deleted successfully',
-          );
-          // Refresh parent collections
-          ref.invalidate(mySavesControllerProvider);
-          // Navigate back
-          Navigator.of(context).pop();
-        }
+        if (!context.mounted) return;
+        ToastMessage.showSuccess(
+          context,
+          message: 'List deleted successfully',
+        );
+        // Refresh parent collections
+        ref.invalidate(mySavesControllerProvider);
+        // Navigate back
+        Navigator.of(context).pop();
       } on HttpException catch (e) {
-        if (mounted) {
-          ToastMessage.showError(
-            context,
-            message: e.message,
-          );
-        }
+        if (!context.mounted) return;
+        ToastMessage.showError(
+          context,
+          message: e.message,
+        );
       } catch (e) {
-        if (mounted) {
-          ToastMessage.showError(
-            context,
-            message: 'Failed to delete list: ${e.toString()}',
-          );
-        }
+        if (!context.mounted) return;
+        ToastMessage.showError(
+          context,
+          message: 'Failed to delete list: ${e}',
+        );
       }
     }
   }
@@ -618,13 +642,12 @@ class _CollectionItemsListScreenState
 }
 
 class _SearchBar extends StatelessWidget {
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
   const _SearchBar({
     required this.controller,
     required this.onChanged,
   });
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -646,7 +669,6 @@ class _SearchBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: const Color(0xFFE7E7E7),
-            width: 1,
           ),
         ),
         child: TextField(
@@ -696,14 +718,6 @@ class _SearchBar extends StatelessWidget {
 }
 
 class _ListItemsContent extends StatelessWidget {
-  final ListItemsResponse listItems;
-  final bool isGridView;
-  final String collectionId;
-  final String listId;
-  final String searchQuery;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _ListItemsContent({
     required this.listItems,
     required this.isGridView,
@@ -713,11 +727,19 @@ class _ListItemsContent extends StatelessWidget {
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final ListItemsResponse listItems;
+  final bool isGridView;
+  final String collectionId;
+  final String listId;
+  final String searchQuery;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
     debugPrint(
-        '🎨 [LIST_ITEMS_CONTENT] Building with ${listItems.items.length} items');
+      '🎨 [LIST_ITEMS_CONTENT] Building with ${listItems.items.length} items',
+    );
     debugPrint('   isGridView: $isGridView');
     debugPrint('   category: ${listItems.category}');
     debugPrint('   count: ${listItems.productsCount}');
@@ -736,7 +758,6 @@ class _ListItemsContent extends StatelessWidget {
                 BoxShadow(
                   color: Color(0x1A7D54E3),
                   blurRadius: 75,
-                  spreadRadius: 0,
                 ),
               ],
             ),
@@ -765,23 +786,24 @@ class _ListItemsContent extends StatelessWidget {
                   ],
                 ),
               ),
-              isGridView
-                  ? SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: _ProductGrid(
-                        items: listItems.items,
-                        onProductTap: onProductTap,
-                        onMoreTap: onMoreTap,
-                      ),
-                    )
-                  : SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      sliver: _ProductList(
-                        items: listItems.items,
-                        onProductTap: onProductTap,
-                        onMoreTap: onMoreTap,
-                      ),
-                    ),
+              if (isGridView)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: _ProductGrid(
+                    items: listItems.items,
+                    onProductTap: onProductTap,
+                    onMoreTap: onMoreTap,
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  sliver: _ProductList(
+                    items: listItems.items,
+                    onProductTap: onProductTap,
+                    onMoreTap: onMoreTap,
+                  ),
+                ),
               const SliverToBoxAdapter(
                 child: SizedBox(height: 120),
               ),
@@ -794,13 +816,12 @@ class _ListItemsContent extends StatelessWidget {
 }
 
 class _SectionTitleRow extends StatelessWidget {
-  final String category;
-  final int count;
-
   const _SectionTitleRow({
     required this.category,
     required this.count,
   });
+  final String category;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -833,15 +854,14 @@ class _SectionTitleRow extends StatelessWidget {
 }
 
 class _ProductGrid extends StatelessWidget {
-  final List<CollectionItem> items;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _ProductGrid({
     required this.items,
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final List<CollectionItem> items;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -876,15 +896,14 @@ class _ProductGrid extends StatelessWidget {
 }
 
 class _ProductList extends StatelessWidget {
-  final List<CollectionItem> items;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _ProductList({
     required this.items,
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final List<CollectionItem> items;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -923,15 +942,14 @@ class _ProductList extends StatelessWidget {
 }
 
 class _ProductListItemRow extends StatelessWidget {
-  final CollectionItem item;
-  final VoidCallback onTap;
-  final VoidCallback onMoreTap;
-
   const _ProductListItemRow({
     required this.item,
     required this.onTap,
     required this.onMoreTap,
   });
+  final CollectionItem item;
+  final VoidCallback onTap;
+  final VoidCallback onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -940,7 +958,7 @@ class _ProductListItemRow extends StatelessWidget {
       child: Container(
         width: 343,
         height: 88,
-        padding: const EdgeInsets.symmetric(vertical: 0),
+        padding: const EdgeInsets.symmetric(),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1113,15 +1131,17 @@ class _ProductListItemRow extends StatelessWidget {
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   } else {
+                    if (!context.mounted) return;
                     ToastMessage.showError(
                       context,
                       message: 'Could not open link',
                     );
                   }
                 } catch (e) {
+                  if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
-                    message: 'Invalid link: ${e.toString()}',
+                    message: 'Invalid link: ${e}',
                   );
                 }
               }
@@ -1146,15 +1166,14 @@ class _ProductListItemRow extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  final CollectionItem item;
-  final VoidCallback onTap;
-  final VoidCallback onMoreTap;
-
   const _ProductCard({
     required this.item,
     required this.onTap,
     required this.onMoreTap,
   });
+  final CollectionItem item;
+  final VoidCallback onTap;
+  final VoidCallback onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1169,7 +1188,7 @@ class _ProductCard extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
+                SizedBox(
                   width: 165.5,
                   height: 196,
                   child: ClipRRect(
@@ -1190,7 +1209,8 @@ class _ProductCard extends StatelessWidget {
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF7D54E3)),
+                                Color(0xFF7D54E3),
+                              ),
                             ),
                           ),
                         ),
@@ -1308,18 +1328,22 @@ class _ProductCard extends StatelessWidget {
                     try {
                       final uri = Uri.parse(item.link);
                       if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri,
-                            mode: LaunchMode.externalApplication);
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
                       } else {
+                        if (!context.mounted) return;
                         ToastMessage.showError(
                           context,
                           message: 'Could not open link',
                         );
                       }
                     } catch (e) {
+                      if (!context.mounted) return;
                       ToastMessage.showError(
                         context,
-                        message: 'Invalid link: ${e.toString()}',
+                        message: 'Invalid link: ${e}',
                       );
                     }
                   }
@@ -1346,14 +1370,6 @@ class _ProductCard extends StatelessWidget {
 }
 
 class _TopNavigationBar extends StatelessWidget {
-  final String title;
-  final bool isGridView;
-  final VoidCallback onBack;
-  final VoidCallback onToggleView;
-  final VoidCallback onAdd;
-  final VoidCallback onShare;
-  final VoidCallback onMore;
-
   const _TopNavigationBar({
     required this.title,
     required this.isGridView,
@@ -1363,6 +1379,13 @@ class _TopNavigationBar extends StatelessWidget {
     required this.onShare,
     required this.onMore,
   });
+  final String title;
+  final bool isGridView;
+  final VoidCallback onBack;
+  final VoidCallback onToggleView;
+  final VoidCallback onAdd;
+  final VoidCallback onShare;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -1462,11 +1485,10 @@ class _TopNavigationBar extends StatelessWidget {
 }
 
 class _FloatingActionButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
   const _FloatingActionButton({
     required this.onPressed,
   });
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -1511,17 +1533,16 @@ class _LoadingView extends StatelessWidget {
 }
 
 class _EmptyStateView extends StatelessWidget {
-  final VoidCallback onAdd;
-  final String listId;
-  final String collectionId;
-  final int itemsCount;
-
   const _EmptyStateView({
     required this.onAdd,
     required this.listId,
     required this.collectionId,
     this.itemsCount = 0,
   });
+  final VoidCallback onAdd;
+  final String listId;
+  final String collectionId;
+  final int itemsCount;
 
   @override
   Widget build(BuildContext context) {
@@ -1561,7 +1582,7 @@ class _EmptyStateView extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   itemsCount > 0
-                      ? 'API shows $itemsCount items but they couldn\'t be loaded. Try pull to refresh.'
+                      ? "API shows $itemsCount items but they couldn't be loaded. Try pull to refresh."
                       : 'Start by adding your first product to this list',
                   style: const TextStyle(
                     fontFamily: 'Inter',
@@ -1590,7 +1611,9 @@ class _EmptyStateView extends StatelessWidget {
                     backgroundColor: const Color(0xFF7D54E3),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 12),
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                   ),
                   child: const Text('Add Product'),
                 ),
@@ -1613,13 +1636,12 @@ class _EmptyStateView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  final Object error;
-  final VoidCallback onRetry;
-
   const _ErrorView({
     required this.error,
     required this.onRetry,
   });
+  final Object error;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -1666,7 +1688,9 @@ class _ErrorView extends StatelessWidget {
                     backgroundColor: const Color(0xFF7D54E3),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 24, vertical: 12),
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                   ),
                   child: const Text('Retry'),
                 ),

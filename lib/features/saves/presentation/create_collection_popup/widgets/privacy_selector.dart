@@ -1,10 +1,11 @@
 /// Privacy Selector Widget
-/// 
+///
 /// Implements the exact Figma design with:
 /// - Privacy label row with settings icon and chevron
 /// - Three toggle switches (radio group behavior)
 /// - Only one toggle can be active at a time
 /// - Selected privacy updates the subtitle in label row
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,33 +16,32 @@ enum PrivacyOption {
   meOnly;
 
   String get label => switch (this) {
-    PrivacyOption.public => 'Public list',
-    PrivacyOption.private => 'Private',
-    PrivacyOption.meOnly => 'Me Only',
-  };
+        PrivacyOption.public => 'Public list',
+        PrivacyOption.private => 'Private',
+        PrivacyOption.meOnly => 'Me Only',
+      };
 
   String get subtitle => switch (this) {
-    PrivacyOption.public => 'Visible for everyone',
-    PrivacyOption.private => 'Only visible to users with a direct link',
-    PrivacyOption.meOnly => "I'm the only one who can see this collection",
-  };
+        PrivacyOption.public => 'Visible for everyone',
+        PrivacyOption.private => 'Only visible to users with a direct link',
+        PrivacyOption.meOnly => "I'm the only one who can see this collection",
+      };
 
   String get value => switch (this) {
-    PrivacyOption.public => 'Public',
-    PrivacyOption.private => 'Private',
-    PrivacyOption.meOnly => 'Me Only',
-  };
+        PrivacyOption.public => 'Public',
+        PrivacyOption.private => 'Private',
+        PrivacyOption.meOnly => 'Me Only',
+      };
 }
 
 class PrivacySelector extends StatefulWidget {
-  final Function(String)? onChanged;
-  final PrivacyOption initialOption;
-
   const PrivacySelector({
     super.key,
     this.onChanged,
     this.initialOption = PrivacyOption.private,
   });
+  final Function(String)? onChanged;
+  final PrivacyOption initialOption;
 
   @override
   State<PrivacySelector> createState() => _PrivacySelectorState();
@@ -71,13 +71,11 @@ class _PrivacySelectorState extends State<PrivacySelector> {
       children: [
         // Privacy label row
         GestureDetector(
-          onTap: () {
-            HapticFeedback.lightImpact();
-          },
+          onTap: HapticFeedback.lightImpact,
           child: Container(
             width: 343,
             height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 0),
+            padding: const EdgeInsets.symmetric(),
             child: Row(
               children: [
                 // Settings icon
@@ -86,9 +84,9 @@ class _PrivacySelectorState extends State<PrivacySelector> {
                   size: 20,
                   color: Color(0xFF121212),
                 ),
-                
+
                 const SizedBox(width: 8),
-                
+
                 // Privacy text section
                 Expanded(
                   child: Column(
@@ -120,7 +118,7 @@ class _PrivacySelectorState extends State<PrivacySelector> {
                     ],
                   ),
                 ),
-                
+
                 // Chevron up icon (rotated)
                 Transform.rotate(
                   angle: -3.14159, // 180 degrees rotation
@@ -134,18 +132,18 @@ class _PrivacySelectorState extends State<PrivacySelector> {
             ),
           ),
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // Divider
         Container(
           width: 343,
           height: 1,
           color: const Color.fromRGBO(18, 18, 18, 0.1),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // Toggle rows
         Column(
           children: [
@@ -176,16 +174,15 @@ class _PrivacySelectorState extends State<PrivacySelector> {
     required String subtitle,
   }) {
     final isSelected = _selectedPrivacy == option;
-    
+
     return Column(
       children: [
         Container(
           width: 343,
           height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 0),
+          padding: const EdgeInsets.symmetric(),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Text section
               Expanded(
@@ -218,9 +215,9 @@ class _PrivacySelectorState extends State<PrivacySelector> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(width: 28),
-              
+
               // Toggle switch
               GestureDetector(
                 onTap: () {
@@ -262,7 +259,7 @@ class _PrivacySelectorState extends State<PrivacySelector> {
             ],
           ),
         ),
-        
+
         // Divider (except for last row)
         if (option != PrivacyOption.meOnly)
           Container(

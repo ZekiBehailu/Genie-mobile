@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Responsive layout helper for consistent spacing and sizing across devices
 class ResponsiveLayout {
-  static const double baseWidth = 375.0; // iPhone reference width
-  static const double baseHeight = 812.0; // iPhone reference height
+  static const double baseWidth = 375; // iPhone reference width
+  static const double baseHeight = 812; // iPhone reference height
 
   /// Get responsive width based on screen width
   static double getResponsiveWidth(BuildContext context, double width) {
@@ -81,13 +81,6 @@ class ResponsiveLayout {
 
 /// Responsive container that adapts to screen size
 class ResponsiveContainer extends StatelessWidget {
-  final Widget child;
-  final double? width;
-  final double? height;
-  final EdgeInsets? padding;
-  final EdgeInsets? margin;
-  final BoxDecoration? decoration;
-
   const ResponsiveContainer({
     super.key,
     required this.child,
@@ -97,6 +90,12 @@ class ResponsiveContainer extends StatelessWidget {
     this.margin,
     this.decoration,
   });
+  final Widget child;
+  final double? width;
+  final double? height;
+  final EdgeInsets? padding;
+  final EdgeInsets? margin;
+  final BoxDecoration? decoration;
 
   @override
   Widget build(BuildContext context) {
@@ -121,12 +120,6 @@ class ResponsiveContainer extends StatelessWidget {
 
 /// Responsive text that adapts font size to screen size
 class ResponsiveText extends StatelessWidget {
-  final String text;
-  final TextStyle? style;
-  final TextAlign? textAlign;
-  final int? maxLines;
-  final TextOverflow? overflow;
-
   const ResponsiveText(
     this.text, {
     super.key,
@@ -135,6 +128,11 @@ class ResponsiveText extends StatelessWidget {
     this.maxLines,
     this.overflow,
   });
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   @override
   Widget build(BuildContext context) {

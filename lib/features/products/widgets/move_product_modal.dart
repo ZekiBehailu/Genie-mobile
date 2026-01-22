@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/product_service.dart';
-import '../../../core/errors.dart';
-import '../../../core/theme.dart';
-import '../../../features/saves/data/saves_repository.dart';
-import '../../../features/saves/domain/models/collection.dart';
-import '../../../features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 
 /// Show the move product modal bottom sheet
 Future<void> showMoveProductModal(
   BuildContext context, {
   required String productId,
   required String currentCollectionId,
-  String? currentListId,
   required VoidCallback onMoved,
+  String? currentListId,
 }) async {
   await showModalBottomSheet(
     context: context,
@@ -32,11 +32,6 @@ Future<void> showMoveProductModal(
 }
 
 class MoveProductModal extends ConsumerStatefulWidget {
-  final String productId;
-  final String currentCollectionId;
-  final String? currentListId;
-  final VoidCallback onMoved;
-
   const MoveProductModal({
     super.key,
     required this.productId,
@@ -44,6 +39,10 @@ class MoveProductModal extends ConsumerStatefulWidget {
     required this.currentListId,
     required this.onMoved,
   });
+  final String productId;
+  final String currentCollectionId;
+  final String? currentListId;
+  final VoidCallback onMoved;
 
   @override
   ConsumerState<MoveProductModal> createState() => _MoveProductModalState();
@@ -81,9 +80,8 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load collections: ${e.toString()}'),
+            content: Text('Failed to load collections: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -119,14 +117,14 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Product moved successfully',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16),
                   ),
                 ),
               ],
@@ -152,7 +150,6 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
           SnackBar(
             content: Text(e.message),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -164,9 +161,8 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to move product: ${e.toString()}'),
+            content: Text('Failed to move product: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -280,7 +276,9 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _isLoading || _selectedCollectionId == null || _selectedListId == null
+                  onPressed: _isLoading ||
+                          _selectedCollectionId == null ||
+                          _selectedListId == null
                       ? null
                       : _handleMove,
                   style: ElevatedButton.styleFrom(
@@ -298,7 +296,8 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
                       : const Text('Move Product'),
@@ -313,12 +312,6 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
 }
 
 class _CollectionSection extends StatelessWidget {
-  final CollectionSection collection;
-  final bool isSelected;
-  final String? selectedListId;
-  final ValueChanged<String> onCollectionSelected;
-  final ValueChanged<String> onListSelected;
-
   const _CollectionSection({
     required this.collection,
     required this.isSelected,
@@ -326,6 +319,11 @@ class _CollectionSection extends StatelessWidget {
     required this.onCollectionSelected,
     required this.onListSelected,
   });
+  final CollectionSection collection;
+  final bool isSelected;
+  final String? selectedListId;
+  final ValueChanged<String> onCollectionSelected;
+  final ValueChanged<String> onListSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -341,13 +339,17 @@ class _CollectionSection extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
-              color: isSelected ? AppTheme.primaryColor.withOpacity(0.1) : Colors.transparent,
+              color: isSelected
+                  ? AppTheme.primaryColor.withOpacity(0.1)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(AppTheme.radiusSM),
             ),
             child: Row(
               children: [
                 Icon(
-                  isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                  isSelected
+                      ? Icons.check_circle
+                      : Icons.radio_button_unchecked,
                   color: isSelected ? AppTheme.primaryColor : AppTheme.grey500,
                   size: 24,
                 ),
@@ -361,7 +363,9 @@ class _CollectionSection extends StatelessWidget {
                       fontWeight: isSelected
                           ? AppTheme.fontWeightSemiBold
                           : AppTheme.fontWeightRegular,
-                      color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
+                      color: isSelected
+                          ? AppTheme.primaryColor
+                          : AppTheme.textPrimary,
                     ),
                   ),
                 ),
@@ -383,7 +387,8 @@ class _CollectionSection extends StatelessWidget {
                     onListSelected(list.id);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 16),
                     margin: const EdgeInsets.only(bottom: 4),
                     decoration: BoxDecoration(
                       color: isListSelected
@@ -394,8 +399,12 @@ class _CollectionSection extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          isListSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                          color: isListSelected ? AppTheme.primaryColor : AppTheme.grey500,
+                          isListSelected
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          color: isListSelected
+                              ? AppTheme.primaryColor
+                              : AppTheme.grey500,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
@@ -408,7 +417,9 @@ class _CollectionSection extends StatelessWidget {
                               fontWeight: isListSelected
                                   ? AppTheme.fontWeightSemiBold
                                   : AppTheme.fontWeightRegular,
-                              color: isListSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                              color: isListSelected
+                                  ? AppTheme.primaryColor
+                                  : AppTheme.textSecondary,
                             ),
                           ),
                         ),
@@ -425,4 +436,3 @@ class _CollectionSection extends StatelessWidget {
     );
   }
 }
-

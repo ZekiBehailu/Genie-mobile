@@ -47,7 +47,7 @@ class PlaceholderImage {
     }
 
     final picture = recorder.endRecording();
-    return await picture.toImage(width, height);
+    return picture.toImage(width, height);
   }
 
   /// Convert ui.Image to ImageProvider
@@ -57,9 +57,8 @@ class PlaceholderImage {
 }
 
 class _UiImageProvider extends ImageProvider<_UiImageProvider> {
-  final ui.Image image;
-
   _UiImageProvider(this.image);
+  final ui.Image image;
 
   @override
   Future<_UiImageProvider> obtainKey(ImageConfiguration configuration) async {
@@ -73,7 +72,7 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
   ) {
     return MultiFrameImageStreamCompleter(
       codec: _loadImage(key, decode),
-      scale: 1.0,
+      scale: 1,
     );
   }
 
@@ -81,7 +80,7 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
     _UiImageProvider key,
     DecoderBufferCallback decode,
   ) async {
-    final ByteData? byteData = await image.toByteData(
+    final byteData = await image.toByteData(
       format: ui.ImageByteFormat.png,
     );
     if (byteData == null) {

@@ -6,18 +6,20 @@
 /// - List of search results
 /// - Empty state and loading states
 /// - Bottom navigation integration
+library;
 
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod/src/providers/future_provider.dart';
 
-import '../../data/saves_repository.dart';
-import '../../domain/models/collection.dart';
-import '../../../../core/navigation_service.dart';
-import '../../../../ui/widgets/bottom_nav_bar.dart';
-import 'widgets/search_appbar.dart';
-import 'widgets/create_collection_button.dart';
-import 'widgets/collection_result_tile.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/features/saves/presentation/search/widgets/search_appbar.dart';
+import 'package:genie_mobile/features/saves/presentation/search/widgets/create_collection_button.dart';
+import 'package:genie_mobile/features/saves/presentation/search/widgets/collection_result_tile.dart';
 
 /// Provider for search query state
 final searchQueryProvider =
@@ -31,7 +33,8 @@ class SearchQueryNotifier extends Notifier<String> {
 }
 
 /// Provider for search results
-final searchControllerProvider =
+final FutureProviderFamily<List<CollectionSummary>, String>
+    searchControllerProvider =
     FutureProvider.family<List<CollectionSummary>, String>((ref, query) async {
   if (query.trim().isEmpty) {
     return [];
@@ -121,7 +124,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
                         child: searchResultsAsync.when(
                           data: (results) =>
                               _buildResultsList(results, searchQuery),
-                          loading: () => _buildLoadingState(),
+                          loading: _buildLoadingState,
                           error: (error, stack) => _buildErrorState(error),
                         ),
                       ),
@@ -328,9 +331,11 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
     );
   }
 
-  void _handleCreateCollection(BuildContext context,
-      {String? suggestedTitle}) async {
-    String? title = suggestedTitle;
+  Future<void> _handleCreateCollection(
+    BuildContext context, {
+    String? suggestedTitle,
+  }) async {
+    var title = suggestedTitle;
 
     if (title == null || title.trim().isEmpty) {
       // Show dialog to enter collection title
@@ -340,6 +345,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
 
     try {
       // Show loading
+      if (!context.mounted) return;
       showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -356,33 +362,33 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
           await repository.createCollection(title, privacy: 'Private');
 
       // Hide loading
-      if (mounted) Navigator.of(context).pop();
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
 
       // Show success message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Collection created'),
-            backgroundColor: Color(0xFF7D54E3),
-          ),
-        );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Collection created'),
+          backgroundColor: Color(0xFF7D54E3),
+        ),
+      );
 
-        // Navigate to the new collection
-        _navigateToCollection(newCollection);
-      }
+      // Navigate to the new collection
+      _navigateToCollection(newCollection);
     } catch (e) {
       // Hide loading
-      if (mounted) Navigator.of(context).pop();
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
 
       // Show error message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to create collection: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to create collection: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

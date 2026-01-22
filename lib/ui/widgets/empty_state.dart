@@ -1,14 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import 'package:genie_mobile/core/theme.dart';
 
 /// Empty state widget for consistent empty states across the app
 class EmptyState extends StatelessWidget {
-  final String title;
-  final String? message;
-  final IconData? icon;
-  final Widget? actionButton;
-  final Color? iconColor;
-
   const EmptyState({
     super.key,
     required this.title,
@@ -70,6 +64,11 @@ class EmptyState extends StatelessWidget {
       actionButton: actionButton,
     );
   }
+  final String title;
+  final String? message;
+  final IconData? icon;
+  final Widget? actionButton;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -131,4 +130,3 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
-

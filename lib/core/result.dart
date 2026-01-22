@@ -60,33 +60,30 @@ abstract class AppError implements Exception {
 
 /// Network-related errors
 class NetworkError extends AppError {
-  const NetworkError([String message = 'Network connection failed'])
-      : super(message);
+  const NetworkError([super.message = 'Network connection failed']);
 }
 
 /// Authentication errors
 class AuthError extends AppError {
-  const AuthError([String message = 'Authentication failed']) : super(message);
+  const AuthError([super.message = 'Authentication failed']);
 }
 
 /// Validation errors
 class ValidationError extends AppError {
-  const ValidationError([String message = 'Validation failed'])
-      : super(message);
+  const ValidationError([super.message = 'Validation failed']);
 }
 
 /// Server errors
 class ServerError extends AppError {
-  const ServerError([String message = 'Server error occurred'])
-      : super(message);
+  const ServerError([super.message = 'Server error occurred']);
 }
 
 /// Not found errors
 class NotFoundError extends AppError {
-  const NotFoundError([String message = 'Resource not found']) : super(message);
+  const NotFoundError([super.message = 'Resource not found']);
 }
 
 /// Conflict errors
 class ConflictError extends AppError {
-  const ConflictError([String message = 'Resource conflict']) : super(message);
+  const ConflictError([super.message = 'Resource conflict']);
 }

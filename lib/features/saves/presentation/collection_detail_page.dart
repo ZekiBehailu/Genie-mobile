@@ -4,29 +4,29 @@
 /// - Collection header with title and count
 /// - Grid of all lists in the collection
 /// - Search and filter options (placeholder)
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/models/collection.dart';
-import 'widgets/large_card.dart';
-import 'widgets/collage_card.dart';
-import '../../collections/screens/collection_items_list_screen.dart';
-import '../../lists/widgets/create_list_modal.dart';
-import 'my_saves_page.dart';
-import 'collection_action_sheet.dart';
-import '../data/saves_repository.dart';
-import '../../../core/errors.dart';
-import '../../../ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/collage_card.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
+import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 class CollectionDetailPage extends ConsumerStatefulWidget {
-  final CollectionSection collection;
-
   const CollectionDetailPage({
     super.key,
     required this.collection,
   });
+  final CollectionSection collection;
 
   @override
   ConsumerState<CollectionDetailPage> createState() =>
@@ -131,9 +131,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
               Icons.clear,
               color: Color(0xFF121212),
             ),
-            onPressed: () {
-              _searchController.clear();
-            },
+            onPressed: _searchController.clear,
           ),
         ],
       );
@@ -183,7 +181,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
-              builder: (context) => _buildFilterBottomSheet(context),
+              builder: _buildFilterBottomSheet,
             );
           },
         ),
@@ -468,7 +466,6 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
           border: Border.all(
             color:
                 isSelected ? const Color(0xFF7D54E3) : const Color(0xFFE0E0E0),
-            width: 1,
           ),
         ),
         child: Row(
@@ -541,7 +538,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
                 context,
                 collectionId: widget.collection.id,
               );
-              if (result == true && mounted) {
+              if ((result ?? false) && mounted) {
                 // Refresh collections
                 ref.invalidate(mySavesControllerProvider);
                 // Optionally refresh this page
@@ -582,9 +579,11 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
       ref.invalidate(mySavesControllerProvider);
 
       // Navigate back
+      if (!context.mounted) return;
       Navigator.of(context).pop();
 
       // Show success message
+      if (!context.mounted) return;
       ToastMessage.showSuccess(
         context,
         message: 'Collection deleted successfully',
@@ -596,7 +595,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
         context,
         message: e is HttpException
             ? e.message
-            : 'Failed to delete collection: ${e.toString()}',
+            : 'Failed to delete collection: ${e}',
       );
       rethrow; // Re-throw so action sheet can handle it
     }

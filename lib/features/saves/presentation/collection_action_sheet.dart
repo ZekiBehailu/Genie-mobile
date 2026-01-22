@@ -11,6 +11,7 @@
 /// - Light gray background for content area (#F8F7FC)
 /// - Separator between options
 /// - Red styling for delete option
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,14 +35,13 @@ Future<void> showCollectionActionSheet(
 }
 
 class CollectionActionSheet extends StatelessWidget {
-  final Future<void> Function() onEdit;
-  final Future<void> Function() onDelete;
-
   const CollectionActionSheet({
     super.key,
     required this.onEdit,
     required this.onDelete,
   });
+  final Future<void> Function() onEdit;
+  final Future<void> Function() onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +57,7 @@ class CollectionActionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 6),
-            
+
             // Drag handle
             Center(
               child: Container(
@@ -74,9 +74,9 @@ class CollectionActionSheet extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Content area with light gray background
             Container(
               width: 343,
@@ -101,7 +101,7 @@ class CollectionActionSheet extends StatelessWidget {
                       await onEdit();
                     },
                   ),
-                  
+
                   // Divider
                   Container(
                     width: 321,
@@ -109,7 +109,7 @@ class CollectionActionSheet extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(vertical: 8),
                     color: const Color.fromRGBO(18, 18, 18, 0.1),
                   ),
-                  
+
                   // Delete option
                   _buildActionOption(
                     icon: Icons.cancel_outlined,
@@ -125,7 +125,7 @@ class CollectionActionSheet extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             // Bottom padding for home indicator
             SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
           ],
@@ -231,9 +231,8 @@ class CollectionActionSheet extends StatelessWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Failed to delete collection: ${e.toString()}'),
+                        content: Text('Failed to delete collection: ${e}'),
                         backgroundColor: Colors.red,
-                        duration: const Duration(seconds: 4),
                       ),
                     );
                   }
@@ -255,4 +254,3 @@ class CollectionActionSheet extends StatelessWidget {
     );
   }
 }
-

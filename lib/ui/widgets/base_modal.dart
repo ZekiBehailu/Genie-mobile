@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
-import 'keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Base modal bottom sheet widget for consistent styling across all modals
 class BaseModal extends StatelessWidget {
-  final Widget child;
-  final double? height;
-  final bool showDragHandle;
-  final bool showHomeIndicator;
-  final bool isScrollable;
-  final EdgeInsetsGeometry? padding;
-
   const BaseModal({
     super.key,
     required this.child,
@@ -20,19 +13,26 @@ class BaseModal extends StatelessWidget {
     this.isScrollable = false,
     this.padding,
   });
+  final Widget child;
+  final double? height;
+  final bool showDragHandle;
+  final bool showHomeIndicator;
+  final bool isScrollable;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     final viewInsets = MediaQuery.of(context).viewInsets;
     final keyboardHeight = viewInsets.bottom;
-    
+
     return Container(
-      height: height != null 
+      height: height != null
           ? (height! + keyboardHeight).clamp(height!, double.infinity)
           : null,
-      constraints: height == null 
+      constraints: height == null
           ? BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.9 + keyboardHeight,
+              maxHeight:
+                  MediaQuery.of(context).size.height * 0.9 + keyboardHeight,
             )
           : null,
       decoration: const BoxDecoration(

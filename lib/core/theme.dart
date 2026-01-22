@@ -52,21 +52,21 @@ class AppTheme {
   static const String displayFontFamily = 'Inter';
 
   // Font Sizes (from Figma)
-  static const double fontSizeDisplayLarge = 57.0;
-  static const double fontSizeDisplayMedium = 45.0;
-  static const double fontSizeDisplaySmall = 36.0;
-  static const double fontSizeHeadlineLarge = 32.0;
-  static const double fontSizeHeadlineMedium = 28.0;
-  static const double fontSizeHeadlineSmall = 24.0; // H5 from Figma
-  static const double fontSizeTitleLarge = 22.0;
-  static const double fontSizeTitleMedium = 18.0; // Button G from Figma
-  static const double fontSizeTitleSmall = 16.0; // Subtitle 2 from Figma
-  static const double fontSizeBodyLarge = 16.0; // Body 1 from Figma
-  static const double fontSizeBodyMedium = 14.0; // Body 3 from Figma
-  static const double fontSizeBodySmall = 12.0; // Caption 1 from Figma
-  static const double fontSizeLabelLarge = 14.0;
-  static const double fontSizeLabelMedium = 12.0; // Button S from Figma
-  static const double fontSizeLabelSmall = 11.0;
+  static const double fontSizeDisplayLarge = 57;
+  static const double fontSizeDisplayMedium = 45;
+  static const double fontSizeDisplaySmall = 36;
+  static const double fontSizeHeadlineLarge = 32;
+  static const double fontSizeHeadlineMedium = 28;
+  static const double fontSizeHeadlineSmall = 24; // H5 from Figma
+  static const double fontSizeTitleLarge = 22;
+  static const double fontSizeTitleMedium = 18; // Button G from Figma
+  static const double fontSizeTitleSmall = 16; // Subtitle 2 from Figma
+  static const double fontSizeBodyLarge = 16; // Body 1 from Figma
+  static const double fontSizeBodyMedium = 14; // Body 3 from Figma
+  static const double fontSizeBodySmall = 12; // Caption 1 from Figma
+  static const double fontSizeLabelLarge = 14;
+  static const double fontSizeLabelMedium = 12; // Button S from Figma
+  static const double fontSizeLabelSmall = 11;
 
   // Font Weights
   static const FontWeight fontWeightLight = FontWeight.w300;
@@ -81,27 +81,27 @@ class AppTheme {
   static const double lineHeightRelaxed = 1.6;
 
   // Spacing (from Figma)
-  static const double spacingXS = 4.0;
-  static const double spacingSM = 8.0;
-  static const double spacingMD = 16.0;
-  static const double spacingLG = 24.0;
-  static const double spacingXL = 32.0;
-  static const double spacingXXL = 48.0;
+  static const double spacingXS = 4;
+  static const double spacingSM = 8;
+  static const double spacingMD = 16;
+  static const double spacingLG = 24;
+  static const double spacingXL = 32;
+  static const double spacingXXL = 48;
 
   // Border Radius (from Figma)
-  static const double radiusXS = 4.0;
-  static const double radiusSM = 8.0; // Input fields
-  static const double radiusMD = 12.0; // Buttons
-  static const double radiusLG = 16.0; // Modal top corners
-  static const double radiusXL = 24.0;
-  static const double radiusFull = 100.0; // Circular elements
+  static const double radiusXS = 4;
+  static const double radiusSM = 8; // Input fields
+  static const double radiusMD = 12; // Buttons
+  static const double radiusLG = 16; // Modal top corners
+  static const double radiusXL = 24;
+  static const double radiusFull = 100; // Circular elements
 
   // Elevation/Shadows
-  static const double elevationNone = 0.0;
-  static const double elevationLow = 2.0;
-  static const double elevationMedium = 4.0;
-  static const double elevationHigh = 8.0;
-  static const double elevationMax = 16.0;
+  static const double elevationNone = 0;
+  static const double elevationLow = 2;
+  static const double elevationMedium = 4;
+  static const double elevationHigh = 8;
+  static const double elevationMax = 16;
 
   /// Light Theme Configuration
   static ThemeData get lightTheme {
@@ -112,12 +112,9 @@ class AppTheme {
         primaryContainer: primaryVariant,
         secondary: secondaryColor,
         secondaryContainer: secondaryVariant,
-        surface: surfaceColor,
         error: errorColor,
-        onPrimary: onPrimaryColor,
         onSecondary: onSecondaryColor,
         onSurface: onSurfaceColor,
-        onError: onErrorColor,
       ),
       fontFamily: fontFamily,
       textTheme: _textTheme,

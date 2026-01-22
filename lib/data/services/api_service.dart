@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 
-import '../../core/constants.dart';
+import 'package:genie_mobile/core/constants.dart';
 
 /// Base API service class
 class ApiService {
@@ -103,7 +103,8 @@ class ApiService {
 
   /// Build headers for requests
   static Map<String, String> _buildHeaders(
-      Map<String, String>? additionalHeaders) {
+    Map<String, String>? additionalHeaders,
+  ) {
     final headers = <String, String>{
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -136,21 +137,16 @@ class ApiService {
     switch (statusCode) {
       case 400:
         message = ErrorMessages.validationError;
-        break;
       case 401:
         message = ErrorMessages.unauthorizedError;
-        break;
       case 403:
         message = ErrorMessages.forbiddenError;
-        break;
       case 404:
         message = ErrorMessages.notFoundError;
-        break;
       case 500:
       case 502:
       case 503:
         message = ErrorMessages.serverError;
-        break;
       default:
         message = ErrorMessages.unknownError;
     }
@@ -161,20 +157,19 @@ class ApiService {
   /// Handle general errors
   static Exception _handleError(dynamic error) {
     if (error is SocketException) {
-      return HttpException(ErrorMessages.networkError);
+      return const HttpException(ErrorMessages.networkError);
     } else if (error is HttpException) {
       return error;
     } else {
-      return HttpException(ErrorMessages.unknownError);
+      return const HttpException(ErrorMessages.unknownError);
     }
   }
 }
 
 /// HTTP Exception class
 class HttpException implements Exception {
-  final String message;
-
   const HttpException(this.message);
+  final String message;
 
   @override
   String toString() => message;

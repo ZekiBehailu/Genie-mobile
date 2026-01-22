@@ -1,15 +1,6 @@
 import 'package:flutter/material.dart';
 
 class CustomInputField extends StatefulWidget {
-  final String label;
-  final String placeholder;
-  final bool obscureText;
-  final TextInputType keyboardType;
-  final String? Function(String?)? validator;
-  final void Function(String)? onChanged;
-  final TextEditingController? controller;
-  final String? errorText;
-
   const CustomInputField({
     super.key,
     required this.label,
@@ -21,6 +12,14 @@ class CustomInputField extends StatefulWidget {
     this.controller,
     this.errorText,
   });
+  final String label;
+  final String placeholder;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+  final void Function(String)? onChanged;
+  final TextEditingController? controller;
+  final String? errorText;
 
   @override
   State<CustomInputField> createState() => _CustomInputFieldState();
@@ -62,7 +61,6 @@ class _CustomInputFieldState extends State<CustomInputField> {
             color: const Color(0xFFF8F8F8),
             border: Border.all(
               color: const Color(0xFFE7E7E7),
-              width: 1,
             ),
             borderRadius: BorderRadius.circular(8),
           ),

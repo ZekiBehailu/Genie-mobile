@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/product_service.dart';
-import '../../../core/errors.dart';
-import '../../../core/theme.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/custom_button.dart';
-import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Show the add affiliate UTMs modal bottom sheet
 Future<void> showAddAffiliateUTMsModal(
@@ -27,17 +27,17 @@ Future<void> showAddAffiliateUTMsModal(
 }
 
 class AddAffiliateUTMsModal extends ConsumerStatefulWidget {
-  final String productId;
-  final VoidCallback onSaved;
-
   const AddAffiliateUTMsModal({
     super.key,
     required this.productId,
     required this.onSaved,
   });
+  final String productId;
+  final VoidCallback onSaved;
 
   @override
-  ConsumerState<AddAffiliateUTMsModal> createState() => _AddAffiliateUTMsModalState();
+  ConsumerState<AddAffiliateUTMsModal> createState() =>
+      _AddAffiliateUTMsModalState();
 }
 
 class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
@@ -102,7 +102,6 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
           SnackBar(
             content: Text(e.message),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -114,9 +113,8 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add affiliate UTMs: ${e.toString()}'),
+            content: Text('Failed to add affiliate UTMs: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -292,4 +290,3 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
     );
   }
 }
-

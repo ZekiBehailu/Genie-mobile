@@ -9,11 +9,7 @@ class AppLogger {
   static logger_pkg.Logger get instance {
     _instance ??= logger_pkg.Logger(
       printer: logger_pkg.PrettyPrinter(
-        methodCount: kDebugMode ? 2 : 0, // Stack trace in debug only
         errorMethodCount: 8,
-        lineLength: 120,
-        colors: true,
-        printEmojis: true,
         printTime: true,
       ),
       level: kDebugMode ? logger_pkg.Level.debug : logger_pkg.Level.warning,
@@ -54,9 +50,8 @@ class AppLogger {
 
 /// Custom output that supports multiple outputs
 class _MultiOutput extends logger_pkg.LogOutput {
-  final List<logger_pkg.LogOutput> outputs;
-
   _MultiOutput(this.outputs);
+  final List<logger_pkg.LogOutput> outputs;
 
   @override
   void output(logger_pkg.OutputEvent event) {

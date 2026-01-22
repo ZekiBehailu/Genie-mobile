@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme.dart';
-import '../../core/constants.dart';
-import '../../core/navigation_service.dart';
-import '../../data/models/user_model.dart';
-import '../../state/app_providers.dart';
-import '../../state/user_providers.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/core/constants.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/state/app_providers.dart';
+import 'package:genie_mobile/state/user_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -56,9 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: _buildBody(appState, userState),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          _showDemoDialog();
-        },
+        onPressed: _showDemoDialog,
         child: const Icon(Icons.add),
       ),
     );
@@ -121,39 +119,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppTheme.spacingMD),
-                  Row(
+                  const Row(
                     children: [
                       Icon(
                         Icons.check_circle,
                         color: AppTheme.successColor,
                         size: 20,
                       ),
-                      const SizedBox(width: AppTheme.spacingSM),
-                      const Text('Riverpod State Management'),
+                      SizedBox(width: AppTheme.spacingSM),
+                      Text('Riverpod State Management'),
                     ],
                   ),
                   const SizedBox(height: AppTheme.spacingXS),
-                  Row(
+                  const Row(
                     children: [
                       Icon(
                         Icons.check_circle,
                         color: AppTheme.successColor,
                         size: 20,
                       ),
-                      const SizedBox(width: AppTheme.spacingSM),
-                      const Text('Global Theme System'),
+                      SizedBox(width: AppTheme.spacingSM),
+                      Text('Global Theme System'),
                     ],
                   ),
                   const SizedBox(height: AppTheme.spacingXS),
-                  Row(
+                  const Row(
                     children: [
                       Icon(
                         Icons.check_circle,
                         color: AppTheme.successColor,
                         size: 20,
                       ),
-                      const SizedBox(width: AppTheme.spacingSM),
-                      const Text('Organized Folder Structure'),
+                      SizedBox(width: AppTheme.spacingSM),
+                      Text('Organized Folder Structure'),
                     ],
                   ),
                 ],
@@ -219,18 +217,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
-                    _simulateLogin();
-                  },
+                  onPressed: _simulateLogin,
                   child: const Text('Simulate Login'),
                 ),
               ),
               const SizedBox(width: AppTheme.spacingSM),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () {
-                    _simulateLogout();
-                  },
+                  onPressed: _simulateLogout,
                   child: const Text('Logout'),
                 ),
               ),
@@ -242,7 +236,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _simulateLogin() {
-    final user = UserModel(
+    const user = UserModel(
       id: '1',
       email: 'demo@genie.com',
       username: 'demouser',

@@ -32,7 +32,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   void clearError() {
-    state = state.copyWith(error: null);
+    state = state.copyWith();
   }
 
   void setInitialized(bool initialized) {
@@ -42,15 +42,14 @@ class AppStateNotifier extends Notifier<AppState> {
 
 /// App state model
 class AppState {
-  final bool isLoading;
-  final bool isInitialized;
-  final String? error;
-
   const AppState({
     this.isLoading = false,
     this.isInitialized = false,
     this.error,
   });
+  final bool isLoading;
+  final bool isInitialized;
+  final String? error;
 
   AppState copyWith({
     bool? isLoading,

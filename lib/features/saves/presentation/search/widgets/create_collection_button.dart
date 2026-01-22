@@ -5,17 +5,17 @@
 /// - White circle-plus icon
 /// - White text with proper typography
 /// - Rounded corners (12px) and shadow
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class CreateCollectionButton extends StatelessWidget {
-  final VoidCallback onTap;
-
   const CreateCollectionButton({
     super.key,
     required this.onTap,
   });
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {

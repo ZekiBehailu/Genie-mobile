@@ -5,25 +5,26 @@ void main() {
   group('ApiErrorParser', () {
     group('parseErrorMessage', () {
       test('should parse message from string field', () {
-        final responseBody = '{"message": "Invalid input"}';
+        const responseBody = '{"message": "Invalid input"}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Invalid input'));
       });
 
       test('should parse message from array field', () {
-        final responseBody = '{"message": ["Error 1", "Error 2"]}';
+        const responseBody = '{"message": ["Error 1", "Error 2"]}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Error 1, Error 2'));
       });
 
       test('should parse error from error field', () {
-        final responseBody = '{"error": "Bad Request"}';
+        const responseBody = '{"error": "Bad Request"}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Bad Request'));
       });
 
       test('should parse validation errors from errors object', () {
-        final responseBody = '{"errors": {"email": "Invalid email", "password": "Too short"}}';
+        const responseBody =
+            '{"errors": {"email": "Invalid email", "password": "Too short"}}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, contains('email: Invalid email'));
         expect(result, contains('password: Too short'));
@@ -31,25 +32,25 @@ void main() {
       });
 
       test('should parse detail field', () {
-        final responseBody = '{"detail": "Resource not found"}';
+        const responseBody = '{"detail": "Resource not found"}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Resource not found'));
       });
 
       test('should parse msg field', () {
-        final responseBody = '{"msg": "Operation failed"}';
+        const responseBody = '{"msg": "Operation failed"}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Operation failed'));
       });
 
       test('should handle plain string response', () {
-        final responseBody = 'Simple error message';
+        const responseBody = 'Simple error message';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         expect(result, equals('Simple error message'));
       });
 
       test('should use fallback for empty response', () {
-        final responseBody = '';
+        const responseBody = '';
         final result = ApiErrorParser.parseErrorMessage(
           responseBody,
           fallback: 'Default error',
@@ -58,7 +59,7 @@ void main() {
       });
 
       test('should use fallback for invalid JSON', () {
-        final responseBody = 'not json';
+        const responseBody = 'not json';
         final result = ApiErrorParser.parseErrorMessage(
           responseBody,
           fallback: 'Parse error',
@@ -75,7 +76,7 @@ void main() {
       });
 
       test('should handle null message in array', () {
-        final responseBody = '{"message": ["Error 1", null, "Error 3"]}';
+        const responseBody = '{"message": ["Error 1", null, "Error 3"]}';
         final result = ApiErrorParser.parseErrorMessage(responseBody);
         // Implementation filters out null values
         expect(result, contains('Error 1'));
@@ -84,7 +85,7 @@ void main() {
       });
 
       test('should handle empty message array', () {
-        final responseBody = '{"message": []}';
+        const responseBody = '{"message": []}';
         final result = ApiErrorParser.parseErrorMessage(
           responseBody,
           fallback: 'Default error',
@@ -143,7 +144,7 @@ void main() {
       });
 
       test('should return existing HttpException', () {
-        final existing = const HttpException('Existing error');
+        const existing = HttpException('Existing error');
         final result = ApiErrorParser.fromResponse(existing);
         expect(result, equals(existing));
       });

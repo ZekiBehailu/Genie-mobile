@@ -1,14 +1,8 @@
 import 'dart:async';
-import 'collection_service.dart';
-import 'list_api_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/collections/services/list_api_service.dart';
 
 class ListItemsResponse {
-  final String listId;
-  final String listName;
-  final String category;
-  final int productsCount;
-  final List<CollectionItem> items;
-
   const ListItemsResponse({
     required this.listId,
     required this.listName,
@@ -16,6 +10,11 @@ class ListItemsResponse {
     required this.productsCount,
     required this.items,
   });
+  final String listId;
+  final String listName;
+  final String category;
+  final int productsCount;
+  final List<CollectionItem> items;
 }
 
 class CollectionItemsService {
@@ -24,7 +23,7 @@ class CollectionItemsService {
     String? collectionId,
   }) async {
     // Use real API service
-    return await ListApiService.fetchListItems(
+    return ListApiService.fetchListItems(
       listId: listId,
       collectionId: collectionId,
     );
@@ -108,4 +107,3 @@ class CollectionItemsServiceOld {
   }
 }
 */
-

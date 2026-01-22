@@ -5,13 +5,14 @@
 /// - Rounded white container with drag handle
 /// - Light gray inner container with sort options
 /// - Proper typography and spacing per Figma specs
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/sort_option.dart';
-import '../../application/sort_provider.dart';
+import 'package:genie_mobile/features/saves/domain/sort_option.dart';
+import 'package:genie_mobile/features/saves/application/sort_provider.dart';
 
 class SortSheet extends ConsumerWidget {
   const SortSheet({super.key});
@@ -40,11 +41,11 @@ class SortSheet extends ConsumerWidget {
             Container(
               width: 28,
               height: 6,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(
                     width: 3,
-                    color: const Color(0x33121212), // rgba(18, 18, 18, 0.2)
+                    color: Color(0x33121212), // rgba(18, 18, 18, 0.2)
                   ),
                 ),
               ),
@@ -78,13 +79,12 @@ class SortSheet extends ConsumerWidget {
 }
 
 class _OptionsList extends StatelessWidget {
-  final SortOption selectedOption;
-  final Function(SortOption) onSelect;
-
   const _OptionsList({
     required this.selectedOption,
     required this.onSelect,
   });
+  final SortOption selectedOption;
+  final Function(SortOption) onSelect;
 
   @override
   Widget build(BuildContext context) {

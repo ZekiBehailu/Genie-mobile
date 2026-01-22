@@ -1,23 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import 'package:genie_mobile/core/theme.dart';
 
 /// Custom button widget matching Figma design exactly
 class CustomButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final bool isLoading;
-  final bool isSecondary;
-  final bool isDestructive;
-  final double? width;
-  final double? height;
-  final EdgeInsets? padding;
-  final Color? backgroundColor;
-  final Color? textColor;
-  final double? borderRadius;
-  final Widget? icon;
-  final MainAxisAlignment? alignment;
-  final bool hasShadow;
-
   const CustomButton({
     super.key,
     required this.text,
@@ -52,6 +37,20 @@ class CustomButton extends StatelessWidget {
         textColor = null,
         borderRadius = null,
         hasShadow = false;
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  final bool isSecondary;
+  final bool isDestructive;
+  final double? width;
+  final double? height;
+  final EdgeInsets? padding;
+  final Color? backgroundColor;
+  final Color? textColor;
+  final double? borderRadius;
+  final Widget? icon;
+  final MainAxisAlignment? alignment;
+  final bool hasShadow;
 
   @override
   Widget build(BuildContext context) {

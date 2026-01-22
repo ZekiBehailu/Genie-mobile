@@ -2,9 +2,8 @@ import 'dart:convert';
 
 /// Common HTTP Exception for API errors
 class HttpException implements Exception {
-  final String message;
-
   const HttpException(this.message);
+  final String message;
 
   @override
   String toString() => message;
@@ -27,7 +26,7 @@ class ApiErrorParser {
 
     try {
       final errorData = jsonDecode(responseBody);
-      
+
       if (errorData is Map<String, dynamic>) {
         // Check for message field (most common)
         final message = errorData['message'];
@@ -46,13 +45,13 @@ class ApiErrorParser {
             return message;
           }
         }
-        
+
         // Check for error field
         final error = errorData['error'] as String?;
         if (error != null && error.isNotEmpty) {
           return error;
         }
-        
+
         // Check for errors object (validation errors)
         final errors = errorData['errors'];
         if (errors is Map && errors.isNotEmpty) {
@@ -64,13 +63,13 @@ class ApiErrorParser {
             return 'Validation error: ${errorList.join(', ')}';
           }
         }
-        
+
         // Check for detail field
         final detail = errorData['detail'] as String?;
         if (detail != null && detail.isNotEmpty) {
           return detail;
         }
-        
+
         // Check for msg field
         final msg = errorData['msg'] as String?;
         if (msg != null && msg.isNotEmpty) {
@@ -86,7 +85,7 @@ class ApiErrorParser {
       }
       return responseBody;
     }
-    
+
     return fallback ?? 'An error occurred';
   }
 
@@ -95,12 +94,12 @@ class ApiErrorParser {
     if (response is String) {
       return HttpException(parseErrorMessage(response, fallback: fallback));
     }
-    
+
     // If it's already an HttpException, return it
     if (response is HttpException) {
       return response;
     }
-    
+
     return HttpException(fallback ?? 'An error occurred');
   }
 

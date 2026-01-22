@@ -5,20 +5,20 @@
 /// - Frosted glass effect
 /// - Search input field with magnifier icon
 /// - Cancel button on the right
+library;
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class SearchAppBar extends StatelessWidget {
-  final TextEditingController controller;
-  final VoidCallback onCancel;
-
   const SearchAppBar({
     super.key,
     required this.controller,
     required this.onCancel,
   });
+  final TextEditingController controller;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,6 @@ class SearchAppBar extends StatelessWidget {
                       color: const Color(0xFFF8F8F8),
                       border: Border.all(
                         color: const Color(0xFFE7E7E7),
-                        width: 1,
                       ),
                       borderRadius: BorderRadius.circular(8),
                     ),

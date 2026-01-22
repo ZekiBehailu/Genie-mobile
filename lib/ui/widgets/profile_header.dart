@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../data/models/user_model.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
 
 class ProfileHeader extends StatelessWidget {
-  final UserModel? user;
-  final VoidCallback? onChangePhoto;
-
   const ProfileHeader({
     super.key,
     this.user,
     this.onChangePhoto,
   });
+  final UserModel? user;
+  final VoidCallback? onChangePhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +36,7 @@ class ProfileHeader extends StatelessWidget {
                     width: 73,
                     height: 73,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
+                    placeholder: (context, url) => ColoredBox(
                       color: const Color(0xFFFABD16).withOpacity(0.3),
                       child: Center(
                         child: CircularProgressIndicator(

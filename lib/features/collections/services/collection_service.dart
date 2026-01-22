@@ -1,16 +1,7 @@
 import 'dart:async';
-import 'collection_api_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_api_service.dart';
 
 class CollectionItem {
-  final String id;
-  final String title;
-  final double? price;
-  final String link;
-  final String imageUrl;
-  final String category;
-  final bool hasNote;
-  final String? shareLink;
-
   const CollectionItem({
     required this.id,
     required this.title,
@@ -21,20 +12,27 @@ class CollectionItem {
     this.hasNote = false,
     this.shareLink,
   });
+  final String id;
+  final String title;
+  final double? price;
+  final String link;
+  final String imageUrl;
+  final String category;
+  final bool hasNote;
+  final String? shareLink;
 }
 
 class CollectionDetail {
-  final String id;
-  final String name;
-  final List<String> categories;
-  final List<CollectionItem> items;
-
   const CollectionDetail({
     required this.id,
     required this.name,
     required this.categories,
     required this.items,
   });
+  final String id;
+  final String name;
+  final List<String> categories;
+  final List<CollectionItem> items;
 }
 
 class CollectionService {
@@ -42,7 +40,7 @@ class CollectionService {
     required String collectionId,
   }) async {
     // Use real API service
-    return await CollectionApiService.fetchCollectionDetail(
+    return CollectionApiService.fetchCollectionDetail(
       collectionId: collectionId,
     );
   }

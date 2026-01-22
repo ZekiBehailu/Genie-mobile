@@ -15,21 +15,24 @@ void main() {
 
     group('Token Management', () {
       test('saveTokens stores both session and refresh tokens', () async {
-        when(() => mockStorage.write(
+        when(
+          () => mockStorage.write(
             key: any(named: 'key'),
-            value: any(named: 'value'))).thenAnswer((_) async => {});
+            value: any(named: 'value'),
+          ),
+        ).thenAnswer((_) async => {});
 
         await AuthService.saveTokens(
           sessionToken: 'session123',
           refreshToken: 'refresh456',
         );
 
-        verify(() =>
-                mockStorage.write(key: 'session_token', value: 'session123'))
-            .called(1);
-        verify(() =>
-                mockStorage.write(key: 'refresh_token', value: 'refresh456'))
-            .called(1);
+        verify(
+          () => mockStorage.write(key: 'session_token', value: 'session123'),
+        ).called(1);
+        verify(
+          () => mockStorage.write(key: 'refresh_token', value: 'refresh456'),
+        ).called(1);
       });
 
       test('clearTokens removes both tokens', () async {

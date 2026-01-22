@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class CollectionDeleteConfirmation extends StatefulWidget {
-  final VoidCallback onCancel;
-  final Future<void> Function() onConfirmDelete;
-
   const CollectionDeleteConfirmation({
     super.key,
     required this.onCancel,
     required this.onConfirmDelete,
   });
+  final VoidCallback onCancel;
+  final Future<void> Function() onConfirmDelete;
 
   @override
   State<CollectionDeleteConfirmation> createState() =>
@@ -53,10 +52,10 @@ class _CollectionDeleteConfirmationState
     return Container(
       key: const ValueKey('collection-delete-confirmation'),
       height: 751,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        boxShadow: const [
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        boxShadow: [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
             blurRadius: 10,
@@ -110,7 +109,6 @@ class _CollectionDeleteConfirmationState
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             _buildIcon(),
             const SizedBox(height: 24),
@@ -201,13 +199,13 @@ class _CollectionDeleteConfirmationState
           decoration: BoxDecoration(
             color: const Color(0xFFEBE8F7),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white, width: 1),
+            border: Border.all(color: Colors.white),
           ),
-          child: Center(
+          child: const Center(
             child: Icon(
               Icons.list_outlined,
               size: 24,
-              color: const Color(0xFFA285EB),
+              color: Color(0xFFA285EB),
             ),
           ),
         ),

@@ -138,7 +138,7 @@ class AppUtils {
   }
 
   /// Format currency
-  static String formatCurrency(double amount, {String symbol = '\$'}) {
+  static String formatCurrency(double amount, {String symbol = r'$'}) {
     return '$symbol${amount.toStringAsFixed(2)}';
   }
 
@@ -184,7 +184,7 @@ class AppUtils {
   /// Capitalize first letter of each word
   static String capitalizeWords(String text) {
     if (text.isEmpty) return text;
-    return text.split(' ').map((word) => capitalizeFirst(word)).join(' ');
+    return text.split(' ').map(capitalizeFirst).join(' ');
   }
 
   /// Generate random string
@@ -194,7 +194,9 @@ class AppUtils {
     final random = Random();
     return String.fromCharCodes(
       Iterable.generate(
-          length, (_) => chars.codeUnitAt(random.nextInt(chars.length))),
+        length,
+        (_) => chars.codeUnitAt(random.nextInt(chars.length)),
+      ),
     );
   }
 

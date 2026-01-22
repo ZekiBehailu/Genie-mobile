@@ -5,22 +5,23 @@
 /// - App bar with Genie logo, title, and action icons
 /// - Collection sections with horizontal scrolling cards
 /// - Bottom navigation integration
+library;
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/saves_repository.dart';
-import '../domain/models/collection.dart';
-import '../application/sort_provider.dart';
-import 'widgets/collection_row.dart';
-import 'widgets/sort_sheet.dart';
-import 'create_collection_popup/create_collection_bottom_sheet.dart';
-import 'collection_list_page.dart';
-import '../../collections/screens/collection_items_list_screen.dart';
-import '../../../ui/widgets/bottom_nav_bar.dart';
-import '../../../core/navigation_service.dart';
-import '../../../core/errors.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/application/sort_provider.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/collection_row.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/sort_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_list_page.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/errors.dart';
 
 /// Provider for the My Saves view model
 final mySavesControllerProvider =
@@ -54,7 +55,7 @@ class _MySavesPageState extends ConsumerState<MySavesPage> {
             Expanded(
               child: collectionsAsync.when(
                 data: (collections) => _buildContent(sortedCollections),
-                loading: () => _buildLoadingState(),
+                loading: _buildLoadingState,
                 error: (error, stack) => _buildErrorState(error),
               ),
             ),
@@ -146,12 +147,14 @@ class _MySavesPageState extends ConsumerState<MySavesPage> {
                 // Action icons
                 Row(
                   children: [
-                    _buildActionIcon(Icons.search, () => _handleSearch()),
+                    _buildActionIcon(Icons.search, _handleSearch),
                     const SizedBox(width: 12),
-                    _buildActionIcon(Icons.swap_vert, () => _handleSort()),
+                    _buildActionIcon(Icons.swap_vert, _handleSort),
                     const SizedBox(width: 12),
                     _buildActionIcon(
-                        Icons.add_circle_outline, () => _handleAdd()),
+                      Icons.add_circle_outline,
+                      _handleAdd,
+                    ),
                   ],
                 ),
               ],
@@ -217,14 +220,15 @@ class _MySavesPageState extends ConsumerState<MySavesPage> {
   }
 
   Widget _buildErrorState(Object error) {
-    String errorMessage = 'Failed to load collections';
+    var errorMessage = 'Failed to load collections';
     if (error is HttpException) {
       errorMessage = error.message;
     } else {
       final errorStr = error.toString();
       if (errorStr.contains('HttpException:')) {
         errorMessage = errorStr.replaceAll('HttpException: ', '');
-      } else if (errorStr.contains('SocketException') || errorStr.contains('network')) {
+      } else if (errorStr.contains('SocketException') ||
+          errorStr.contains('network')) {
         errorMessage = 'No internet connection. Please check your network.';
       } else {
         errorMessage = errorStr;
@@ -283,17 +287,16 @@ class _MySavesPageState extends ConsumerState<MySavesPage> {
     NavigationService.navigateTo(AppRoutes.savesSearch);
   }
 
-  void _handleSort() async {
+  Future<void> _handleSort() async {
     await showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      isScrollControlled: false,
       barrierColor: const Color.fromRGBO(0, 0, 0, 0.4),
       builder: (_) => const SortSheet(),
     );
   }
 
-  void _handleAdd() async {
+  Future<void> _handleAdd() async {
     await showCreateCollectionBottomSheet(context);
     // Refresh the collections list after creating a new collection
     if (mounted) {

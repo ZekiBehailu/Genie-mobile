@@ -175,15 +175,14 @@ class _EmptyCollectionListScreenState
                 });
 
                 // Always navigate to CollectionListPage
-                if (mounted) {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(
-                      builder: (_) => CollectionListPage(
-                        collection: finalCollection,
-                      ),
+                if (!context.mounted) return;
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => CollectionListPage(
+                      collection: finalCollection,
                     ),
-                  );
-                }
+                  ),
+                );
               }
             },
           ),
@@ -197,20 +196,18 @@ class _EmptyCollectionListScreenState
                 final shareLink = await CollectionShareService.getShareLink(
                   widget.collection.id,
                 );
-                if (mounted) {
-                  await showShareBottomSheet(
-                    context,
-                    shareLink: shareLink,
-                    title: widget.collection.title,
-                  );
-                }
+                if (!context.mounted) return;
+                await showShareBottomSheet(
+                  context,
+                  shareLink: shareLink,
+                  title: widget.collection.title,
+                );
               } catch (e) {
-                if (mounted) {
-                  ToastMessage.showError(
-                    context,
-                    message: 'Failed to get share link: ${e}',
-                  );
-                }
+                if (!context.mounted) return;
+                ToastMessage.showError(
+                  context,
+                  message: 'Failed to get share link: ${e}',
+                );
               }
             },
           ),

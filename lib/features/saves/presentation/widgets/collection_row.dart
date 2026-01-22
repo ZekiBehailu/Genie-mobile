@@ -4,24 +4,24 @@
 /// - Title and list count
 /// - "See all" button
 /// - Horizontal scrolling list of cards
+library;
 
 import 'package:flutter/material.dart';
 
-import '../../domain/models/collection.dart';
-import 'large_card.dart';
-import 'collage_card.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/large_card.dart';
+import 'package:genie_mobile/features/saves/presentation/widgets/collage_card.dart';
 
 class CollectionRow extends StatelessWidget {
-  final CollectionSection collection;
-  final VoidCallback onSeeAll;
-  final Function(SavedListCard) onCardTap;
-
   const CollectionRow({
     super.key,
     required this.collection,
     required this.onSeeAll,
     required this.onCardTap,
   });
+  final CollectionSection collection;
+  final VoidCallback onSeeAll;
+  final Function(SavedListCard) onCardTap;
 
   @override
   Widget build(BuildContext context) {

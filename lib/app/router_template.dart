@@ -5,16 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../ui/screens/welcome_screen.dart';
-import '../ui/screens/login_screen.dart';
-import '../ui/screens/signup_screen.dart';
-import '../ui/screens/forgot_password_screen.dart';
-import '../ui/screens/reset_password_screen.dart';
-import '../ui/screens/home_screen.dart';
-import '../ui/screens/settings_profile_screen.dart';
-import '../ui/screens/edit_profile_screen.dart';
-import '../data/models/user_model.dart';
-import '../core/session_service.dart';
+import 'package:genie_mobile/ui/screens/welcome_screen.dart';
+import 'package:genie_mobile/ui/screens/login_screen.dart';
+import 'package:genie_mobile/ui/screens/signup_screen.dart';
+import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
+import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
+import 'package:genie_mobile/ui/screens/home_screen.dart';
+import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/core/session_service.dart';
 
 /// Router configuration with auth guards
 ///
@@ -24,7 +24,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: '/',
-    debugLogDiagnostics: false, // Set to false for production
 
     // Redirect logic based on auth state
     redirect: (context, state) {

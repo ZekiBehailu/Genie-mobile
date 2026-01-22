@@ -1,15 +1,5 @@
 /// Address model for user addresses
 class Address {
-  final String id;
-  final String title;
-  final String address;
-  final String additionalInfo;
-  final String zipCode;
-  final String city;
-  final String state;
-  final String country;
-  final bool isDefault;
-
   const Address({
     required this.id,
     required this.title,
@@ -35,6 +25,15 @@ class Address {
       isDefault: json['isDefault'] as bool? ?? false,
     );
   }
+  final String id;
+  final String title;
+  final String address;
+  final String additionalInfo;
+  final String zipCode;
+  final String city;
+  final String state;
+  final String country;
+  final bool isDefault;
 
   Map<String, dynamic> toJson() {
     return {
@@ -90,19 +89,6 @@ class Address {
 
 /// User model for API data
 class UserModel {
-  final String id;
-  final String email;
-  final String username;
-  final String firstName;
-  final String lastName;
-  final String avatar;
-  final int wishBalance;
-  final String? lastSignIn;
-  final int followersCount;
-  final int followingsCount;
-  final int notificationsCount;
-  final List<Address> addresses;
-
   const UserModel({
     required this.id,
     required this.email,
@@ -117,19 +103,6 @@ class UserModel {
     this.notificationsCount = 0,
     this.addresses = const [],
   });
-
-  /// Get full name
-  String get fullName => '$firstName $lastName';
-
-  /// Get username with @ prefix
-  String get displayUsername => '@$username';
-
-  /// Get initials for avatar fallback
-  String get initials {
-    final first = firstName.isNotEmpty ? firstName[0] : '';
-    final last = lastName.isNotEmpty ? lastName[0] : '';
-    return (first + last).toUpperCase();
-  }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -149,6 +122,31 @@ class UserModel {
               .toList() ??
           [],
     );
+  }
+  final String id;
+  final String email;
+  final String username;
+  final String firstName;
+  final String lastName;
+  final String avatar;
+  final int wishBalance;
+  final String? lastSignIn;
+  final int followersCount;
+  final int followingsCount;
+  final int notificationsCount;
+  final List<Address> addresses;
+
+  /// Get full name
+  String get fullName => '$firstName $lastName';
+
+  /// Get username with @ prefix
+  String get displayUsername => '@$username';
+
+  /// Get initials for avatar fallback
+  String get initials {
+    final first = firstName.isNotEmpty ? firstName[0] : '';
+    final last = lastName.isNotEmpty ? lastName[0] : '';
+    return (first + last).toUpperCase();
   }
 
   Map<String, dynamic> toJson() {

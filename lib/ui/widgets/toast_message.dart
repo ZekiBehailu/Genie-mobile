@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import 'package:genie_mobile/core/theme.dart';
 
 /// Toast message utility for showing success/error messages
 class ToastMessage {
@@ -163,4 +163,3 @@ class ToastMessage {
     );
   }
 }
-

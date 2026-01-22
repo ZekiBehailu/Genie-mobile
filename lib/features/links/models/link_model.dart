@@ -1,14 +1,5 @@
 /// Link model for Add New Link feature
 class LinkModel {
-  final String id;
-  final String url;
-  final String? title;
-  final String? description;
-  final String? imageUrl;
-  final String? siteName;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
-
   const LinkModel({
     required this.id,
     required this.url,
@@ -36,6 +27,14 @@ class LinkModel {
           : null,
     );
   }
+  final String id;
+  final String url;
+  final String? title;
+  final String? description;
+  final String? imageUrl;
+  final String? siteName;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() {
     return {
@@ -75,11 +74,6 @@ class LinkModel {
 
 /// Link metadata extracted from URL
 class LinkMetadata {
-  final String? title;
-  final String? description;
-  final String? imageUrl;
-  final String? siteName;
-
   const LinkMetadata({
     this.title,
     this.description,
@@ -95,6 +89,10 @@ class LinkMetadata {
       siteName: json['siteName'] as String?,
     );
   }
+  final String? title;
+  final String? description;
+  final String? imageUrl;
+  final String? siteName;
 
   Map<String, dynamic> toJson() {
     return {
@@ -105,4 +103,3 @@ class LinkMetadata {
     };
   }
 }
-

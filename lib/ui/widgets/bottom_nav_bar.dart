@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../core/navigation_service.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 
 class BottomNavBar extends StatelessWidget {
-  final int activeIndex;
-
   const BottomNavBar({
     super.key,
     required this.activeIndex,
   });
+  final int activeIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +17,6 @@ class BottomNavBar extends StatelessWidget {
         border: Border(
           top: BorderSide(
             color: Color(0x1A000000), // rgba(0, 0, 0, 0.1)
-            width: 1,
           ),
         ),
         boxShadow: [
@@ -34,7 +32,7 @@ class BottomNavBar extends StatelessWidget {
           // Navigation tabs
           Container(
             height: 60,
-            padding: const EdgeInsets.symmetric(horizontal: 0),
+            padding: const EdgeInsets.symmetric(),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -147,14 +145,11 @@ class BottomNavBar extends StatelessWidget {
       case 0:
         // Navigate to My Saves
         NavigationService.navigateTo(AppRoutes.saves);
-        break;
       case 1:
         NavigationService.navigateTo(AppRoutes.addNewLink);
-        break;
       case 2:
         // Navigate to Profile/Settings
         NavigationService.navigateTo(AppRoutes.settings);
-        break;
     }
   }
 }

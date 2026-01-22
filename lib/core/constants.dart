@@ -41,13 +41,13 @@ class AppConstants {
     'jpeg',
     'png',
     'gif',
-    'webp'
+    'webp',
   ];
   static const List<String> allowedDocumentTypes = [
     'pdf',
     'doc',
     'docx',
-    'txt'
+    'txt',
   ];
 
   // Cache
@@ -85,7 +85,7 @@ class ErrorMessages {
   static const String unauthorizedError =
       'Unauthorized access. Please log in again.';
   static const String forbiddenError =
-      'Access forbidden. You don\'t have permission to perform this action.';
+      "Access forbidden. You don't have permission to perform this action.";
   static const String notFoundError = 'The requested resource was not found.';
   static const String validationError =
       'Please check your input and try again.';

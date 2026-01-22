@@ -1,15 +1,19 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod/src/providers/async_notifier.dart';
 
-import '../services/collection_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
 
 final collectionServiceProvider = Provider<CollectionService>((ref) {
   return CollectionService();
 });
 
-final collectionDetailProvider = AsyncNotifierProvider.autoDispose
-    .family<CollectionDetailController, CollectionDetailState, String>(
-        (collectionId) => CollectionDetailController(collectionId));
+final AsyncNotifierProviderFamily<CollectionDetailController,
+        CollectionDetailState, String> collectionDetailProvider =
+    AsyncNotifierProvider.autoDispose
+        .family<CollectionDetailController, CollectionDetailState, String>(
+  CollectionDetailController.new,
+);
 
 class CollectionDetailController extends AsyncNotifier<CollectionDetailState> {
   CollectionDetailController(this._collectionId);
@@ -59,13 +63,12 @@ class CollectionDetailController extends AsyncNotifier<CollectionDetailState> {
 }
 
 class CollectionDetailState {
-  final CollectionDetail detail;
-  final String selectedCategory;
-
   const CollectionDetailState({
     required this.detail,
     required this.selectedCategory,
   });
+  final CollectionDetail detail;
+  final String selectedCategory;
 
   List<String> get categories {
     final ordered = <String>['All'];

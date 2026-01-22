@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import 'package:genie_mobile/core/theme.dart';
 
 /// Skeleton loader widget for loading states
 /// Provides shimmer effect for better UX
 class SkeletonLoader extends StatefulWidget {
-  final double width;
-  final double height;
-  final BorderRadius? borderRadius;
-
   const SkeletonLoader({
     super.key,
     required this.width,
     required this.height,
     this.borderRadius,
   });
+  final double width;
+  final double height;
+  final BorderRadius? borderRadius;
 
   @override
   State<SkeletonLoader> createState() => _SkeletonLoaderState();
@@ -31,7 +30,7 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     )..repeat();
-    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _animation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -53,14 +52,14 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
           decoration: BoxDecoration(
             borderRadius: widget.borderRadius ?? BorderRadius.circular(8),
             gradient: LinearGradient(
-              begin: Alignment(-1.0 - _animation.value * 2, 0.0),
-              end: Alignment(1.0 - _animation.value * 2, 0.0),
-              colors: [
+              begin: Alignment(-1.0 - _animation.value * 2, 0),
+              end: Alignment(1.0 - _animation.value * 2, 0),
+              colors: const [
                 AppTheme.grey100,
                 AppTheme.grey200,
                 AppTheme.grey100,
               ],
-              stops: [
+              stops: const [
                 0.0,
                 0.5,
                 1.0,
@@ -147,4 +146,3 @@ class ListItemSkeleton extends StatelessWidget {
     );
   }
 }
-

@@ -4,41 +4,41 @@
 /// - List header with title and item count
 /// - List of items from API
 /// - Add item functionality
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../domain/models/collection.dart';
-import '../../collections/providers/collection_items_provider.dart';
-import '../../collections/services/collection_items_service.dart';
-import '../../collections/services/collection_service.dart';
-import '../../products/widgets/add_product_modal.dart';
-import '../../lists/services/list_service.dart';
-import '../../lists/widgets/edit_list_modal.dart';
-import '../../saves/presentation/share_bottom_sheet.dart';
-import '../../../core/navigation_service.dart';
-import '../../../core/errors.dart';
-import '../../../ui/widgets/empty_state.dart';
-import '../../../ui/widgets/skeleton_loader.dart';
-import '../../../ui/widgets/toast_message.dart';
-import 'my_saves_page.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/collections/providers/collection_items_provider.dart';
+import 'package:genie_mobile/features/collections/services/collection_items_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
+import 'package:genie_mobile/features/lists/services/list_service.dart';
+import 'package:genie_mobile/features/lists/widgets/edit_list_modal.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/ui/widgets/empty_state.dart';
+import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 
 class ListDetailPage extends ConsumerWidget {
-  final SavedListCard list;
-  final String? collectionId;
-
   const ListDetailPage({
     super.key,
     required this.list,
     this.collectionId,
   });
+  final SavedListCard list;
+  final String? collectionId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Always try to fetch list items - collectionId is optional
     final effectiveCollectionId = collectionId ?? '';
-    
+
     // Always fetch list items - API can work with just listId
     final providerKey = '${list.id}|$effectiveCollectionId';
     final listItemsAsync = ref.watch(listItemsProvider(providerKey));
@@ -47,11 +47,13 @@ class ListDetailPage extends ConsumerWidget {
       backgroundColor: const Color(0xFFF8F7FC),
       appBar: _buildAppBar(context, ref, effectiveCollectionId),
       body: _buildBodyWithData(context, ref, collectionId, listItemsAsync),
-      floatingActionButton: _buildFloatingActionButton(context, ref, effectiveCollectionId),
+      floatingActionButton:
+          _buildFloatingActionButton(context, ref, effectiveCollectionId),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context, WidgetRef ref, String effectiveCollectionId) {
+  PreferredSizeWidget _buildAppBar(
+      BuildContext context, WidgetRef ref, String effectiveCollectionId) {
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
@@ -91,7 +93,7 @@ class ListDetailPage extends ConsumerWidget {
               if (context.mounted) {
                 ToastMessage.showError(
                   context,
-                  message: 'Failed to get share link: ${e.toString()}',
+                  message: 'Failed to get share link: ${e}',
                 );
               }
             }
@@ -133,7 +135,8 @@ class ListDetailPage extends ConsumerWidget {
                 if (listItems.items.isEmpty) {
                   return EmptyState.emptyLists();
                 }
-                return _buildItemsListFromData(context, ref, collectionId ?? '', listItems.items);
+                return _buildItemsListFromData(
+                    context, ref, collectionId ?? '', listItems.items);
               },
               loading: () => ListView.builder(
                 itemCount: 6,
@@ -181,7 +184,8 @@ class ListDetailPage extends ConsumerWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF7D54E3),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 12),
                       ),
                       child: const Text('Retry'),
                     ),
@@ -239,7 +243,6 @@ class ListDetailPage extends ConsumerWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: const Color(0xFFEBE8F7),
-                width: 1,
               ),
             ),
             child: ClipRRect(
@@ -248,16 +251,17 @@ class ListDetailPage extends ConsumerWidget {
                   ? CachedNetworkImage(
                       imageUrl: list.previewImages.first,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
+                      placeholder: (context, url) => ColoredBox(
                         color: const Color(0xFFF3F3F3),
                         child: const Center(
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF7D54E3)),
                           ),
                         ),
                       ),
-                      errorWidget: (context, url, error) => Container(
+                      errorWidget: (context, url, error) => ColoredBox(
                         color: const Color(0xFFF3F3F3),
                         child: const Icon(
                           Icons.list_alt,
@@ -266,7 +270,7 @@ class ListDetailPage extends ConsumerWidget {
                         ),
                       ),
                     )
-                  : Container(
+                  : ColoredBox(
                       color: const Color(0xFFF3F3F3),
                       child: const Icon(
                         Icons.list_alt,
@@ -333,7 +337,8 @@ class ListDetailPage extends ConsumerWidget {
     return ListView.builder(
       itemCount: items.length,
       itemBuilder: (context, index) {
-        return _buildItemCardFromData(context, ref, collectionId, items[index], index);
+        return _buildItemCardFromData(
+            context, ref, collectionId, items[index], index);
       },
     );
   }
@@ -489,7 +494,8 @@ class ListDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildFloatingActionButton(BuildContext context, WidgetRef ref, String? collectionId) {
+  Widget _buildFloatingActionButton(
+      BuildContext context, WidgetRef ref, String? collectionId) {
     return FloatingActionButton(
       onPressed: () async {
         if (collectionId == null || collectionId.isEmpty) {
@@ -501,7 +507,7 @@ class ListDetailPage extends ConsumerWidget {
           );
           return;
         }
-        
+
         // Find first list or use current list
         final listId = list.id;
         final result = await showAddProductModal(
@@ -523,7 +529,8 @@ class ListDetailPage extends ConsumerWidget {
     );
   }
 
-  void _showListOptions(BuildContext context, WidgetRef ref, String effectiveCollectionId) {
+  void _showListOptions(
+      BuildContext context, WidgetRef ref, String effectiveCollectionId) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -600,7 +607,7 @@ class ListDetailPage extends ConsumerWidget {
                   if (context.mounted) {
                     ToastMessage.showError(
                       context,
-                      message: 'Failed to get share link: ${e.toString()}',
+                      message: 'Failed to get share link: ${e}',
                     );
                   }
                 }
@@ -700,7 +707,7 @@ class ListDetailPage extends ConsumerWidget {
                 if (context.mounted) {
                   ToastMessage.showError(
                     context,
-                    message: 'Failed to delete list: ${e.toString()}',
+                    message: 'Failed to delete list: ${e}',
                   );
                 }
               }

@@ -14,12 +14,13 @@
 /// - White background for content area
 /// - Separator between options
 /// - Red styling for delete option
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../saves/presentation/share_bottom_sheet.dart';
-import '../services/collection_service.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
 
 /// Show the product action bottom sheet
 Future<void> showProductActionSheet(
@@ -46,12 +47,6 @@ Future<void> showProductActionSheet(
 }
 
 class ProductActionSheet extends StatelessWidget {
-  final CollectionItem item;
-  final VoidCallback onEdit;
-  final VoidCallback onAddAffiliateUtms;
-  final VoidCallback onMove;
-  final VoidCallback onDelete;
-
   const ProductActionSheet({
     super.key,
     required this.item,
@@ -60,6 +55,11 @@ class ProductActionSheet extends StatelessWidget {
     required this.onMove,
     required this.onDelete,
   });
+  final CollectionItem item;
+  final VoidCallback onEdit;
+  final VoidCallback onAddAffiliateUtms;
+  final VoidCallback onMove;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,7 @@ class ProductActionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 6),
-            
+
             // Drag handle
             Center(
               child: Container(
@@ -91,9 +91,9 @@ class ProductActionSheet extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Content area
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -112,10 +112,10 @@ class ProductActionSheet extends StatelessWidget {
                       onEdit();
                     },
                   ),
-                  
+
                   // Divider
                   _buildDivider(),
-                  
+
                   // Share option
                   _buildActionOption(
                     icon: Icons.share_outlined,
@@ -133,10 +133,10 @@ class ProductActionSheet extends StatelessWidget {
                       );
                     },
                   ),
-                  
+
                   // Divider
                   _buildDivider(),
-                  
+
                   // Add affiliate utms option
                   _buildActionOption(
                     icon: Icons.add_circle_outline,
@@ -149,10 +149,10 @@ class ProductActionSheet extends StatelessWidget {
                       onAddAffiliateUtms();
                     },
                   ),
-                  
+
                   // Divider
                   _buildDivider(),
-                  
+
                   // Move option
                   _buildActionOption(
                     icon: Icons.drag_handle,
@@ -165,10 +165,10 @@ class ProductActionSheet extends StatelessWidget {
                       onMove();
                     },
                   ),
-                  
+
                   // Divider
                   _buildDivider(),
-                  
+
                   // Delete option
                   _buildActionOption(
                     icon: Icons.cancel_outlined,
@@ -184,7 +184,7 @@ class ProductActionSheet extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             // Bottom padding for home indicator
             SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
           ],
@@ -240,4 +240,3 @@ class ProductActionSheet extends StatelessWidget {
     );
   }
 }
-

@@ -2,9 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../widgets/custom_button.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -147,7 +147,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Enter a new password',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -157,8 +157,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 color: Color(0xFF121212),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Please enter your new password',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -294,7 +294,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     }
   }
 
-  void _handleCreatePassword() async {
+  Future<void> _handleCreatePassword() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -338,7 +338,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to change password: ${e.toString()}'),
+            content: Text('Failed to change password: ${e}'),
             backgroundColor: Colors.red,
           ),
         );

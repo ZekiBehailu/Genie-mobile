@@ -11,13 +11,14 @@
 /// - Dimmed background overlay
 /// - Light gray background for content area (#F8F7FC)
 /// - Separators between options
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../ui/widgets/toast_message.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 /// Show the share bottom sheet
 Future<void> showShareBottomSheet(
@@ -38,14 +39,13 @@ Future<void> showShareBottomSheet(
 }
 
 class ShareBottomSheet extends StatelessWidget {
-  final String? shareLink;
-  final String? title;
-
   const ShareBottomSheet({
     super.key,
     this.shareLink,
     this.title,
   });
+  final String? shareLink;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class ShareBottomSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 6),
-            
+
             // Drag handle
             Center(
               child: Container(
@@ -78,9 +78,9 @@ class ShareBottomSheet extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
+
             // Content area with light gray background
             Container(
               width: 343,
@@ -121,14 +121,14 @@ class ShareBottomSheet extends StatelessWidget {
                       }
                     },
                   ),
-                  
+
                   // Divider
                   Container(
                     width: 321,
                     height: 0.5,
                     color: const Color.fromRGBO(18, 18, 18, 0.1),
                   ),
-                  
+
                   // WhatsApp option
                   _buildShareOption(
                     icon: Icons.chat_bubble_outline,
@@ -144,7 +144,8 @@ class ShareBottomSheet extends StatelessWidget {
                           'https://wa.me/?text=${Uri.encodeComponent(shareText)}',
                         );
                         if (await canLaunchUrl(whatsappUrl)) {
-                          await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
+                          await launchUrl(whatsappUrl,
+                              mode: LaunchMode.externalApplication);
                           if (context.mounted) {
                             Navigator.of(context).pop();
                           }
@@ -168,14 +169,14 @@ class ShareBottomSheet extends StatelessWidget {
                       }
                     },
                   ),
-                  
+
                   // Divider
                   Container(
                     width: 321,
                     height: 0.5,
                     color: const Color.fromRGBO(18, 18, 18, 0.1),
                   ),
-                  
+
                   // Email option
                   _buildShareOption(
                     icon: Icons.mail_outline,
@@ -222,7 +223,7 @@ class ShareBottomSheet extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             // Bottom padding for home indicator
             SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
           ],
@@ -268,4 +269,3 @@ class ShareBottomSheet extends StatelessWidget {
     );
   }
 }
-

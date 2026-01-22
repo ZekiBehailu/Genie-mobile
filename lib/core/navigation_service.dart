@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import '../ui/screens/signup_screen.dart';
-import '../ui/screens/login_screen.dart';
-import '../ui/screens/welcome_screen.dart';
-import '../ui/screens/settings_profile_screen.dart';
-import '../ui/screens/forgot_password_screen.dart';
-import '../ui/screens/reset_password_screen.dart';
-import '../ui/screens/change_password_screen.dart';
-import '../ui/screens/edit_profile_screen.dart';
-import '../features/saves/presentation/my_saves_page.dart';
-import '../features/collections/screens/collection_items_list_screen.dart';
-import '../features/saves/presentation/search/search_page.dart';
-import '../features/saves/domain/models/collection.dart';
-import '../features/collections/screens/collection_detail_screen.dart';
-import '../features/collections/screens/empty_collection_list_screen.dart';
-import '../features/products/screens/product_detail_screen.dart';
-import '../features/products/screens/edit_product_screen.dart';
-import '../features/collections/services/collection_service.dart';
-import '../features/links/screens/add_new_link_screen.dart';
+import 'package:genie_mobile/ui/screens/signup_screen.dart';
+import 'package:genie_mobile/ui/screens/login_screen.dart';
+import 'package:genie_mobile/ui/screens/welcome_screen.dart';
+import 'package:genie_mobile/ui/screens/settings_profile_screen.dart';
+import 'package:genie_mobile/ui/screens/forgot_password_screen.dart';
+import 'package:genie_mobile/ui/screens/reset_password_screen.dart';
+import 'package:genie_mobile/ui/screens/change_password_screen.dart';
+import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
+import 'package:genie_mobile/features/saves/presentation/search/search_page.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/collections/screens/collection_detail_screen.dart';
+import 'package:genie_mobile/features/collections/screens/empty_collection_list_screen.dart';
+import 'package:genie_mobile/features/products/screens/product_detail_screen.dart';
+import 'package:genie_mobile/features/products/screens/edit_product_screen.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/links/screens/add_new_link_screen.dart';
 
 class NavigationService {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -29,14 +29,18 @@ class NavigationService {
         .pushNamed(routeName, arguments: arguments);
   }
 
-  static Future<dynamic> navigateAndReplace(String routeName,
-      {Object? arguments}) {
+  static Future<dynamic> navigateAndReplace(
+    String routeName, {
+    Object? arguments,
+  }) {
     return navigatorKey.currentState!
         .pushReplacementNamed(routeName, arguments: arguments);
   }
 
-  static Future<dynamic> navigateAndClear(String routeName,
-      {Object? arguments}) {
+  static Future<dynamic> navigateAndClear(
+    String routeName, {
+    Object? arguments,
+  }) {
     return navigatorKey.currentState!.pushNamedAndRemoveUntil(
       routeName,
       (Route<dynamic> route) => false,
@@ -195,7 +199,7 @@ class AppRouter {
         );
       case AppRoutes.productDetail:
         final args = settings.arguments as Map<String, dynamic>?;
-        final productId = args?['productId'] as String? ?? 
+        final productId = args?['productId'] as String? ??
             (settings.name?.split('/').last ?? '');
         return MaterialPageRoute(
           builder: (_) => ProductDetailScreen(

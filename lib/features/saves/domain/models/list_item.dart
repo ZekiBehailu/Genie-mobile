@@ -2,17 +2,9 @@
 ///
 /// This model represents a single item that can be saved in a list.
 /// It's used in the list detail pages and for managing individual items.
+library;
 
 class ListItem {
-  final String id;
-  final String title;
-  final String? description;
-  final String? imageUrl;
-  final String? url;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final bool isCompleted;
-
   const ListItem({
     required this.id,
     required this.title,
@@ -23,6 +15,14 @@ class ListItem {
     required this.updatedAt,
     this.isCompleted = false,
   });
+  final String id;
+  final String title;
+  final String? description;
+  final String? imageUrl;
+  final String? url;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final bool isCompleted;
 
   ListItem copyWith({
     String? id,

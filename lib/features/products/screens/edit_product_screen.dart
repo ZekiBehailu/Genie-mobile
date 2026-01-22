@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../collections/services/collection_service.dart';
-import '../services/product_service.dart';
-import '../../../core/errors.dart';
-import '../../../core/theme.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/custom_button.dart';
-import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 /// Edit Product Screen
-/// 
+///
 /// Allows users to edit product details:
 /// - Title
 /// - Link
@@ -19,12 +19,11 @@ import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
 /// - Category
 /// - Image URL
 class EditProductScreen extends ConsumerStatefulWidget {
-  final CollectionItem product;
-
   const EditProductScreen({
     super.key,
     required this.product,
   });
+  final CollectionItem product;
 
   @override
   ConsumerState<EditProductScreen> createState() => _EditProductScreenState();
@@ -76,12 +75,12 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
   String _normalizeUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.isEmpty) return trimmed;
-    
+
     // If it already has a scheme, return as is
     if (trimmed.contains('://')) {
       return trimmed;
     }
-    
+
     // Add https:// if missing
     return 'https://$trimmed';
   }
@@ -89,13 +88,13 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
   /// Validates if a string is a valid URL (with or without scheme)
   bool _isValidUrl(String url) {
     if (url.trim().isEmpty) return false;
-    
+
     // Try parsing with the original URL
     var uri = Uri.tryParse(url);
     if (uri != null && uri.hasScheme) {
       return true;
     }
-    
+
     // Try parsing with https:// prepended
     final normalized = _normalizeUrl(url);
     uri = Uri.tryParse(normalized);
@@ -136,14 +135,14 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Product updated successfully',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16),
                   ),
                 ),
               ],
@@ -165,7 +164,6 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
           SnackBar(
             content: Text(e.message),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -177,9 +175,8 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update product: ${e.toString()}'),
+            content: Text('Failed to update product: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -200,7 +197,6 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      bottomNavigationBar: null, // Hide bottom nav on edit screens
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -262,26 +258,26 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
                   placeholder: 'Enter product link',
                   errorText: _linkError,
                   keyboardType: TextInputType.url,
-                    onChanged: (value) {
-                      setState(() {
-                        if (value.isEmpty) {
-                          _linkError = 'Link is required';
-                        } else if (!_isValidUrl(value)) {
-                          _linkError = 'Please enter a valid URL';
-                        } else {
-                          _linkError = null;
-                        }
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Link is required';
+                  onChanged: (value) {
+                    setState(() {
+                      if (value.isEmpty) {
+                        _linkError = 'Link is required';
+                      } else if (!_isValidUrl(value)) {
+                        _linkError = 'Please enter a valid URL';
+                      } else {
+                        _linkError = null;
                       }
-                      if (!_isValidUrl(value)) {
-                        return 'Please enter a valid URL';
-                      }
-                      return null;
-                    },
+                    });
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Link is required';
+                    }
+                    if (!_isValidUrl(value)) {
+                      return 'Please enter a valid URL';
+                    }
+                    return null;
+                  },
                 ),
 
                 const SizedBox(height: 16),
@@ -292,7 +288,8 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
                   label: 'Price (Optional)',
                   placeholder: '0.00',
                   errorText: _priceError,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (value) {
                     setState(() {
                       if (value.isNotEmpty && double.tryParse(value) == null) {
@@ -358,4 +355,3 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
     );
   }
 }
-

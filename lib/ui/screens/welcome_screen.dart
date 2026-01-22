@@ -1,9 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../core/navigation_service.dart';
-import '../../core/asset_helper.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/product_grid.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/asset_helper.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/product_grid.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});

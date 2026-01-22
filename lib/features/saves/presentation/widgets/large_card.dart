@@ -4,23 +4,23 @@
 /// - Hero image (220x140)
 /// - "List" chip overlay
 /// - Title and item count below
+library;
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class LargeCard extends StatelessWidget {
-  final SavedListCard list;
-
   const LargeCard({
     super.key,
     required this.list,
   });
+  final SavedListCard list;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: 220,
       height: 192,
       child: Column(
@@ -49,7 +49,6 @@ class LargeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         color: const Color(0xFFF3F3F3), // Background color for empty state
       ),
@@ -71,11 +70,13 @@ class LargeCard extends StatelessWidget {
                       child: const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
                         ),
                       ),
                     ),
-                    errorWidget: (context, url, error) => _buildEmptyImageState(),
+                    errorWidget: (context, url, error) =>
+                        _buildEmptyImageState(),
                   )
                 : _buildEmptyImageState(),
           ),
@@ -116,7 +117,6 @@ class LargeCard extends StatelessWidget {
         color: const Color(0xFFEBE8F7),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         borderRadius: BorderRadius.circular(100),
       ),
@@ -134,7 +134,7 @@ class LargeCard extends StatelessWidget {
   }
 
   Widget _buildTextContent() {
-    return Container(
+    return SizedBox(
       width: 220,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

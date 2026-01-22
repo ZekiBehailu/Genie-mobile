@@ -108,10 +108,10 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
   }
 
   Widget _buildHeader() {
-    return Column(
+    return const Column(
       children: [
         // Title
-        const Text(
+        Text(
           'Add new address',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -123,10 +123,10 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
           textAlign: TextAlign.center,
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
 
         // Subtitle
-        const Text(
+        Text(
           'Please enter your address details',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -294,7 +294,6 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
             color: const Color(0xFFF8F8F8),
             border: Border.all(
               color: const Color(0xFFE7E7E7),
-              width: 1,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -393,7 +392,7 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
     );
   }
 
-  void _onSaveAddress() async {
+  Future<void> _onSaveAddress() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -425,7 +424,7 @@ class _AddNewAddressPopupState extends State<AddNewAddressPopup> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add address: ${e.toString()}'),
+            content: Text('Failed to add address: ${e}'),
             backgroundColor: Colors.red,
           ),
         );

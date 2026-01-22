@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/asset_helper.dart';
+import 'package:genie_mobile/core/asset_helper.dart';
 
 class ProductGrid extends StatelessWidget {
   const ProductGrid({super.key});
@@ -124,7 +124,6 @@ class ProductGrid extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           child: AssetHelper.safeAssetImage(
             imagePath,
-            fit: BoxFit.cover,
             width: width,
             height: height,
           ),

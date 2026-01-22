@@ -4,23 +4,23 @@
 /// - 3-image grid layout (2x104x64 + 1x212x64)
 /// - "List" chip overlay
 /// - Title and item count below
+library;
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 class CollageCard extends StatelessWidget {
-  final SavedListCard list;
-
   const CollageCard({
     super.key,
     required this.list,
   });
+  final SavedListCard list;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: 220,
       height: 192,
       child: Column(
@@ -47,7 +47,6 @@ class CollageCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
       ),
       child: Stack(
@@ -68,7 +67,7 @@ class CollageCard extends StatelessWidget {
 
   Widget _buildCollageGrid() {
     final hasImages = list.previewImages.isNotEmpty;
-    
+
     if (!hasImages) {
       // Show empty state when no images
       return Center(
@@ -90,7 +89,7 @@ class CollageCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _buildImageTile(
-                    list.previewImages.length > 0 ? list.previewImages[0] : '',
+                    list.previewImages.isNotEmpty ? list.previewImages[0] : '',
                     borderRadius: 8,
                   ),
                 ),
@@ -126,7 +125,7 @@ class CollageCard extends StatelessWidget {
           ? CachedNetworkImage(
               imageUrl: imageUrl,
               fit: BoxFit.cover,
-              placeholder: (context, url) => Container(
+              placeholder: (context, url) => ColoredBox(
                 color: const Color(0xFFE0E0E0),
                 child: const Center(
                   child: SizedBox(
@@ -134,12 +133,13 @@ class CollageCard extends StatelessWidget {
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
                     ),
                   ),
                 ),
               ),
-              errorWidget: (context, url, error) => Container(
+              errorWidget: (context, url, error) => ColoredBox(
                 color: const Color(0xFFE0E0E0),
                 child: const Icon(
                   Icons.image_not_supported,
@@ -148,7 +148,7 @@ class CollageCard extends StatelessWidget {
                 ),
               ),
             )
-          : Container(
+          : ColoredBox(
               color: const Color(0xFFE0E0E0),
               child: const Icon(
                 Icons.image_not_supported,
@@ -166,7 +166,6 @@ class CollageCard extends StatelessWidget {
         color: const Color(0xFFEBE8F7),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         borderRadius: BorderRadius.circular(100),
       ),
@@ -184,7 +183,7 @@ class CollageCard extends StatelessWidget {
   }
 
   Widget _buildTextContent() {
-    return Container(
+    return SizedBox(
       width: 220,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

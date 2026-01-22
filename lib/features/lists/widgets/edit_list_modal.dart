@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/theme.dart';
-import '../../../core/errors.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/custom_button.dart';
-import '../../../ui/widgets/toast_message.dart';
-import '../services/list_service.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/lists/services/list_service.dart';
 
 /// Show edit list modal bottom sheet
 Future<void> showEditListModal(
@@ -29,16 +29,15 @@ Future<void> showEditListModal(
 }
 
 class EditListModal extends StatefulWidget {
-  final String listId;
-  final String currentName;
-  final VoidCallback onSaved;
-
   const EditListModal({
     super.key,
     required this.listId,
     required this.currentName,
     required this.onSaved,
   });
+  final String listId;
+  final String currentName;
+  final VoidCallback onSaved;
 
   @override
   State<EditListModal> createState() => _EditListModalState();
@@ -95,7 +94,7 @@ class _EditListModalState extends State<EditListModal> {
       if (mounted) {
         ToastMessage.showError(
           context,
-          message: 'Failed to update list: ${e.toString()}',
+          message: 'Failed to update list: ${e}',
         );
       }
     } finally {
@@ -145,10 +144,10 @@ class _EditListModalState extends State<EditListModal> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Text(
                           'Edit List',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppTheme.fontFamily,
                             fontSize: AppTheme.fontSizeTitleLarge,
                             fontWeight: AppTheme.fontWeightSemiBold,
@@ -157,7 +156,8 @@ class _EditListModalState extends State<EditListModal> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: AppTheme.textPrimary),
+                        icon: const Icon(Icons.close,
+                            color: AppTheme.textPrimary),
                         onPressed: () {
                           HapticFeedback.lightImpact();
                           Navigator.of(context).pop();
@@ -206,4 +206,3 @@ class _EditListModalState extends State<EditListModal> {
     );
   }
 }
-

@@ -1,22 +1,22 @@
 /// Collection Text Field Widget
-/// 
+///
 /// Implements the exact Figma design with:
 /// - "Folder name" label (Body 3, rgba(18,18,18,0.8))
 /// - Text input field with light gray background
 /// - Placeholder text styling
 /// - Proper border and focus states
+library;
 
 import 'package:flutter/material.dart';
 
 class CollectionTextField extends StatefulWidget {
-  final Function(String)? onChanged;
-  final String? initialValue;
-
   const CollectionTextField({
     super.key,
     this.onChanged,
     this.initialValue,
   });
+  final Function(String)? onChanged;
+  final String? initialValue;
 
   @override
   State<CollectionTextField> createState() => _CollectionTextFieldState();
@@ -53,9 +53,9 @@ class _CollectionTextFieldState extends State<CollectionTextField> {
             color: Color.fromRGBO(18, 18, 18, 0.8),
           ),
         ),
-        
+
         const SizedBox(height: 8),
-        
+
         // Text field
         Container(
           width: 343,
@@ -64,7 +64,6 @@ class _CollectionTextFieldState extends State<CollectionTextField> {
             color: const Color(0xFFF8F8F8),
             border: Border.all(
               color: const Color(0xFFE7E7E7),
-              width: 1,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -78,16 +77,16 @@ class _CollectionTextFieldState extends State<CollectionTextField> {
               height: 24 / 16, // line-height: 24px
               color: Color(0xFF121212),
             ),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Wedding',
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
                 height: 24 / 16,
                 color: Color.fromRGBO(18, 18, 18, 0.6),
               ),
-              contentPadding: const EdgeInsets.symmetric(
+              contentPadding: EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 12,
               ),
@@ -103,4 +102,3 @@ class _CollectionTextFieldState extends State<CollectionTextField> {
 
   String get value => _controller.text;
 }
-

@@ -3,18 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../collections/services/collection_service.dart';
-import '../../collections/presentation/product_action_sheet.dart';
-import '../services/product_service.dart';
-import '../widgets/add_affiliate_utms_modal.dart';
-import '../widgets/move_product_modal.dart';
-import '../../../features/saves/presentation/share_bottom_sheet.dart';
-import '../../../core/navigation_service.dart';
-import '../../../core/errors.dart';
-import '../../../core/theme.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
+import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/theme.dart';
 
 /// Product Detail Screen
-/// 
+///
 /// Displays full product details with:
 /// - Product image
 /// - Product title and description
@@ -22,19 +22,19 @@ import '../../../core/theme.dart';
 /// - Link
 /// - Action buttons (Share, Edit, Delete)
 class ProductDetailScreen extends ConsumerStatefulWidget {
-  final String productId;
-  final String? collectionId;
-  final String? listId;
-
   const ProductDetailScreen({
     super.key,
     required this.productId,
     this.collectionId,
     this.listId,
   });
+  final String productId;
+  final String? collectionId;
+  final String? listId;
 
   @override
-  ConsumerState<ProductDetailScreen> createState() => _ProductDetailScreenState();
+  ConsumerState<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
@@ -103,20 +103,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       builder: (context) => _DeleteProductDialog(product: _product!),
     );
 
-    if (confirmed == true && mounted) {
+    if ((confirmed ?? false) && mounted) {
       try {
         await ProductService.deleteProduct(widget.productId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Row(
+              content: const Row(
                 children: [
-                  const Icon(Icons.check_circle, color: Colors.white),
-                  const SizedBox(width: 12),
+                  Icon(Icons.check_circle, color: Colors.white),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Product deleted successfully',
-                      style: const TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ],
@@ -137,7 +137,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             SnackBar(
               content: Text(e.message),
               backgroundColor: Colors.red,
-              duration: const Duration(seconds: 4),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -179,14 +178,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           _loadProduct();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Row(
+              content: const Row(
                 children: [
-                  const Icon(Icons.check_circle, color: Colors.white),
-                  const SizedBox(width: 12),
+                  Icon(Icons.check_circle, color: Colors.white),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Affiliate UTMs added successfully',
-                      style: const TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ],
@@ -207,7 +206,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: null, // Hide bottom nav on detail screens
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
@@ -239,7 +237,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         border: Border(
           bottom: BorderSide(
             color: Color(0x1A000000),
-            width: 1,
           ),
         ),
       ),
@@ -314,7 +311,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radiusMD),
                 ),
@@ -372,7 +370,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
                 // Category
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppTheme.grey100,
                     borderRadius: BorderRadius.circular(AppTheme.radiusSM),
@@ -416,7 +415,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         placeholder: (context, url) => const Center(
           child: CircularProgressIndicator(),
         ),
-        errorWidget: (context, url, error) => Container(
+        errorWidget: (context, url, error) => ColoredBox(
           color: AppTheme.grey100,
           child: const Icon(
             Icons.image_not_supported,
@@ -449,7 +448,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             borderRadius: BorderRadius.circular(AppTheme.radiusSM),
             border: Border.all(
               color: AppTheme.grey300,
-              width: 1,
             ),
           ),
           child: Row(
@@ -530,9 +528,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 }
 
 class _DeleteProductDialog extends StatelessWidget {
-  final CollectionItem product;
-
   const _DeleteProductDialog({required this.product});
+  final CollectionItem product;
 
   @override
   Widget build(BuildContext context) {
@@ -571,4 +568,3 @@ class _DeleteProductDialog extends StatelessWidget {
     );
   }
 }
-

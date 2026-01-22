@@ -2,8 +2,9 @@
 ///
 /// Defines the available sorting options for collections with their labels
 /// and provides comparison logic for sorting collections.
+library;
 
-import 'models/collection.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
 
 enum SortOption {
   createdDate,
@@ -38,7 +39,8 @@ enum SortOption {
 /// Comparator helpers for sorting collections
 class SortComparator {
   static int Function(CollectionSummary a, CollectionSummary b) comparatorFor(
-      SortOption option) {
+    SortOption option,
+  ) {
     switch (option) {
       case SortOption.createdDate:
         return (a, b) => a.createdAt.compareTo(b.createdAt);

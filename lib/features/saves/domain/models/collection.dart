@@ -3,15 +3,9 @@
 /// This file contains the core data models for collections and saved lists.
 /// These models are used throughout the saves feature and are independent
 /// of any specific data source (API, local storage, etc.).
+library;
 
 class CollectionSection {
-  final String id;
-  final String title;
-  final int listsCount;
-  final List<SavedListCard> lists;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
   const CollectionSection({
     required this.id,
     required this.title,
@@ -20,6 +14,12 @@ class CollectionSection {
     required this.createdAt,
     required this.updatedAt,
   });
+  final String id;
+  final String title;
+  final int listsCount;
+  final List<SavedListCard> lists;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   CollectionSection copyWith({
     String? id,
@@ -68,11 +68,7 @@ class CollectionSection {
 }
 
 class SavedListCard {
-  final String id;
-  final String title;
-  final int itemsCount;
-  final List<String> previewImages; // 1..3 urls
-  final bool isCollage; // drives collage layout
+  // drives collage layout
 
   const SavedListCard({
     required this.id,
@@ -81,6 +77,11 @@ class SavedListCard {
     required this.previewImages,
     this.isCollage = false,
   });
+  final String id;
+  final String title;
+  final int itemsCount;
+  final List<String> previewImages; // 1..3 urls
+  final bool isCollage;
 
   SavedListCard copyWith({
     String? id,
@@ -125,12 +126,6 @@ class SavedListCard {
 }
 
 class CollectionSummary {
-  final String id;
-  final String title;
-  final int listsCount;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
   const CollectionSummary({
     required this.id,
     required this.title,
@@ -138,6 +133,11 @@ class CollectionSummary {
     required this.createdAt,
     required this.updatedAt,
   });
+  final String id;
+  final String title;
+  final int listsCount;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   CollectionSummary copyWith({
     String? id,

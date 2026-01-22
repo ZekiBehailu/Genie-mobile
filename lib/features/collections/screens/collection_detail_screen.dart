@@ -5,38 +5,37 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../ui/widgets/skeleton_loader.dart';
-import '../../../ui/widgets/empty_state.dart';
-import '../../../core/theme.dart';
+import 'package:genie_mobile/ui/widgets/skeleton_loader.dart';
+import 'package:genie_mobile/ui/widgets/empty_state.dart';
+import 'package:genie_mobile/core/theme.dart';
 
-import '../../saves/domain/models/collection.dart';
-import '../../saves/presentation/collection_action_sheet.dart';
-import '../../saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
-import '../../saves/presentation/share_bottom_sheet.dart';
-import '../../saves/presentation/my_saves_page.dart';
-import '../providers/collection_provider.dart';
-import '../services/collection_service.dart';
-import '../presentation/product_action_sheet.dart';
-import 'empty_collection_list_screen.dart';
-import '../../../ui/widgets/bottom_nav_bar.dart';
-import '../../../core/navigation_service.dart';
-import '../../../core/errors.dart';
-import '../../products/widgets/add_product_modal.dart';
-import '../../products/widgets/move_product_modal.dart';
-import '../../products/widgets/add_affiliate_utms_modal.dart';
-import '../../products/services/product_service.dart';
-import '../services/collection_share_service.dart';
-import '../../saves/data/saves_repository.dart';
-import '../../../ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
+import 'package:genie_mobile/features/collections/services/collection_service.dart';
+import 'package:genie_mobile/features/collections/presentation/product_action_sheet.dart';
+import 'package:genie_mobile/features/collections/screens/empty_collection_list_screen.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/features/products/widgets/add_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/move_product_modal.dart';
+import 'package:genie_mobile/features/products/widgets/add_affiliate_utms_modal.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CollectionDetailScreen extends ConsumerStatefulWidget {
-  final CollectionSection collection;
-
   const CollectionDetailScreen({
     super.key,
     required this.collection,
   });
+  final CollectionSection collection;
 
   @override
   ConsumerState<CollectionDetailScreen> createState() =>
@@ -45,8 +44,8 @@ class CollectionDetailScreen extends ConsumerStatefulWidget {
 
 class _CollectionDetailScreenState
     extends ConsumerState<CollectionDetailScreen> {
-  static const double _horizontalPadding = 16.0;
-  static const double _sectionSpacing = 20.0;
+  static const double _horizontalPadding = 16;
+  static const double _sectionSpacing = 20;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -62,8 +61,7 @@ class _CollectionDetailScreenState
     final safeBottom = mediaQuery.padding.bottom;
     const desiredFabOffset = 106.0;
     final defaultFabOffset = 16.0 + safeBottom;
-    final extraFabPadding =
-        math.max(desiredFabOffset - defaultFabOffset, 0.0).toDouble();
+    final extraFabPadding = math.max(desiredFabOffset - defaultFabOffset, 0);
 
     final asyncState = ref.watch(
       collectionDetailProvider(widget.collection.id),
@@ -93,7 +91,8 @@ class _CollectionDetailScreenState
                   );
                   if (result != null && mounted) {
                     // Refresh the collection detail
-                    ref.invalidate(collectionDetailProvider(widget.collection.id));
+                    ref.invalidate(
+                        collectionDetailProvider(widget.collection.id));
                     // Also refresh the parent collections list
                     ref.invalidate(mySavesControllerProvider);
                   }
@@ -112,20 +111,18 @@ class _CollectionDetailScreenState
                   final shareLink = await CollectionShareService.getShareLink(
                     widget.collection.id,
                   );
-                  if (mounted) {
-                    await showShareBottomSheet(
-                      context,
-                      shareLink: shareLink,
-                      title: widget.collection.title,
-                    );
-                  }
+                  if (!context.mounted) return;
+                  await showShareBottomSheet(
+                    context,
+                    shareLink: shareLink,
+                    title: widget.collection.title,
+                  );
                 } catch (e) {
-                  if (mounted) {
-                    ToastMessage.showError(
-                      context,
-                      message: 'Failed to get share link: ${e.toString()}',
-                    );
-                  }
+                  if (!context.mounted) return;
+                  ToastMessage.showError(
+                    context,
+                    message: 'Failed to get share link: ${e}',
+                  );
                 }
               },
               onMore: () {
@@ -140,8 +137,10 @@ class _CollectionDetailScreenState
                       initialPrivacy: 'Private',
                     );
 
-                    if (updatedCollection != null && mounted) {
+                    if (updatedCollection != null) {
+                      if (!context.mounted) return;
                       Navigator.of(context).maybePop();
+                      if (!context.mounted) return;
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (_) => CollectionDetailScreen(
@@ -172,7 +171,8 @@ class _CollectionDetailScreenState
                 error: (error, stackTrace) => _ErrorView(
                   error: error,
                   onRetry: () => ref
-                      .read(collectionDetailProvider(widget.collection.id).notifier)
+                      .read(collectionDetailProvider(widget.collection.id)
+                          .notifier)
                       .refresh(),
                 ),
                 data: (detailState) {
@@ -180,7 +180,7 @@ class _CollectionDetailScreenState
                   // A new list might have no items yet, but it still exists
                   final hasLists = widget.collection.lists.isNotEmpty;
                   final hasItems = detailState.detail.items.isNotEmpty;
-                  
+
                   // Only show empty screen if there are no lists AND no items
                   if (!hasLists && !hasItems) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -208,7 +208,7 @@ class _CollectionDetailScreenState
                     }
                     return EmptyState.emptyLists();
                   }
-                  
+
                   // If we have lists but no items, still show the content (lists will be visible)
                   // The lists might be empty, but they exist and can be clicked to add items
 
@@ -218,13 +218,15 @@ class _CollectionDetailScreenState
                     sectionSpacing: _sectionSpacing,
                     searchQuery: _searchQuery,
                     onChipTap: (category) => ref
-                        .read(collectionDetailProvider(widget.collection.id).notifier)
+                        .read(collectionDetailProvider(widget.collection.id)
+                            .notifier)
                         .selectCategory(category),
                     onSeeAll: (category) {
                       // Navigate to filtered view showing all products in this category
                       // For now, filter the current view by category
                       ref
-                          .read(collectionDetailProvider(widget.collection.id).notifier)
+                          .read(collectionDetailProvider(widget.collection.id)
+                              .notifier)
                           .selectCategory(category);
                     },
                     onProductTap: (item) async {
@@ -240,7 +242,10 @@ class _CollectionDetailScreenState
                       );
                       // If product was deleted, refresh the collection
                       if (result == true && mounted) {
-                        ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+                        ref
+                            .read(collectionDetailProvider(widget.collection.id)
+                                .notifier)
+                            .refresh();
                         ref.invalidate(mySavesControllerProvider);
                       }
                     },
@@ -255,7 +260,11 @@ class _CollectionDetailScreenState
                           );
                           if (result == true) {
                             // Refresh the collection
-                            ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+                            ref
+                                .read(collectionDetailProvider(
+                                        widget.collection.id)
+                                    .notifier)
+                                .refresh();
                           }
                         },
                         onAddAffiliateUtms: () {
@@ -264,7 +273,11 @@ class _CollectionDetailScreenState
                             productId: item.id,
                             onSaved: () {
                               // Refresh the collection to show updated product
-                              ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+                              ref
+                                  .read(collectionDetailProvider(
+                                          widget.collection.id)
+                                      .notifier)
+                                  .refresh();
                             },
                           );
                         },
@@ -278,7 +291,11 @@ class _CollectionDetailScreenState
                                 : null,
                             onMoved: () {
                               // Refresh the collection
-                              ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+                              ref
+                                  .read(collectionDetailProvider(
+                                          widget.collection.id)
+                                      .notifier)
+                                  .refresh();
                             },
                           );
                         },
@@ -295,11 +312,13 @@ class _CollectionDetailScreenState
                               ),
                               actions: [
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(false),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(false),
                                   child: const Text('Cancel'),
                                 ),
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(true),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(true),
                                   style: TextButton.styleFrom(
                                     foregroundColor: const Color(0xFFE30808),
                                   ),
@@ -309,20 +328,21 @@ class _CollectionDetailScreenState
                             ),
                           );
 
-                          if (confirmed == true) {
+                          if (confirmed ?? false) {
                             try {
                               await ProductService.deleteProduct(item.id);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Row(
+                                    content: const Row(
                                       children: [
-                                        const Icon(Icons.check_circle, color: Colors.white),
-                                        const SizedBox(width: 12),
+                                        Icon(Icons.check_circle,
+                                            color: Colors.white),
+                                        SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
                                             'Product deleted successfully',
-                                            style: const TextStyle(fontSize: 16),
+                                            style: TextStyle(fontSize: 16),
                                           ),
                                         ),
                                       ],
@@ -336,7 +356,11 @@ class _CollectionDetailScreenState
                                   ),
                                 );
                                 // Refresh the collection
-                                ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+                                ref
+                                    .read(collectionDetailProvider(
+                                            widget.collection.id)
+                                        .notifier)
+                                    .refresh();
                               }
                             } on HttpException catch (e) {
                               if (context.mounted) {
@@ -344,7 +368,6 @@ class _CollectionDetailScreenState
                                   SnackBar(
                                     content: Text(e.message),
                                     backgroundColor: Colors.red,
-                                    duration: const Duration(seconds: 4),
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
@@ -366,7 +389,7 @@ class _CollectionDetailScreenState
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: extraFabPadding),
+        padding: EdgeInsets.only(bottom: extraFabPadding.toDouble()),
         child: _FloatingActionButton(
           onPressed: () async {
             HapticFeedback.lightImpact();
@@ -386,7 +409,9 @@ class _CollectionDetailScreenState
             );
             if (result != null && result['success'] == true) {
               // Refresh the collection
-              ref.read(collectionDetailProvider(widget.collection.id).notifier).refresh();
+              ref
+                  .read(collectionDetailProvider(widget.collection.id).notifier)
+                  .refresh();
             }
           },
         ),
@@ -397,7 +422,7 @@ class _CollectionDetailScreenState
 
   Future<void> _handleDelete(BuildContext context) async {
     Navigator.of(context).pop(); // Close action sheet first
-    
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -424,34 +449,32 @@ class _CollectionDetailScreenState
       ),
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed ?? false) {
+      if (!context.mounted) return;
       try {
         final repository = ref.read(savesRepositoryProvider);
         await repository.deleteCollection(widget.collection.id);
-        if (mounted) {
-          ToastMessage.showSuccess(
-            context,
-            message: 'Collection deleted successfully',
-          );
-          // Refresh parent collections
-          ref.invalidate(mySavesControllerProvider);
-          // Navigate back
-          Navigator.of(context).pop();
-        }
+        if (!context.mounted) return;
+        ToastMessage.showSuccess(
+          context,
+          message: 'Collection deleted successfully',
+        );
+        // Refresh parent collections
+        ref.invalidate(mySavesControllerProvider);
+        // Navigate back
+        Navigator.of(context).pop();
       } on HttpException catch (e) {
-        if (mounted) {
-          ToastMessage.showError(
-            context,
-            message: e.message,
-          );
-        }
+        if (!context.mounted) return;
+        ToastMessage.showError(
+          context,
+          message: e.message,
+        );
       } catch (e) {
-        if (mounted) {
-          ToastMessage.showError(
-            context,
-            message: 'Failed to delete collection: ${e.toString()}',
-          );
-        }
+        if (!context.mounted) return;
+        ToastMessage.showError(
+          context,
+          message: 'Failed to delete collection: ${e}',
+        );
       }
     }
   }
@@ -467,10 +490,8 @@ class _CollectionDetailScreenState
           (item.link.toLowerCase().contains(queryLower));
     }).toList();
 
-    final filteredCategories = filteredItems
-        .map((item) => item.category)
-        .toSet()
-        .toList();
+    final filteredCategories =
+        filteredItems.map((item) => item.category).toSet().toList();
 
     return CollectionDetailState(
       detail: CollectionDetail(
@@ -485,13 +506,12 @@ class _CollectionDetailScreenState
 }
 
 class _SearchBar extends StatelessWidget {
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
   const _SearchBar({
     required this.controller,
     required this.onChanged,
   });
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -513,7 +533,6 @@ class _SearchBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: const Color(0xFFE7E7E7),
-            width: 1,
           ),
         ),
         child: TextField(
@@ -563,15 +582,6 @@ class _SearchBar extends StatelessWidget {
 }
 
 class _CollectionDetailContent extends StatelessWidget {
-  final CollectionDetailState state;
-  final double horizontalPadding;
-  final double sectionSpacing;
-  final String searchQuery;
-  final ValueChanged<String> onChipTap;
-  final ValueChanged<String> onSeeAll;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _CollectionDetailContent({
     required this.state,
     required this.horizontalPadding,
@@ -582,6 +592,14 @@ class _CollectionDetailContent extends StatelessWidget {
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final CollectionDetailState state;
+  final double horizontalPadding;
+  final double sectionSpacing;
+  final String searchQuery;
+  final ValueChanged<String> onChipTap;
+  final ValueChanged<String> onSeeAll;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +617,6 @@ class _CollectionDetailContent extends StatelessWidget {
                 BoxShadow(
                   color: Color(0x1A7D54E3),
                   blurRadius: 75,
-                  spreadRadius: 0,
                 ),
               ],
             ),
@@ -677,15 +694,14 @@ class _CollectionDetailContent extends StatelessWidget {
 }
 
 class _CategoryChipsRow extends StatelessWidget {
-  final List<String> categories;
-  final String selectedCategory;
-  final ValueChanged<String> onChipTap;
-
   const _CategoryChipsRow({
     required this.categories,
     required this.selectedCategory,
     required this.onChipTap,
   });
+  final List<String> categories;
+  final String selectedCategory;
+  final ValueChanged<String> onChipTap;
 
   @override
   Widget build(BuildContext context) {
@@ -730,9 +746,7 @@ class _CategoryChipsRow extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     height: 20 / 14,
-                    color: isSelected
-                        ? Colors.white
-                        : const Color(0xFF121212),
+                    color: isSelected ? Colors.white : const Color(0xFF121212),
                   ),
                 ),
               ),
@@ -745,13 +759,6 @@ class _CategoryChipsRow extends StatelessWidget {
 }
 
 class _CategorySection extends StatelessWidget {
-  final String category;
-  final int itemCount;
-  final List<CollectionItem> items;
-  final VoidCallback onSeeAll;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _CategorySection({
     required this.category,
     required this.itemCount,
@@ -760,6 +767,12 @@ class _CategorySection extends StatelessWidget {
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final String category;
+  final int itemCount;
+  final List<CollectionItem> items;
+  final VoidCallback onSeeAll;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -834,15 +847,14 @@ class _CategorySection extends StatelessWidget {
 }
 
 class _ProductGrid extends StatelessWidget {
-  final List<CollectionItem> items;
-  final ValueChanged<CollectionItem> onProductTap;
-  final ValueChanged<CollectionItem> onMoreTap;
-
   const _ProductGrid({
     required this.items,
     required this.onProductTap,
     required this.onMoreTap,
   });
+  final List<CollectionItem> items;
+  final ValueChanged<CollectionItem> onProductTap;
+  final ValueChanged<CollectionItem> onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -867,15 +879,14 @@ class _ProductGrid extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  final CollectionItem item;
-  final VoidCallback onTap;
-  final VoidCallback onMoreTap;
-
   const _ProductCard({
     required this.item,
     required this.onTap,
     required this.onMoreTap,
   });
+  final CollectionItem item;
+  final VoidCallback onTap;
+  final VoidCallback onMoreTap;
 
   @override
   Widget build(BuildContext context) {
@@ -901,10 +912,11 @@ class _ProductCard extends StatelessWidget {
                       width: 160,
                       height: 196,
                       color: AppTheme.grey100,
-                      child: Center(
+                      child: const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                              AppTheme.primaryColor),
                         ),
                       ),
                     ),
@@ -1020,17 +1032,20 @@ class _ProductCard extends StatelessWidget {
                     try {
                       final uri = Uri.parse(item.link);
                       if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        await launchUrl(uri,
+                            mode: LaunchMode.externalApplication);
                       } else {
+                        if (!context.mounted) return;
                         ToastMessage.showError(
                           context,
                           message: 'Could not open link',
                         );
                       }
                     } catch (e) {
+                      if (!context.mounted) return;
                       ToastMessage.showError(
                         context,
-                        message: 'Invalid link: ${e.toString()}',
+                        message: 'Invalid link: ${e}',
                       );
                     }
                   }
@@ -1057,12 +1072,6 @@ class _ProductCard extends StatelessWidget {
 }
 
 class _TopNavigationBar extends StatelessWidget {
-  final String title;
-  final VoidCallback onBack;
-  final VoidCallback onAdd;
-  final VoidCallback onShare;
-  final VoidCallback onMore;
-
   const _TopNavigationBar({
     required this.title,
     required this.onBack,
@@ -1070,6 +1079,11 @@ class _TopNavigationBar extends StatelessWidget {
     required this.onShare,
     required this.onMore,
   });
+  final String title;
+  final VoidCallback onBack;
+  final VoidCallback onAdd;
+  final VoidCallback onShare;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -1123,13 +1137,12 @@ class _TopNavigationBar extends StatelessWidget {
 }
 
 class _IconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
   const _IconButton({
     required this.icon,
     required this.onTap,
   });
+  final IconData icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1149,11 +1162,10 @@ class _IconButton extends StatelessWidget {
 }
 
 class _FloatingActionButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
   const _FloatingActionButton({
     required this.onPressed,
   });
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -1203,13 +1215,12 @@ class _LoadingView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  final Object error;
-  final VoidCallback onRetry;
-
   const _ErrorView({
     required this.error,
     required this.onRetry,
   });
+  final Object error;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -1251,7 +1262,8 @@ class _ErrorView extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF7D54E3),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
               child: const Text('Retry'),
             ),
