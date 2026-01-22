@@ -99,7 +99,7 @@ class ProductService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
           '[PRODUCT_SERVICE] Error fetching product: $e', e, stackTrace);
@@ -192,7 +192,7 @@ class ProductService {
         Map<String, dynamic> data;
         try {
           data = jsonDecode(response.body) as Map<String, dynamic>;
-        } catch (e, stackTrace) {
+        } on Exception catch (e, stackTrace) {
           AppLogger.e('[PRODUCT_SERVICE] Failed to parse response JSON: $e', e,
               stackTrace);
           throw const HttpException('Invalid response format from server.');
@@ -281,7 +281,7 @@ class ProductService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[PRODUCT_SERVICE] Error adding product: $e', e, stackTrace);
       throw HttpException('Error adding product: ${e}');
@@ -404,7 +404,7 @@ class ProductService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
           '[PRODUCT_SERVICE] Error updating product: $e', e, stackTrace);
@@ -455,7 +455,7 @@ class ProductService {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
           '[PRODUCT_SERVICE] Error deleting product: $e', e, stackTrace);
@@ -521,7 +521,7 @@ class ProductService {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[PRODUCT_SERVICE] Error moving product: $e', e, stackTrace);
       throw HttpException('Error moving product: ${e}');
@@ -599,7 +599,7 @@ class ProductService {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
           '[PRODUCT_SERVICE] Error adding affiliate UTMs: $e', e, stackTrace);
@@ -712,7 +712,7 @@ class ProductService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e(
           '[PRODUCT_SERVICE] Error searching products: $e', e, stackTrace);

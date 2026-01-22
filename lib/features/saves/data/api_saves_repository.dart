@@ -141,7 +141,7 @@ class ApiSavesRepository implements SavesRepository {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error fetching collections: $e', e, stackTrace);
       throw HttpException('Error fetching collections: ${e}');
@@ -173,7 +173,7 @@ class ApiSavesRepository implements SavesRepository {
         dynamic decodedData;
         try {
           decodedData = jsonDecode(responseBody);
-        } catch (e, stackTrace) {
+        } on Exception catch (e, stackTrace) {
           AppLogger.e('[SAVES_REPO] JSON decode error: $e', e, stackTrace);
           return [];
         }
@@ -275,7 +275,7 @@ class ApiSavesRepository implements SavesRepository {
       AppLogger.w(
           '[SAVES_REPO] Unexpected status code: ${response.statusCode}');
       return [];
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SAVES_REPO] Error fetching lists for collection $collectionId: $e',
           e,
@@ -329,7 +329,7 @@ class ApiSavesRepository implements SavesRepository {
       } else {
         throw Exception('Failed to fetch collection: ${response.statusCode}');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       throw Exception('Error fetching collection: ${e}');
     }
   }
@@ -384,7 +384,7 @@ class ApiSavesRepository implements SavesRepository {
       } else {
         throw Exception('Failed to fetch list: ${response.statusCode}');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       throw Exception('Error fetching list: ${e}');
     }
   }
@@ -449,7 +449,7 @@ class ApiSavesRepository implements SavesRepository {
       }
 
       return [];
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.w(
           '[SAVES_REPO] Error searching collections: $e', e, stackTrace);
       return [];
@@ -543,7 +543,7 @@ class ApiSavesRepository implements SavesRepository {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error creating collection: $e', e, stackTrace);
       throw HttpException('Error creating collection: ${e}');
@@ -608,7 +608,7 @@ class ApiSavesRepository implements SavesRepository {
               errorData['error'] as String? ??
               'Invalid request. Please check your input.';
           throw HttpException(errorMessage);
-        } catch (e) {
+        } on Exception catch (e) {
           if (e is HttpException) rethrow;
           throw const HttpException(
               'Failed to update collection: Invalid request (400)');
@@ -632,7 +632,7 @@ class ApiSavesRepository implements SavesRepository {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[SAVES_REPO] Error updating collection: $e', e, stackTrace);
       throw HttpException('Error updating collection: ${e}');

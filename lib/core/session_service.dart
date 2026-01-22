@@ -27,7 +27,7 @@ class SessionService {
     try {
       final value = await _storage.read(key: _isLoggedInKey);
       return value == 'true';
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.e('[SESSION_SERVICE] Error checking login status: $e', e);
       return false;
     }
@@ -37,7 +37,7 @@ class SessionService {
   static Future<String?> get sessionToken async {
     try {
       return await _storage.read(key: _sessionTokenKey);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.e('[SESSION_SERVICE] Error getting session token: $e', e);
       return null;
     }
@@ -47,7 +47,7 @@ class SessionService {
   static Future<String?> get refreshToken async {
     try {
       return await _storage.read(key: _refreshTokenKey);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.e('[SESSION_SERVICE] Error getting refresh token: $e', e);
       return null;
     }
@@ -63,7 +63,7 @@ class SessionService {
       await _storage.write(key: _refreshTokenKey, value: refreshToken);
       await _storage.write(key: _isLoggedInKey, value: 'true');
       // No logging for routine session save - only log errors
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[SESSION_SERVICE] Error saving session: $e', e, stackTrace);
       throw Exception('Failed to save session: ${e}');
     }
@@ -76,7 +76,7 @@ class SessionService {
       await _storage.delete(key: _refreshTokenKey);
       await _storage.delete(key: _isLoggedInKey);
       // No logging for routine session clear - only log errors
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SESSION_SERVICE] Error clearing session: $e', e, stackTrace);
       throw Exception('Failed to clear session: ${e}');
@@ -88,7 +88,7 @@ class SessionService {
     try {
       final token = await sessionToken;
       return token != null && token.isNotEmpty;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.e('[SESSION_SERVICE] Error validating session: $e', e);
       return false;
     }
@@ -114,7 +114,7 @@ class SessionService {
             '[SESSION_SERVICE] Token refresh failed - user needs to login');
         return false;
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SESSION_SERVICE] Error restoring session: $e', e, stackTrace);
       return false;
@@ -187,7 +187,7 @@ class SessionNotifier extends Notifier<SessionState> {
       );
 
       // No logging for routine session load - only log errors
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SESSION_NOTIFIER] Error loading session: $e', e, stackTrace);
       state = state.copyWith(
@@ -219,7 +219,7 @@ class SessionNotifier extends Notifier<SessionState> {
       );
 
       AppLogger.i('[SESSION_NOTIFIER] User logged in'); // Critical event - keep
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[SESSION_NOTIFIER] Login error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
@@ -239,7 +239,7 @@ class SessionNotifier extends Notifier<SessionState> {
 
       AppLogger.i(
           '[SESSION_NOTIFIER] User logged out'); // Critical event - keep
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[SESSION_NOTIFIER] Logout error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
@@ -267,7 +267,7 @@ class SessionNotifier extends Notifier<SessionState> {
         clearError: true,
       );
       // No logging for routine reload - only log errors
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SESSION_NOTIFIER] Error reloading session: $e', e, stackTrace);
       // Don't update state on error, keep current state
@@ -303,7 +303,7 @@ class SessionNotifier extends Notifier<SessionState> {
             '[SESSION_NOTIFIER] Session restore failed - user needs to login');
         return false;
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[SESSION_NOTIFIER] Error during session restore: $e', e, stackTrace);
 

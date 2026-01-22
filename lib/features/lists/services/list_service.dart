@@ -152,7 +152,7 @@ class ListService {
               AppLogger.w(
                   '[LIST_SERVICE] Verification: Could not fetch collection lists (status: ${collectionListsResponse.statusCode})');
             }
-          } catch (e, stackTrace) {
+          } on Exception catch (e, stackTrace) {
             AppLogger.e('[LIST_SERVICE] Verification error: $e', e, stackTrace);
           }
         }
@@ -189,7 +189,7 @@ class ListService {
               errorData['error'] as String? ??
               'Server error. Please try again later.';
           throw HttpException(errorMessage);
-        } catch (e) {
+        } on Exception catch (e) {
           if (e is HttpException) rethrow;
           throw HttpException(
               'Server error (${response.statusCode}). Please try again later.');
@@ -201,7 +201,7 @@ class ListService {
               errorData['error'] as String? ??
               'Failed to create list.';
           throw HttpException(errorMessage);
-        } catch (e) {
+        } on Exception catch (e) {
           if (e is HttpException) rethrow;
           throw HttpException('Failed to create list: ${response.statusCode}');
         }
@@ -213,7 +213,7 @@ class ListService {
           'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
       throw HttpException('Network error: ${e}');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error creating list: $e', e, stackTrace);
       throw HttpException('Error creating list: ${e}');
@@ -287,7 +287,7 @@ class ListService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error updating list: $e', e, stackTrace);
       throw HttpException('Error updating list: ${e}');
@@ -339,7 +339,7 @@ class ListService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error deleting list: $e', e, stackTrace);
       throw HttpException('Error deleting list: ${e}');
@@ -397,7 +397,7 @@ class ListService {
       throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       if (e is HttpException) rethrow;
       AppLogger.e('[LIST_SERVICE] Error getting share link: $e', e, stackTrace);
       throw HttpException('Error getting share link: ${e}');

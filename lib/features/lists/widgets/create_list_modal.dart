@@ -164,7 +164,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
             }
           }
         }
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         AppLogger.e(
             '[CREATE_LIST_MODAL] Error testing list fetch: $e', e, stackTrace);
       }
@@ -189,7 +189,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
         context,
         message: e.message,
       );
-    } catch (e) {
+    } on Exception catch (e) {
       if (!context.mounted) return;
       ToastMessage.showError(
         context,

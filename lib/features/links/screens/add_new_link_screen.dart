@@ -99,7 +99,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           }
         });
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[ADD_NEW_LINK] Error loading collections: $e', e, stackTrace);
     }
@@ -141,7 +141,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           }
         });
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         setState(() {
           _isExtractingMetadata = false;
@@ -274,7 +274,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           ),
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(

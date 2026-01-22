@@ -478,7 +478,7 @@ class _AddAddressPopupState extends State<AddAddressPopup>
           ),
         );
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       // Handle any other exceptions
       AppLogger.e('[ADD_ADDRESS_POPUP] Unexpected error: $e', e, stackTrace);
 

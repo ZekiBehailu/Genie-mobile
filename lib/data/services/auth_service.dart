@@ -121,7 +121,7 @@ class AuthService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
       throw HttpException('Registration failed: ${e}');
     }
@@ -158,7 +158,7 @@ class AuthService {
         AppLogger.d(
             '[AUTH_SERVICE] Refresh Token: ${refreshToken.substring(0, 20)}...');
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Error saving tokens: $e', e, stackTrace);
       throw Exception('Failed to save authentication tokens: ${e}');
     }
@@ -177,7 +177,7 @@ class AuthService {
         AppLogger.w('[AUTH_SERVICE] No session token found');
       }
       return token;
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[AUTH_SERVICE] Error retrieving session token: $e', e, stackTrace);
       return null;
@@ -197,7 +197,7 @@ class AuthService {
         AppLogger.w('[AUTH_SERVICE] No refresh token found');
       }
       return token;
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[AUTH_SERVICE] Error retrieving refresh token: $e', e, stackTrace);
       return null;
@@ -213,7 +213,7 @@ class AuthService {
       await _storage.delete(key: 'refresh_token');
       await _storage.delete(key: 'is_logged_in');
       AppLogger.i('[AUTH_SERVICE] All tokens cleared successfully!');
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Error clearing tokens: $e', e, stackTrace);
       throw Exception('Failed to clear tokens: ${e}');
     }
@@ -307,7 +307,7 @@ class AuthService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -375,7 +375,7 @@ class AuthService {
             AppLogger.i(
                 '[AUTH_SERVICE] Logout successful! (Response is not a map)');
           }
-        } catch (e, stackTrace) {
+        } on Exception catch (e, stackTrace) {
           // If response body is empty or not JSON, still treat as success
           AppLogger.w(
               '[AUTH_SERVICE] Logout successful! (Could not parse response: $e)',
@@ -419,7 +419,7 @@ class AuthService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -605,7 +605,7 @@ class AuthService {
 
       AppLogger.i('[AUTH_SERVICE] Session token exists');
       return true;
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e(
           '[AUTH_SERVICE] Error checking session validity: $e', e, stackTrace);
       return false;
@@ -642,7 +642,7 @@ class AuthService {
             '[AUTH_SERVICE] Token refresh failed - user needs to login');
         return false;
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Error restoring session: $e', e, stackTrace);
       return false;
     }
@@ -737,7 +737,7 @@ class AuthService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -843,7 +843,7 @@ class AuthService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it

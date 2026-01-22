@@ -170,7 +170,7 @@ class _CollectionItemsListScreenState
                           }
                         });
                         if (attempt == 5) break; // Stop after last attempt
-                      } catch (e) {
+                      } on Exception catch (e) {
                         debugPrint(
                           '⚠️ [COLLECTION_ITEMS_LIST] Error on attempt $attempt: $e',
                         );
@@ -204,7 +204,7 @@ class _CollectionItemsListScreenState
                     shareLink: shareLink,
                     title: widget.list.title,
                   );
-                } catch (e) {
+                } on Exception catch (e) {
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
@@ -548,7 +548,7 @@ class _CollectionItemsListScreenState
                       );
                     });
                     if (attempt == 5) break; // Stop after last attempt
-                  } catch (e) {
+                  } on Exception catch (e) {
                     debugPrint(
                       '⚠️ [COLLECTION_ITEMS_LIST] Error on FAB attempt $attempt: $e',
                     );
@@ -611,7 +611,7 @@ class _CollectionItemsListScreenState
           context,
           message: e.message,
         );
-      } catch (e) {
+      } on Exception catch (e) {
         if (!context.mounted) return;
         ToastMessage.showError(
           context,
@@ -1138,7 +1138,7 @@ class _ProductListItemRow extends StatelessWidget {
                       message: 'Could not open link',
                     );
                   }
-                } catch (e) {
+                } on Exception catch (e) {
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
@@ -1340,7 +1340,7 @@ class _ProductCard extends StatelessWidget {
                           message: 'Could not open link',
                         );
                       }
-                    } catch (e) {
+                    } on Exception catch (e) {
                       if (!context.mounted) return;
                       ToastMessage.showError(
                         context,

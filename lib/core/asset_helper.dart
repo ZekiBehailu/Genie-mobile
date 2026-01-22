@@ -13,7 +13,7 @@ class AssetHelper {
     try {
       await rootBundle.load(assetPath);
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.w('[ASSET_HELPER] Asset not found: $assetPath', e);
       return false;
     }
@@ -28,7 +28,7 @@ class AssetHelper {
         return null;
       }
       return data.buffer.asUint8List();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.e('[ASSET_HELPER] Error loading asset bytes: $assetPath', e);
       return null;
     }

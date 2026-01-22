@@ -140,7 +140,7 @@ class _EmptyCollectionListScreenState
                       foundLists = true;
                       break;
                     }
-                  } catch (e, stackTrace) {
+                  } on Exception catch (e, stackTrace) {
                     AppLogger.e('[EMPTY_SCREEN] Error on attempt $attempt: $e',
                         e, stackTrace);
                     if (attempt == 5) {
@@ -152,7 +152,7 @@ class _EmptyCollectionListScreenState
                           (c) => c.id == widget.collection.id,
                           orElse: () => widget.collection,
                         );
-                      } catch (e2, stackTrace2) {
+                      } on Exception catch (e2, stackTrace2) {
                         AppLogger.e('[EMPTY_SCREEN] Fallback also failed: $e2',
                             e2, stackTrace2);
                         updatedCollection = widget.collection;
@@ -204,7 +204,7 @@ class _EmptyCollectionListScreenState
                   shareLink: shareLink,
                   title: widget.collection.title,
                 );
-              } catch (e) {
+              } on Exception catch (e) {
                 if (!context.mounted) return;
                 ToastMessage.showError(
                   context,
@@ -317,7 +317,7 @@ class _EmptyCollectionListScreenState
       if (!Navigator.of(context).canPop()) {
         unawaited(NavigationService.navigateAndReplace(AppRoutes.saves));
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
 
       ToastMessage.showError(

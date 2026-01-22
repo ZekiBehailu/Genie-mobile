@@ -173,7 +173,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
           ),
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

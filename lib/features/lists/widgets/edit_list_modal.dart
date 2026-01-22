@@ -90,7 +90,7 @@ class _EditListModalState extends State<EditListModal> {
           message: e.message,
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         ToastMessage.showError(
           context,

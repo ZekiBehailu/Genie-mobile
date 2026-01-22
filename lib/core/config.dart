@@ -27,7 +27,7 @@ class AppConfig {
         AppLogger.i('[CONFIG] Environment loaded: ${AppConfig.environment}');
         AppLogger.d('[CONFIG] API Base URL: ${AppConfig.baseUrl}');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (kDebugMode) {
         AppLogger.w('[CONFIG] Failed to load .env file: $e', e);
         AppLogger.w('[CONFIG] Using default configuration');

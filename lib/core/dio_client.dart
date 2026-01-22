@@ -100,7 +100,7 @@ class _AuthInterceptor extends Interceptor {
               final response =
                   await DioClient().dio.fetch<dynamic>(err.requestOptions);
               return handler.resolve(response);
-            } catch (e, stackTrace) {
+            } on Exception catch (e, stackTrace) {
               AppLogger.e(
                   '[DIO] Retry failed after token refresh: $e', e, stackTrace);
               return handler.next(err);
@@ -112,7 +112,7 @@ class _AuthInterceptor extends Interceptor {
 
         // Token refresh failed - let the error propagate
         return handler.next(err);
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         AppLogger.e('[DIO] Error during token refresh: $e', e, stackTrace);
         return handler.next(err);
       }

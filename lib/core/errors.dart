@@ -78,7 +78,7 @@ class ApiErrorParser {
       } else if (errorData is String && errorData.isNotEmpty) {
         return errorData;
       }
-    } catch (e) {
+    } on Exception catch (e) {
       // If JSON parsing fails, return truncated response body
       if (responseBody.length > 200) {
         return '${responseBody.substring(0, 200)}...';

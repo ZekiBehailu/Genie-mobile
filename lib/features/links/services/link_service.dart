@@ -25,7 +25,7 @@ class LinkService {
       return LinkMetadata(
         title: uri.host.replaceFirst('www.', ''),
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.w('[LINK_SERVICE] Error parsing URL: $e', e, stackTrace);
       return const LinkMetadata();
     }
@@ -68,7 +68,7 @@ class LinkService {
       };
     } on HttpException {
       rethrow;
-    } catch (e) {
+    } on Exception catch (e) {
       throw HttpException('Error adding link: ${e}');
     }
   }
@@ -92,7 +92,7 @@ class LinkService {
         return host.substring(4);
       }
       return host;
-    } catch (e) {
+    } on Exception catch (e) {
       return 'New Link';
     }
   }

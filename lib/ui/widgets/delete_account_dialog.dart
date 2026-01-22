@@ -259,7 +259,7 @@ class DeleteAccountDialog extends ConsumerWidget {
           ),
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       // Close loading dialog
       if (context.mounted) {
         Navigator.of(context).pop();

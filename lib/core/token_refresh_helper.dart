@@ -27,7 +27,7 @@ class TokenRefreshHelper {
         await sessionNotifier.logout();
         return false;
       }
-    } catch (e) {
+    } on Exception catch (e) {
       // On error, don't clear state if it's a network/server error
       // Only clear if it's an auth error (handled in refreshTokens)
       AppLogger.e('[TOKEN_REFRESH_HELPER] Error: $e', e);

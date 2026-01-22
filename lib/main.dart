@@ -109,7 +109,7 @@ class _GenieAppState extends ConsumerState<GenieApp> {
         }
         // No logging for routine "no session" case - only log errors
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[MAIN] Error during initialization: $e', e, stackTrace);
     } finally {
       if (mounted) {

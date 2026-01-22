@@ -461,7 +461,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           ),
         );
       }
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       // Handle any other exceptions
       AppLogger.e(
           '[RESET_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace);

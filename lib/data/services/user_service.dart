@@ -112,7 +112,7 @@ class UserService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -254,7 +254,7 @@ class UserService {
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -401,7 +401,7 @@ class UserService {
       throw const HttpException(
         'Upload timeout. Please check your connection and try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -623,7 +623,7 @@ class UserService {
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -813,7 +813,7 @@ class UserService {
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -948,7 +948,7 @@ class UserService {
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
@@ -1093,7 +1093,7 @@ class UserService {
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it

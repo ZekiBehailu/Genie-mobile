@@ -118,7 +118,7 @@ class _CollectionDetailScreenState
                     shareLink: shareLink,
                     title: widget.collection.title,
                   );
-                } catch (e) {
+                } on Exception catch (e) {
                   if (!context.mounted) return;
                   ToastMessage.showError(
                     context,
@@ -471,7 +471,7 @@ class _CollectionDetailScreenState
           context,
           message: e.message,
         );
-      } catch (e) {
+      } on Exception catch (e) {
         if (!context.mounted) return;
         ToastMessage.showError(
           context,
