@@ -141,7 +141,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       children: [
         // Back button
         GestureDetector(
-          onTap: () => Navigator.of(context).pop(),
+          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
           child: Container(
             width: 24,
             height: 24,

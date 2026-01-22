@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ class _CollectionDetailScreenState
               title: widget.collection.title,
               onBack: () {
                 HapticFeedback.lightImpact();
-                Navigator.of(context).maybePop();
+                unawaited(Navigator.of(context).maybePop());
               },
               onAdd: () async {
                 HapticFeedback.lightImpact();
@@ -139,15 +140,15 @@ class _CollectionDetailScreenState
 
                     if (updatedCollection != null) {
                       if (!context.mounted) return;
-                      Navigator.of(context).maybePop();
+                      unawaited(Navigator.of(context).maybePop());
                       if (!context.mounted) return;
-                      Navigator.of(context).pushReplacement(
+                      unawaited(Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (_) => CollectionDetailScreen(
                             collection: updatedCollection,
                           ),
                         ),
-                      );
+                      ));
                     }
                   },
                   onDelete: () async {
@@ -242,15 +243,15 @@ class _CollectionDetailScreenState
                       );
                       // If product was deleted, refresh the collection
                       if (result == true && mounted) {
-                        ref
+                        unawaited(ref
                             .read(collectionDetailProvider(widget.collection.id)
                                 .notifier)
-                            .refresh();
+                            .refresh());
                         ref.invalidate(mySavesControllerProvider);
                       }
                     },
                     onMoreTap: (item) {
-                      showProductActionSheet(
+                      unawaited(showProductActionSheet(
                         context,
                         item: item,
                         onEdit: () async {
@@ -260,29 +261,29 @@ class _CollectionDetailScreenState
                           );
                           if (result == true) {
                             // Refresh the collection
-                            ref
+                            unawaited(ref
                                 .read(collectionDetailProvider(
                                         widget.collection.id)
                                     .notifier)
-                                .refresh();
+                                .refresh());
                           }
                         },
                         onAddAffiliateUtms: () {
-                          showAddAffiliateUTMsModal(
+                          unawaited(showAddAffiliateUTMsModal(
                             context,
                             productId: item.id,
                             onSaved: () {
                               // Refresh the collection to show updated product
-                              ref
+                              unawaited(ref
                                   .read(collectionDetailProvider(
                                           widget.collection.id)
                                       .notifier)
-                                  .refresh();
+                                  .refresh());
                             },
-                          );
+                          ));
                         },
                         onMove: () {
-                          showMoveProductModal(
+                          unawaited(showMoveProductModal(
                             context,
                             productId: item.id,
                             currentCollectionId: widget.collection.id,
@@ -291,13 +292,13 @@ class _CollectionDetailScreenState
                                 : null,
                             onMoved: () {
                               // Refresh the collection
-                              ref
+                              unawaited(ref
                                   .read(collectionDetailProvider(
                                           widget.collection.id)
                                       .notifier)
-                                  .refresh();
+                                  .refresh());
                             },
-                          );
+                          ));
                         },
                         onDelete: () async {
                           final confirmed = await showDialog<bool>(
@@ -356,11 +357,11 @@ class _CollectionDetailScreenState
                                   ),
                                 );
                                 // Refresh the collection
-                                ref
+                                unawaited(ref
                                     .read(collectionDetailProvider(
                                             widget.collection.id)
                                         .notifier)
-                                    .refresh();
+                                    .refresh());
                               }
                             } on HttpException catch (e) {
                               if (context.mounted) {
@@ -378,7 +379,7 @@ class _CollectionDetailScreenState
                             }
                           }
                         },
-                      );
+                      ));
                     },
                   );
                 },
@@ -409,9 +410,9 @@ class _CollectionDetailScreenState
             );
             if (result != null && result['success'] == true) {
               // Refresh the collection
-              ref
+              unawaited(ref
                   .read(collectionDetailProvider(widget.collection.id).notifier)
-                  .refresh();
+                  .refresh());
             }
           },
         ),
@@ -421,7 +422,8 @@ class _CollectionDetailScreenState
   }
 
   Future<void> _handleDelete(BuildContext context) async {
-    Navigator.of(context).pop(); // Close action sheet first
+    Navigator.of(context)
+        .pop(); // ignore: unawaited_futures - Close action sheet first
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -462,7 +464,7 @@ class _CollectionDetailScreenState
         // Refresh parent collections
         ref.invalidate(mySavesControllerProvider);
         // Navigate back
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(); // ignore: unawaited_futures
       } on HttpException catch (e) {
         if (!context.mounted) return;
         ToastMessage.showError(

@@ -13,6 +13,8 @@
 /// - Background: rgba(248,247,252,0.6)
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,7 +154,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(); // ignore: discarded_futures
             },
             child: const Icon(
               Icons.chevron_left,

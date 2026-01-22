@@ -752,7 +752,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
         // Navigate back and pass updated user data
         if (mounted) {
-          Navigator.of(context).pop(updatedUser);
+          Navigator.of(context).pop(updatedUser); // ignore: unawaited_futures
         }
       }
     } catch (e, stackTrace) {

@@ -119,7 +119,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       children: [
         // Back button
         GestureDetector(
-          onTap: () => Navigator.of(context).pop(),
+          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
           child: Container(
             width: 24,
             height: 24,

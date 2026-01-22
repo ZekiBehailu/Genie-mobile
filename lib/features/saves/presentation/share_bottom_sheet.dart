@@ -104,7 +104,7 @@ class ShareBottomSheet extends StatelessWidget {
                         final fullUrl = 'https://heygenie.com/share/$shareLink';
                         await Clipboard.setData(ClipboardData(text: fullUrl));
                         if (context.mounted) {
-                          Navigator.of(context).pop();
+                          Navigator.of(context).pop(); // ignore: unawaited_futures
                           ToastMessage.showSuccess(
                             context,
                             message: 'Link copied to clipboard',

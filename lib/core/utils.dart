@@ -59,7 +59,7 @@ class AppUtils {
 
   /// Show loading dialog
   static void showLoadingDialog(BuildContext context, {String? message}) {
-    showDialog(
+    unawaited(showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -74,7 +74,7 @@ class AppUtils {
           ],
         ),
       ),
-    );
+    ));
   }
 
   /// Hide loading dialog

@@ -67,7 +67,7 @@ class SortSheet extends ConsumerWidget {
                 onSelect: (option) {
                   HapticFeedback.selectionClick();
                   ref.read(sortOptionProvider.notifier).set(option);
-                  Navigator.of(context).maybePop();
+                  Navigator.of(context).maybePop(); // ignore: discarded_futures
                 },
               ),
             ),

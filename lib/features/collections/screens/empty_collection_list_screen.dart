@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,7 +86,7 @@ class _EmptyCollectionListScreenState
             icon: Icons.chevron_left,
             onTap: () {
               HapticFeedback.lightImpact();
-              Navigator.of(context).maybePop();
+              Navigator.of(context).maybePop(); // ignore: discarded_futures
             },
           ),
           const SizedBox(width: 10),
@@ -176,13 +178,13 @@ class _EmptyCollectionListScreenState
 
                 // Always navigate to CollectionListPage
                 if (!context.mounted) return;
-                Navigator.of(context).pushReplacement(
+                unawaited(Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => CollectionListPage(
                       collection: finalCollection,
                     ),
                   ),
-                );
+                ));
               }
             },
           ),
@@ -216,7 +218,7 @@ class _EmptyCollectionListScreenState
             icon: Icons.more_vert,
             onTap: () {
               HapticFeedback.lightImpact();
-              showCollectionActionSheet(
+              unawaited(showCollectionActionSheet(
                 context,
                 onEdit: () async {
                   final updatedCollection =
@@ -235,7 +237,7 @@ class _EmptyCollectionListScreenState
                 onDelete: () async {
                   await _handleDeleteCollection();
                 },
-              );
+              ));
             },
           ),
         ],
@@ -309,10 +311,11 @@ class _EmptyCollectionListScreenState
       ref.invalidate(mySavesControllerProvider);
 
       // Navigate back to My Saves
-      Navigator.of(context).popUntil(
-          (route) => route.isFirst || route.settings.name == AppRoutes.saves);
+      Navigator.of(context).popUntil((route) =>
+          route.isFirst ||
+          route.settings.name == AppRoutes.saves); // ignore: unawaited_futures
       if (!Navigator.of(context).canPop()) {
-        NavigationService.navigateAndReplace(AppRoutes.saves);
+        unawaited(NavigationService.navigateAndReplace(AppRoutes.saves));
       }
     } catch (e) {
       if (!mounted) return;

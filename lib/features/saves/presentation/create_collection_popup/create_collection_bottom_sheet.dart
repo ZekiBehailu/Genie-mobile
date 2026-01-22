@@ -10,7 +10,9 @@
 /// - Create button at bottom
 library;
 
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -228,7 +230,7 @@ class _CreateCollectionBottomSheetState
           ),
         );
 
-        Navigator.of(context).pop(updatedSection);
+        Navigator.of(context).pop(updatedSection); // ignore: unawaited_futures
       } else {
         await repository.createCollection(trimmedName, privacy: _privacy);
 
@@ -245,7 +247,7 @@ class _CreateCollectionBottomSheetState
         ref.invalidate(mySavesControllerProvider);
 
         // Close the bottom sheet
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(); // ignore: unawaited_futures
 
         // Return null to indicate creation (not editing)
         // The parent widget will handle refresh

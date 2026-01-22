@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +59,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
   @override
   void initState() {
     super.initState();
-    _loadCollections();
+    unawaited(_loadCollections());
   }
 
   Future<void> _loadCollections() async {
@@ -138,7 +140,7 @@ class _MoveProductModalState extends ConsumerState<MoveProductModal> {
           ),
         );
 
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(); // ignore: unawaited_futures
         // Call the callback to refresh UI
         widget.onMoved();
         // Also refresh collections to ensure UI is up to date

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:genie_mobile/core/logger.dart';
@@ -161,7 +163,7 @@ class SessionState {
 class SessionNotifier extends Notifier<SessionState> {
   @override
   SessionState build() {
-    _loadSession();
+    unawaited(_loadSession());
     return const SessionState();
   }
 

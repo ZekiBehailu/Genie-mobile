@@ -448,7 +448,7 @@ class _AddAddressPopupState extends State<AddAddressPopup>
 
         // Navigate back and pass updated addresses
         if (mounted) {
-          Navigator.of(context).pop(updatedUser.addresses);
+          Navigator.of(context).pop(updatedUser.addresses); // ignore: unawaited_futures
         }
       }
     } on HttpException catch (e) {

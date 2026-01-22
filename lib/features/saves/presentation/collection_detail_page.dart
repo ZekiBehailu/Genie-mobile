@@ -6,6 +6,8 @@
 /// - Search and filter options (placeholder)
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,7 +147,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
           Icons.arrow_back_ios,
           color: Color(0xFF121212),
         ),
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
       ),
       title: Text(
         widget.collection.title,
@@ -176,13 +178,13 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
           ),
           onPressed: () {
             HapticFeedback.lightImpact();
-            showModalBottomSheet(
+            unawaited(showModalBottomSheet(
               context: context,
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
               builder: _buildFilterBottomSheet,
-            );
+            ));
           },
         ),
         IconButton(
@@ -192,7 +194,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
           ),
           onPressed: () {
             HapticFeedback.lightImpact();
-            showCollectionActionSheet(
+            unawaited(showCollectionActionSheet(
               context,
               onEdit: () async {
                 // TODO: Implement edit collection
@@ -204,7 +206,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
                 );
               },
               onDelete: () => _handleDeleteCollection(context),
-            );
+            ));
           },
         ),
       ],
@@ -380,7 +382,7 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
               ),
               IconButton(
                 icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
               ),
             ],
           ),

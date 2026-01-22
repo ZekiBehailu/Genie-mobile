@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:genie_mobile/core/navigation_service.dart';
 
@@ -144,12 +146,12 @@ class BottomNavBar extends StatelessWidget {
     switch (index) {
       case 0:
         // Navigate to My Saves
-        NavigationService.navigateTo(AppRoutes.saves);
+        unawaited(NavigationService.navigateTo(AppRoutes.saves));
       case 1:
-        NavigationService.navigateTo(AppRoutes.addNewLink);
+        unawaited(NavigationService.navigateTo(AppRoutes.addNewLink));
       case 2:
         // Navigate to Profile/Settings
-        NavigationService.navigateTo(AppRoutes.settings);
+        unawaited(NavigationService.navigateTo(AppRoutes.settings));
     }
   }
 }

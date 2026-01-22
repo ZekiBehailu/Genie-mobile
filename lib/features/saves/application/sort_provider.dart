@@ -4,6 +4,8 @@
 /// Provides sorted collections based on the selected sort option.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,7 +41,7 @@ class SortOptionNotifier extends Notifier<SortOption> {
 
   @override
   SortOption build() {
-    _loadSortOption();
+    unawaited(_loadSortOption());
     return SortOption.defaultOption;
   }
 

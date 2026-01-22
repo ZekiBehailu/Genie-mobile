@@ -16,6 +16,8 @@
 /// - Red styling for delete option
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -108,7 +110,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: discarded_futures
                       onEdit();
                     },
                   ),
@@ -124,7 +126,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: unawaited_futures
                       // Show share bottom sheet with item shareLink
                       await showShareBottomSheet(
                         context,
@@ -145,7 +147,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: discarded_futures
                       onAddAffiliateUtms();
                     },
                   ),
@@ -161,7 +163,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: discarded_futures
                       onMove();
                     },
                   ),
@@ -177,7 +179,7 @@ class ProductActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFFE30808),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: discarded_futures
                       onDelete();
                     },
                   ),

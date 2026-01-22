@@ -148,7 +148,7 @@ class DeleteAccountDialog extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => Navigator.of(context).pop(),
+          onTap: () => Navigator.of(context).pop(), // ignore: discarded_futures
           child: const Center(
             child: Text(
               'Cancel',

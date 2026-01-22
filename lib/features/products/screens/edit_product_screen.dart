@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,7 +158,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
           ),
         );
 
-        Navigator.of(context).pop(true);
+        Navigator.of(context).pop(true); // ignore: unawaited_futures
       }
     } on HttpException catch (e) {
       if (mounted) {

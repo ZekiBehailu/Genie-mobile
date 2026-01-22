@@ -96,7 +96,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
             // Search app bar
             SearchAppBar(
               controller: _searchController,
-              onCancel: () => Navigator.of(context).pop(),
+              onCancel: () => Navigator.of(context).pop(), // ignore: discarded_futures
             ),
 
             // Main content

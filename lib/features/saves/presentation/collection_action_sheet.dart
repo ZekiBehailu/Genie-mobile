@@ -13,6 +13,8 @@
 /// - Red styling for delete option
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -97,7 +99,7 @@ class CollectionActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFF121212),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: unawaited_futures
                       await onEdit();
                     },
                   ),
@@ -118,7 +120,7 @@ class CollectionActionSheet extends StatelessWidget {
                     iconColor: const Color(0xFFE30808),
                     onTap: () async {
                       HapticFeedback.lightImpact();
-                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // ignore: unawaited_futures
                       _showDeleteConfirmation(context);
                     },
                   ),

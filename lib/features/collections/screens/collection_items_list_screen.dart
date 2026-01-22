@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _CollectionItemsListScreenState
               isGridView: _isGridView,
               onBack: () {
                 HapticFeedback.lightImpact();
-                Navigator.of(context).maybePop();
+                Navigator.of(context).maybePop(); // ignore: discarded_futures
               },
               onToggleView: () {
                 HapticFeedback.lightImpact();
@@ -213,7 +214,7 @@ class _CollectionItemsListScreenState
               },
               onMore: () {
                 HapticFeedback.lightImpact();
-                showCollectionActionSheet(
+                unawaited(showCollectionActionSheet(
                   context,
                   onEdit: () async {
                     Navigator.of(context).pop(); // Close action sheet first
@@ -232,7 +233,7 @@ class _CollectionItemsListScreenState
                   onDelete: () async {
                     await _handleDelete(context);
                   },
-                );
+                ));
               },
             ),
             // Search Bar
@@ -364,13 +365,13 @@ class _CollectionItemsListScreenState
                         );
                         // If product was deleted or edited, refresh the list
                         if (result == true && mounted) {
-                          ref
+                          unawaited(ref
                               .read(listItemsProvider(providerKey).notifier)
-                              .refresh();
+                              .refresh());
                         }
                       },
                       onMoreTap: (item) {
-                        showProductActionSheet(
+                        unawaited(showProductActionSheet(
                           context,
                           item: item,
                           onEdit: () async {
@@ -380,40 +381,40 @@ class _CollectionItemsListScreenState
                             );
                             if (result == true) {
                               // Refresh the list
-                              ref
+                              unawaited(ref
                                   .read(listItemsProvider(providerKey).notifier)
-                                  .refresh();
+                                  .refresh());
                             }
                           },
                           onAddAffiliateUtms: () {
-                            showAddAffiliateUTMsModal(
+                            unawaited(showAddAffiliateUTMsModal(
                               context,
                               productId: item.id,
                               onSaved: () {
                                 // Refresh the list to show updated product
-                                ref
+                                unawaited(ref
                                     .read(
                                       listItemsProvider(providerKey).notifier,
                                     )
-                                    .refresh();
+                                    .refresh());
                               },
-                            );
+                            ));
                           },
                           onMove: () {
-                            showMoveProductModal(
+                            unawaited(showMoveProductModal(
                               context,
                               productId: item.id,
                               currentCollectionId: widget.collectionId,
                               currentListId: widget.list.id,
                               onMoved: () {
                                 // Refresh the list
-                                ref
+                                unawaited(ref
                                     .read(
                                       listItemsProvider(providerKey).notifier,
                                     )
-                                    .refresh();
+                                    .refresh());
                               },
-                            );
+                            ));
                           },
                           onDelete: () async {
                             final confirmed = await showDialog<bool>(
@@ -474,11 +475,11 @@ class _CollectionItemsListScreenState
                                     ),
                                   );
                                   // Refresh the list
-                                  ref
+                                  unawaited(ref
                                       .read(
                                         listItemsProvider(providerKey).notifier,
                                       )
-                                      .refresh();
+                                      .refresh());
                                 }
                               } on HttpException catch (e) {
                                 if (context.mounted) {
@@ -496,7 +497,7 @@ class _CollectionItemsListScreenState
                               }
                             }
                           },
-                        );
+                        ));
                       },
                     );
                   },

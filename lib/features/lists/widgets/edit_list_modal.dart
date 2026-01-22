@@ -80,7 +80,7 @@ class _EditListModalState extends State<EditListModal> {
           context,
           message: 'List updated successfully',
         );
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(); // ignore: unawaited_futures
         widget.onSaved();
       }
     } on HttpException catch (e) {
@@ -160,7 +160,7 @@ class _EditListModalState extends State<EditListModal> {
                             color: AppTheme.textPrimary),
                         onPressed: () {
                           HapticFeedback.lightImpact();
-                          Navigator.of(context).pop();
+                          Navigator.of(context).pop(); // ignore: discarded_futures
                         },
                       ),
                     ],

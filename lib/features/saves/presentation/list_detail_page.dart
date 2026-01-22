@@ -6,6 +6,8 @@
 /// - Add item functionality
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -62,7 +64,7 @@ class ListDetailPage extends ConsumerWidget {
           Icons.arrow_back_ios,
           color: Color(0xFF121212),
         ),
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
       ),
       title: Text(
         list.title,
@@ -675,7 +677,7 @@ class ListDetailPage extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).pop(), // ignore: discarded_futures
             child: const Text(
               'Cancel',
               style: TextStyle(
@@ -686,7 +688,7 @@ class ListDetailPage extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(); // ignore: unawaited_futures
               try {
                 await ListService.deleteList(list.id);
                 if (context.mounted) {
@@ -694,7 +696,7 @@ class ListDetailPage extends ConsumerWidget {
                     context,
                     message: 'List deleted successfully',
                   );
-                  Navigator.of(context).pop(); // Go back to previous screen
+                  Navigator.of(context).pop(); // ignore: unawaited_futures - Go back to previous screen
                 }
               } on HttpException catch (e) {
                 if (context.mounted) {

@@ -3,6 +3,8 @@
 /// Modal for creating a new list in a collection
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,7 +182,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       );
 
       if (!context.mounted) return;
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(true); // ignore: unawaited_futures
     } on HttpException catch (e) {
       if (!context.mounted) return;
       ToastMessage.showError(

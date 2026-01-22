@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,7 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.person),
             onPressed: () {
-              NavigationService.navigateTo(AppRoutes.settings);
+              unawaited(NavigationService.navigateTo(AppRoutes.settings));
             },
           ),
           IconButton(

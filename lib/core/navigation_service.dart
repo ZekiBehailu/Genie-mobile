@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:genie_mobile/ui/screens/signup_screen.dart';
 import 'package:genie_mobile/ui/screens/login_screen.dart';
@@ -58,24 +60,24 @@ class NavigationService {
 
   // Specific navigation methods
   static void navigateToSignup() {
-    navigateTo('/signup');
+    unawaited(navigateTo('/signup'));
   }
 
   static void navigateToLogin() {
-    navigateTo('/login');
+    unawaited(navigateTo('/login'));
   }
 
   static void navigateToWelcome() {
-    navigateAndReplace('/welcome');
+    unawaited(navigateAndReplace('/welcome'));
   }
 
   static void navigateToHome() {
     // Redirect to My Saves instead of HomeScreen
-    navigateAndReplace('/saves');
+    unawaited(navigateAndReplace('/saves'));
   }
 
   static void navigateToMySaves() {
-    navigateAndReplace('/saves');
+    unawaited(navigateAndReplace('/saves'));
   }
 }
 
