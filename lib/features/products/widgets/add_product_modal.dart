@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/product_service.dart';
-import '../../../core/errors.dart';
-import '../../../core/theme.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/custom_button.dart';
-import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
-import '../../../features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 
 /// Show the add product modal bottom sheet
 Future<Map<String, dynamic>?> showAddProductModal(
@@ -15,7 +16,7 @@ Future<Map<String, dynamic>?> showAddProductModal(
   required String collectionId,
   required String listId,
 }) async {
-  return await showModalBottomSheet<Map<String, dynamic>>(
+  return showModalBottomSheet<Map<String, dynamic>>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -28,14 +29,13 @@ Future<Map<String, dynamic>?> showAddProductModal(
 }
 
 class AddProductModal extends ConsumerStatefulWidget {
-  final String collectionId;
-  final String listId;
-
   const AddProductModal({
     super.key,
     required this.collectionId,
     required this.listId,
   });
+  final String collectionId;
+  final String listId;
 
   @override
   ConsumerState<AddProductModal> createState() => _AddProductModalState();
@@ -76,12 +76,12 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
   String _normalizeUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.isEmpty) return trimmed;
-    
+
     // If it already has a scheme, return as is
     if (trimmed.contains('://')) {
       return trimmed;
     }
-    
+
     // Add https:// if missing
     return 'https://$trimmed';
   }
@@ -89,13 +89,13 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
   /// Validates if a string is a valid URL (with or without scheme)
   bool _isValidUrl(String url) {
     if (url.trim().isEmpty) return false;
-    
+
     // Try parsing with the original URL
     var uri = Uri.tryParse(url);
     if (uri != null && uri.hasScheme) {
       return true;
     }
-    
+
     // Try parsing with https:// prepended
     final normalized = _normalizeUrl(url);
     uri = Uri.tryParse(normalized);
@@ -137,14 +137,14 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Product added successfully',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16),
                   ),
                 ),
               ],
@@ -160,11 +160,12 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
 
         // Refresh collections to show new product
         ref.invalidate(mySavesControllerProvider);
-        
+
         // Also invalidate the list items provider to force refresh
         // This ensures the list screen will refetch items when it rebuilds
-        print('🔄 [ADD_PRODUCT_MODAL] Invalidating list items provider for listId: ${widget.listId}');
-        
+        AppLogger.d(
+            '[ADD_PRODUCT_MODAL] Invalidating list items provider for listId: ${widget.listId}');
+
         Navigator.of(context).pop({
           'success': true,
           'collectionId': widget.collectionId,
@@ -177,7 +178,6 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
           SnackBar(
             content: Text(e.message),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -189,9 +189,8 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add product: ${e.toString()}'),
+            content: Text('Failed to add product: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -336,10 +335,12 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                     label: 'Price (Optional)',
                     placeholder: '0.00',
                     errorText: _priceError,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (value) {
                       setState(() {
-                        if (value.isNotEmpty && double.tryParse(value) == null) {
+                        if (value.isNotEmpty &&
+                            double.tryParse(value) == null) {
                           _priceError = 'Please enter a valid price';
                         } else {
                           _priceError = null;
@@ -404,4 +405,3 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
     );
   }
 }
-

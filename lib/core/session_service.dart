@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../data/services/auth_service.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
 
 /// Production-ready session management service using FlutterSecureStorage
 ///
@@ -16,7 +17,7 @@ class SessionService {
   /// Initialize the session service
   static Future<void> init() async {
     // FlutterSecureStorage doesn't need initialization
-    print('✅ [SESSION_SERVICE] Initialized');
+    // No logging needed for routine initialization
   }
 
   /// Check if user is logged in
@@ -25,7 +26,7 @@ class SessionService {
       final value = await _storage.read(key: _isLoggedInKey);
       return value == 'true';
     } catch (e) {
-      print('❌ [SESSION_SERVICE] Error checking login status: $e');
+      AppLogger.e('[SESSION_SERVICE] Error checking login status: $e', e);
       return false;
     }
   }
@@ -35,7 +36,7 @@ class SessionService {
     try {
       return await _storage.read(key: _sessionTokenKey);
     } catch (e) {
-      print('❌ [SESSION_SERVICE] Error getting session token: $e');
+      AppLogger.e('[SESSION_SERVICE] Error getting session token: $e', e);
       return null;
     }
   }
@@ -45,7 +46,7 @@ class SessionService {
     try {
       return await _storage.read(key: _refreshTokenKey);
     } catch (e) {
-      print('❌ [SESSION_SERVICE] Error getting refresh token: $e');
+      AppLogger.e('[SESSION_SERVICE] Error getting refresh token: $e', e);
       return null;
     }
   }
@@ -56,32 +57,27 @@ class SessionService {
     required String refreshToken,
   }) async {
     try {
-      print('💾 [SESSION_SERVICE] Saving session...');
-
       await _storage.write(key: _sessionTokenKey, value: sessionToken);
       await _storage.write(key: _refreshTokenKey, value: refreshToken);
       await _storage.write(key: _isLoggedInKey, value: 'true');
-
-      print('✅ [SESSION_SERVICE] Session saved successfully!');
-    } catch (e) {
-      print('❌ [SESSION_SERVICE] Error saving session: $e');
-      throw Exception('Failed to save session: ${e.toString()}');
+      // No logging for routine session save - only log errors
+    } catch (e, stackTrace) {
+      AppLogger.e('[SESSION_SERVICE] Error saving session: $e', e, stackTrace);
+      throw Exception('Failed to save session: ${e}');
     }
   }
 
   /// Clear user session
   static Future<void> clearSession() async {
     try {
-      print('🗑️ [SESSION_SERVICE] Clearing session...');
-
       await _storage.delete(key: _sessionTokenKey);
       await _storage.delete(key: _refreshTokenKey);
       await _storage.delete(key: _isLoggedInKey);
-
-      print('✅ [SESSION_SERVICE] Session cleared successfully!');
-    } catch (e) {
-      print('❌ [SESSION_SERVICE] Error clearing session: $e');
-      throw Exception('Failed to clear session: ${e.toString()}');
+      // No logging for routine session clear - only log errors
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SESSION_SERVICE] Error clearing session: $e', e, stackTrace);
+      throw Exception('Failed to clear session: ${e}');
     }
   }
 
@@ -91,39 +87,34 @@ class SessionService {
       final token = await sessionToken;
       return token != null && token.isNotEmpty;
     } catch (e) {
-      print('❌ [SESSION_SERVICE] Error validating session: $e');
+      AppLogger.e('[SESSION_SERVICE] Error validating session: $e', e);
       return false;
     }
   }
 
   /// Attempt to restore session or refresh tokens on app startup
   static Future<bool> restoreSession() async {
-    print('🔄 [SESSION_SERVICE] Attempting to restore session...');
-
     try {
       // First check if we have a session token
       final hasSession = await isSessionValid();
 
       if (hasSession) {
-        print(
-            '✅ [SESSION_SERVICE] Session token found - user appears to be logged in');
         return true;
       }
 
       // No session token, try to refresh
-      print(
-          '⚠️ [SESSION_SERVICE] No session token, attempting token refresh...');
       final refreshed = await AuthService.refreshTokens();
 
       if (refreshed) {
-        print('✅ [SESSION_SERVICE] Session restored via token refresh!');
         return true;
       } else {
-        print('❌ [SESSION_SERVICE] Token refresh failed - user needs to login');
+        AppLogger.w(
+            '[SESSION_SERVICE] Token refresh failed - user needs to login');
         return false;
       }
-    } catch (e) {
-      print('❌ [SESSION_SERVICE] Error restoring session: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SESSION_SERVICE] Error restoring session: $e', e, stackTrace);
       return false;
     }
   }
@@ -131,18 +122,10 @@ class SessionService {
 
 /// Session state provider
 final sessionProvider =
-    StateNotifierProvider<SessionNotifier, SessionState>((ref) {
-  return SessionNotifier();
-});
+    NotifierProvider<SessionNotifier, SessionState>(SessionNotifier.new);
 
 /// Session state model
 class SessionState {
-  final bool isLoggedIn;
-  final String? sessionToken;
-  final String? refreshToken;
-  final bool isLoading;
-  final String? error;
-
   const SessionState({
     this.isLoggedIn = false,
     this.sessionToken,
@@ -150,6 +133,11 @@ class SessionState {
     this.isLoading = false,
     this.error,
   });
+  final bool isLoggedIn;
+  final String? sessionToken;
+  final String? refreshToken;
+  final bool isLoading;
+  final String? error;
 
   SessionState copyWith({
     bool? isLoggedIn,
@@ -170,9 +158,11 @@ class SessionState {
 }
 
 /// Session notifier
-class SessionNotifier extends StateNotifier<SessionState> {
-  SessionNotifier() : super(const SessionState()) {
+class SessionNotifier extends Notifier<SessionState> {
+  @override
+  SessionState build() {
     _loadSession();
+    return const SessionState();
   }
 
   /// Load session from storage
@@ -194,9 +184,10 @@ class SessionNotifier extends StateNotifier<SessionState> {
         clearError: true,
       );
 
-      print('✅ [SESSION_NOTIFIER] Session loaded: isLoggedIn=$isLoggedIn');
-    } catch (e) {
-      print('❌ [SESSION_NOTIFIER] Error loading session: $e');
+      // No logging for routine session load - only log errors
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SESSION_NOTIFIER] Error loading session: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -225,9 +216,9 @@ class SessionNotifier extends StateNotifier<SessionState> {
         clearError: true,
       );
 
-      print('✅ [SESSION_NOTIFIER] User logged in successfully');
-    } catch (e) {
-      print('❌ [SESSION_NOTIFIER] Login error: $e');
+      AppLogger.i('[SESSION_NOTIFIER] User logged in'); // Critical event - keep
+    } catch (e, stackTrace) {
+      AppLogger.e('[SESSION_NOTIFIER] Login error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -244,9 +235,10 @@ class SessionNotifier extends StateNotifier<SessionState> {
 
       state = const SessionState();
 
-      print('✅ [SESSION_NOTIFIER] User logged out successfully');
-    } catch (e) {
-      print('❌ [SESSION_NOTIFIER] Logout error: $e');
+      AppLogger.i(
+          '[SESSION_NOTIFIER] User logged out'); // Critical event - keep
+    } catch (e, stackTrace) {
+      AppLogger.e('[SESSION_NOTIFIER] Logout error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -261,8 +253,6 @@ class SessionNotifier extends StateNotifier<SessionState> {
 
   /// Reload session from storage (useful after token refresh)
   Future<void> reloadSession() async {
-    print('🔄 [SESSION_NOTIFIER] Reloading session from storage...');
-    
     try {
       final isLoggedIn = await SessionService.isLoggedIn;
       final sessionToken = await SessionService.sessionToken;
@@ -274,17 +264,16 @@ class SessionNotifier extends StateNotifier<SessionState> {
         refreshToken: refreshToken,
         clearError: true,
       );
-
-      print('✅ [SESSION_NOTIFIER] Session reloaded: isLoggedIn=$isLoggedIn');
-    } catch (e) {
-      print('❌ [SESSION_NOTIFIER] Error reloading session: $e');
+      // No logging for routine reload - only log errors
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SESSION_NOTIFIER] Error reloading session: $e', e, stackTrace);
       // Don't update state on error, keep current state
     }
   }
 
   /// Attempt to restore session with token refresh if needed
   Future<bool> attemptSessionRestore() async {
-    print('🔄 [SESSION_NOTIFIER] Attempting session restore...');
     state = state.copyWith(isLoading: true);
 
     try {
@@ -303,19 +292,18 @@ class SessionNotifier extends StateNotifier<SessionState> {
           isLoading: false,
           clearError: true,
         );
-
-        print('✅ [SESSION_NOTIFIER] Session restored successfully');
+        // No logging for successful restore - only log failures
         return true;
       } else {
         // Session could not be restored
         state = const SessionState();
-
-        print(
-            '❌ [SESSION_NOTIFIER] Session restore failed - user needs to login');
+        AppLogger.w(
+            '[SESSION_NOTIFIER] Session restore failed - user needs to login');
         return false;
       }
-    } catch (e) {
-      print('❌ [SESSION_NOTIFIER] Error during session restore: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SESSION_NOTIFIER] Error during session restore: $e', e, stackTrace);
 
       state = state.copyWith(
         isLoading: false,

@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
-import 'placeholder_image.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/placeholder_image.dart';
 
 /// Helper class for loading and verifying assets
 class AssetHelper {
@@ -13,7 +14,7 @@ class AssetHelper {
       await rootBundle.load(assetPath);
       return true;
     } catch (e) {
-      print('⚠️ Asset not found: $assetPath - $e');
+      AppLogger.w('[ASSET_HELPER] Asset not found: $assetPath', e);
       return false;
     }
   }
@@ -21,14 +22,14 @@ class AssetHelper {
   /// Load asset as bytes to verify it's not empty
   static Future<Uint8List?> loadAssetBytes(String assetPath) async {
     try {
-      final ByteData data = await rootBundle.load(assetPath);
+      final data = await rootBundle.load(assetPath);
       if (data.lengthInBytes == 0) {
-        print('⚠️ Asset is empty: $assetPath');
+        AppLogger.w('[ASSET_HELPER] Asset is empty: $assetPath');
         return null;
       }
       return data.buffer.asUint8List();
     } catch (e) {
-      print('❌ Error loading asset bytes: $assetPath - $e');
+      AppLogger.e('[ASSET_HELPER] Error loading asset bytes: $assetPath', e);
       return null;
     }
   }
@@ -59,7 +60,7 @@ class AssetHelper {
         }
 
         final bytes = snapshot.data;
-        
+
         // If asset is empty or missing, show placeholder
         if (bytes == null || bytes.isEmpty) {
           return _buildPlaceholder(
@@ -92,7 +93,7 @@ class AssetHelper {
                     );
           },
           errorBuilder: (context, error, stackTrace) {
-            print('❌ Error loading asset $assetPath: $error');
+            AppLogger.e('[ASSET_HELPER] Error loading asset $assetPath', error);
             return _buildPlaceholder(
               width: width,
               height: height,
@@ -107,9 +108,9 @@ class AssetHelper {
   }
 
   static Widget _buildPlaceholder({
+    required Color color,
     double? width,
     double? height,
-    required Color color,
     String? text,
     Widget? errorWidget,
   }) {

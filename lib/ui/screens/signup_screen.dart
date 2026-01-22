@@ -2,15 +2,16 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/errors.dart';
-import '../../core/navigation_service.dart';
-import '../../core/session_service.dart';
-import '../../state/user_providers.dart';
-import '../../data/services/auth_service.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/google_button.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/state/user_providers.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/google_button.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -180,10 +181,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         const SizedBox(height: 12),
 
         // Title and subtitle
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Sign up',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -193,8 +194,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 color: Color(0xFF121212),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Please fill in the fields',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -347,7 +348,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text(
-                  "Already have an account? ",
+                  'Already have an account? ',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14,
@@ -401,7 +402,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 
-  void _handleSignup() async {
+  Future<void> _handleSignup() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -446,8 +447,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
 
     try {
-      print('🚀 Starting signup process...');
-
       // Call the registration API
       final response = await AuthService.registerUser(
         email: _emailController.text.trim(),
@@ -455,9 +454,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         firstName: _firstNameController.text.trim(),
         password: _passwordController.text,
       );
-
-      print('✅ Registration API call successful!');
-      print('📦 Response: $response');
 
       // Extract tokens from response
       final tokens = response['tokens'] as Map<String, dynamic>?;
@@ -472,16 +468,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         throw Exception('Invalid response: missing session or refresh token');
       }
 
-      print('🎫 Session Token received: ${sessionToken.substring(0, 20)}...');
-      print('🔄 Refresh Token received: ${refreshToken.substring(0, 20)}...');
-
       // Save tokens securely using AuthService
       await AuthService.saveTokens(
         sessionToken: sessionToken,
         refreshToken: refreshToken,
       );
-
-      print('💾 Tokens saved securely!');
 
       // Update session state
       final sessionNotifier = ref.read(sessionProvider.notifier);
@@ -490,13 +481,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         refreshToken: refreshToken,
       );
 
-      print('✅ Session state updated!');
-
       // Load user profile data
       final userNotifier = ref.read(userStateProvider.notifier);
       await userNotifier.loadUserProfile();
-
-      print('✅ User profile loaded!');
 
       if (mounted) {
         // Show success message
@@ -508,7 +495,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    (response['message'] as String?) ?? 'Account created successfully!',
+                    (response['message'] as String?) ??
+                        'Account created successfully!',
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
@@ -523,15 +511,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
         );
 
-        print('🎉 Success! Navigating to My Saves page...');
-
         // Navigate to My Saves page (main app screen)
         await Future.delayed(const Duration(milliseconds: 500));
         NavigationService.navigateAndClear(AppRoutes.saves);
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our auth service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[SIGNUP_SCREEN] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         setState(() {
@@ -556,7 +542,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -564,9 +549,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[SIGNUP_SCREEN] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -577,14 +562,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'An unexpected error occurred: ${e.toString()}',
+                    'An unexpected error occurred: ${e}',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -597,7 +581,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Signup process completed!');
       }
     }
   }

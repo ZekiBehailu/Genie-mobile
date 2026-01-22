@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../core/errors.dart';
-import '../../data/models/user_model.dart';
-import '../../data/services/user_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
 
 class DeleteAddressPopup extends StatefulWidget {
-  final Address address;
-
   const DeleteAddressPopup({
     super.key,
     required this.address,
   });
+  final Address address;
 
   @override
   State<DeleteAddressPopup> createState() => _DeleteAddressPopupState();
@@ -121,10 +121,10 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
   }
 
   Widget _buildTextContent() {
-    return Column(
+    return const Column(
       children: [
         // Title
-        const Text(
+        Text(
           'Delete Address?',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -136,10 +136,10 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
           textAlign: TextAlign.center,
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
 
         // Subtitle
-        const Text(
+        Text(
           'Deleting your address is permanent',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -262,15 +262,12 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
     );
   }
 
-  void _onDeleteAddress() async {
+  Future<void> _onDeleteAddress() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      print('🚀 Starting address deletion...');
-      print('📍 Deleting address: ${widget.address.title}');
-
       // Call the delete address API
       final updatedUser =
           await UserService.deleteUserAddress(widget.address.id);
@@ -278,10 +275,6 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
       if (updatedUser == null) {
         throw Exception('Failed to delete address');
       }
-
-      print('✅ Address deleted successfully!');
-      print(
-          '📍 User now has ${updatedUser.addresses.length} addresses remaining');
 
       if (mounted) {
         // Show success message
@@ -308,8 +301,6 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
           ),
         );
 
-        print('🎉 Success! Returning updated addresses list...');
-
         // Wait a moment for user to see the success message
         await Future.delayed(const Duration(milliseconds: 500));
 
@@ -320,7 +311,7 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our user service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[DELETE_ADDRESS_POPUP] HTTP Exception: ${e.message}', e);
 
       setState(() {
         _isLoading = false;
@@ -342,7 +333,6 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -350,9 +340,9 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[DELETE_ADDRESS_POPUP] Unexpected error: $e', e, stackTrace);
 
       setState(() {
         _isLoading = false;
@@ -361,20 +351,19 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to delete address. Please try again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -383,14 +372,11 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
         );
       }
     } finally {
-      if (mounted) {
-        print('✅ Address deletion process completed!');
-      }
+      // Process completed
     }
   }
 
   void _onCancel() {
-    print('❌ Address deletion cancelled by user');
-    Navigator.of(context).pop(null);
+    Navigator.of(context).pop();
   }
 }

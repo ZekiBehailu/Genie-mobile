@@ -11,32 +11,33 @@
 /// - List cards with image, chip overlay, title, and item count
 /// - Bottom navigation bar
 /// - Background: rgba(248,247,252,0.6)
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../domain/models/collection.dart';
-import '../../../ui/widgets/bottom_nav_bar.dart';
-import 'create_collection_popup/create_collection_bottom_sheet.dart';
-import 'share_bottom_sheet.dart';
-import 'collection_action_sheet.dart';
-import '../../collections/screens/collection_items_list_screen.dart';
-import '../../collections/services/collection_share_service.dart';
-import '../../lists/widgets/create_list_modal.dart';
-import '../../../ui/widgets/toast_message.dart';
-import '../data/saves_repository.dart';
-import 'my_saves_page.dart';
-import '../../../../core/navigation_service.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/create_collection_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/share_bottom_sheet.dart';
+import 'package:genie_mobile/features/saves/presentation/collection_action_sheet.dart';
+import 'package:genie_mobile/features/collections/screens/collection_items_list_screen.dart';
+import 'package:genie_mobile/features/collections/services/collection_share_service.dart';
+import 'package:genie_mobile/features/lists/widgets/create_list_modal.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
 
 class CollectionListPage extends ConsumerStatefulWidget {
-  final CollectionSection collection;
-
   const CollectionListPage({
     super.key,
     required this.collection,
   });
+  final CollectionSection collection;
 
   @override
   ConsumerState<CollectionListPage> createState() => _CollectionListPageState();
@@ -50,8 +51,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
   void initState() {
     super.initState();
     _collection = widget.collection;
-    print('📋 [COLLECTION_LIST_PAGE] Initialized with ${_collection.lists.length} lists');
-    
+
     // Refresh collection data immediately to get latest
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshCollection();
@@ -64,7 +64,8 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
     // If collection ID changed, refresh
     if (oldWidget.collection.id != widget.collection.id) {
       _refreshCollection();
-    } else if (oldWidget.collection.lists.length != widget.collection.lists.length) {
+    } else if (oldWidget.collection.lists.length !=
+        widget.collection.lists.length) {
       // If lists count changed, update
       setState(() {
         _collection = widget.collection;
@@ -74,30 +75,17 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
   Future<void> _refreshCollection() async {
     try {
-      print('🔄 [COLLECTION_LIST_PAGE] Refreshing collection ${widget.collection.id}...');
       final repository = ref.read(savesRepositoryProvider);
-      final updated = await repository.fetchCollectionById(widget.collection.id);
-      
-      print('✅ [COLLECTION_LIST_PAGE] Refresh complete: ${updated.lists.length} lists');
-      for (final list in updated.lists) {
-        print('   📋 ${list.title} (ID: ${list.id})');
-      }
-      
+      final updated =
+          await repository.fetchCollectionById(widget.collection.id);
+
       if (mounted) {
-        final hadLists = _collection.lists.length > 0;
-        final hasLists = updated.lists.length > 0;
-        
         setState(() {
           _collection = updated;
         });
-        
-        if (!hadLists && hasLists) {
-          print('✅ [COLLECTION_LIST_PAGE] Lists appeared! UI should update now.');
-        }
       }
-    } catch (e) {
-      print('❌ [COLLECTION_LIST_PAGE] Error refreshing: $e');
-      print('   Stack trace: ${StackTrace.current}');
+    } catch (e, stackTrace) {
+      AppLogger.e('[COLLECTION_LIST_PAGE] Error refreshing: $e', e, stackTrace);
       // Keep current collection on error
     }
   }
@@ -111,7 +99,6 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
         widget.collection.title != _collection.title) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          print('🔄 [COLLECTION_LIST_PAGE] Syncing with widget.collection: ${widget.collection.lists.length} lists');
           setState(() {
             _collection = widget.collection;
           });
@@ -131,7 +118,6 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
-                  print('🔄 [COLLECTION_LIST_PAGE] Pull-to-refresh triggered');
                   await _refreshCollection();
                 },
                 child: _isGridView
@@ -226,7 +212,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                 if (mounted) {
                   ToastMessage.showError(
                     context,
-                    message: 'Failed to get share link: ${e.toString()}',
+                    message: 'Failed to get share link: ${e}',
                   );
                 }
               }
@@ -241,52 +227,44 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                 context,
                 collectionId: widget.collection.id,
               );
-              if (result == true && mounted) {
-                print('🔄 [COLLECTION_LIST_PAGE] List created, refreshing...');
-                
+              if ((result ?? false) && mounted) {
                 // Refresh collections to show new list
                 ref.invalidate(mySavesControllerProvider);
-                
+
                 // Refresh with retry logic
                 final repository = ref.read(savesRepositoryProvider);
                 CollectionSection? updatedCollection;
-                
+
                 // Retry up to 3 times
-                for (int attempt = 1; attempt <= 3; attempt++) {
+                for (var attempt = 1; attempt <= 3; attempt++) {
                   try {
-                    print('🔄 [COLLECTION_LIST_PAGE] Refresh attempt $attempt/3...');
-                    
                     // Wait progressively longer
                     await Future.delayed(Duration(milliseconds: 600 * attempt));
-                    
+
                     // Fetch collection directly by ID
-                    updatedCollection = await repository.fetchCollectionById(widget.collection.id);
-                    
-                    print('✅ [COLLECTION_LIST_PAGE] Fetched: ${updatedCollection.lists.length} lists');
-                    
-                    // Log all lists
-                    for (final list in updatedCollection.lists) {
-                      print('  📋 List: ${list.title} (ID: ${list.id}, Items: ${list.itemsCount})');
-                    }
-                    
+                    updatedCollection = await repository
+                        .fetchCollectionById(widget.collection.id);
+
                     // If we have lists or this is the last attempt, break
                     if (updatedCollection.lists.isNotEmpty || attempt == 3) {
                       break;
                     }
-                  } catch (e) {
-                    print('❌ [COLLECTION_LIST_PAGE] Attempt $attempt failed: $e');
+                  } catch (e, stackTrace) {
+                    AppLogger.e(
+                        '[COLLECTION_LIST_PAGE] Attempt $attempt failed: $e',
+                        e,
+                        stackTrace);
                     if (attempt == 3) {
                       // Last attempt - use current collection
                       updatedCollection = _collection;
                     }
                   }
                 }
-                
+
                 if (mounted && updatedCollection != null) {
                   setState(() {
                     _collection = updatedCollection!;
                   });
-                  print('✅ [COLLECTION_LIST_PAGE] UI updated with ${_collection.lists.length} lists');
                 }
               }
             },
@@ -339,8 +317,6 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
   /// Grid Content Section
   Widget _buildGridContent(BuildContext context) {
-    print('📊 [COLLECTION_LIST_PAGE] Building grid with ${_collection.lists.length} lists');
-    
     if (_collection.lists.isEmpty) {
       return _buildEmptyState(context);
     }
@@ -373,13 +349,11 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
   /// List Content Section
   Widget _buildListContent(BuildContext context) {
-    print('📊 [COLLECTION_LIST_PAGE] Building list with ${_collection.lists.length} lists');
-    
     if (_collection.lists.isEmpty) {
       return _buildEmptyState(context);
     }
 
-    return Container(
+    return ColoredBox(
       color: Colors.white,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -463,29 +437,30 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
     try {
       final repository = ref.read(savesRepositoryProvider);
       await repository.deleteCollection(_collection.id);
-      
+
       if (!mounted) return;
-      
+
       // Show success message
       ToastMessage.showSuccess(
         context,
         message: 'Collection deleted successfully',
       );
-      
+
       // Refresh the parent My Saves page
       ref.invalidate(mySavesControllerProvider);
-      
+
       // Navigate back to My Saves
-      Navigator.of(context).popUntil((route) => route.isFirst || route.settings.name == AppRoutes.saves);
+      Navigator.of(context).popUntil(
+          (route) => route.isFirst || route.settings.name == AppRoutes.saves);
       if (!Navigator.of(context).canPop()) {
         NavigationService.navigateAndReplace(AppRoutes.saves);
       }
     } catch (e) {
       if (!mounted) return;
-      
+
       ToastMessage.showError(
         context,
-        message: 'Failed to delete collection: ${e.toString()}',
+        message: 'Failed to delete collection: ${e}',
       );
     }
   }
@@ -498,12 +473,11 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 /// - "List" chip overlay in top-left
 /// - Title and item count below image
 class CollectionItemCard extends StatelessWidget {
-  final SavedListCard list;
-
   const CollectionItemCard({
     super.key,
     required this.list,
   });
+  final SavedListCard list;
 
   @override
   Widget build(BuildContext context) {
@@ -533,7 +507,6 @@ class CollectionItemCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         color: const Color(0xFFF3F3F3), // Background color for empty state
       ),
@@ -558,12 +531,14 @@ class CollectionItemCard extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF7D54E3)),
                           ),
                         ),
                       ),
                     ),
-                    errorWidget: (context, url, error) => _buildEmptyImageState(),
+                    errorWidget: (context, url, error) =>
+                        _buildEmptyImageState(),
                   )
                 : _buildEmptyImageState(),
           ),
@@ -604,7 +579,6 @@ class CollectionItemCard extends StatelessWidget {
         color: const Color(0xFFEBE8F7),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         borderRadius: BorderRadius.circular(100),
       ),
@@ -625,7 +599,6 @@ class CollectionItemCard extends StatelessWidget {
     return SizedBox(
       width: 165.5,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Title
           Text(
@@ -672,19 +645,18 @@ class CollectionItemCard extends StatelessWidget {
 /// - Title and metadata on right
 /// - Item count chip and "U" badge
 class CollectionListItemRow extends StatelessWidget {
-  final SavedListCard list;
-
   const CollectionListItemRow({
     super.key,
     required this.list,
   });
+  final SavedListCard list;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 343,
       height: 88,
-      padding: const EdgeInsets.symmetric(vertical: 0),
+      padding: const EdgeInsets.symmetric(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -741,12 +713,14 @@ class CollectionListItemRow extends StatelessWidget {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7D54E3)),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF7D54E3)),
                           ),
                         ),
                       ),
                     ),
-                    errorWidget: (context, url, error) => _buildEmptyThumbnailState(),
+                    errorWidget: (context, url, error) =>
+                        _buildEmptyThumbnailState(),
                   )
                 : _buildEmptyThumbnailState(),
           ),
@@ -787,7 +761,6 @@ class CollectionListItemRow extends StatelessWidget {
         color: const Color(0xFFEBE8F7),
         border: Border.all(
           color: const Color(0xFFEBE8F7),
-          width: 1,
         ),
         borderRadius: BorderRadius.circular(100),
       ),

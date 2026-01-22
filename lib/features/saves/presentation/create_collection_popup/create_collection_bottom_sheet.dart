@@ -1,5 +1,5 @@
 /// Create Collection Bottom Sheet
-/// 
+///
 /// Implements the exact Figma design with:
 /// - Modal bottom sheet with dimmed background (rgba(0,0,0,0.4))
 /// - Rounded top corners (16px)
@@ -8,20 +8,22 @@
 /// - Folder name text field with placeholder "Wedding"
 /// - Privacy selector with three toggle switches
 /// - Create button at bottom
+library;
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/saves_repository.dart';
-import '../../domain/models/collection.dart';
-import '../../../../core/errors.dart';
-import '../my_saves_page.dart';
-import '../../../../ui/widgets/keyboard_aware_scroll_view.dart';
-import 'widgets/collection_text_field.dart';
-import 'widgets/privacy_selector.dart';
-import 'widgets/confirm_button.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/collection_text_field.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/privacy_selector.dart';
+import 'package:genie_mobile/features/saves/presentation/create_collection_popup/widgets/confirm_button.dart';
 
 /// Show the create/edit collection bottom sheet.
 /// Returns the updated [CollectionSection] when editing, otherwise null.
@@ -30,7 +32,7 @@ Future<CollectionSection?> showCreateCollectionBottomSheet(
   CollectionSection? initialCollection,
   String? initialPrivacy,
 }) async {
-  return await showModalBottomSheet<CollectionSection>(
+  return showModalBottomSheet<CollectionSection>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -43,14 +45,13 @@ Future<CollectionSection?> showCreateCollectionBottomSheet(
 }
 
 class CreateCollectionBottomSheet extends ConsumerStatefulWidget {
-  final CollectionSection? initialCollection;
-  final String? initialPrivacy;
-
   const CreateCollectionBottomSheet({
     super.key,
     this.initialCollection,
     this.initialPrivacy,
   });
+  final CollectionSection? initialCollection;
+  final String? initialPrivacy;
 
   @override
   ConsumerState<CreateCollectionBottomSheet> createState() =>
@@ -103,7 +104,7 @@ class _CreateCollectionBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 6),
-                
+
                 // Drag handle
                 Center(
                   child: Container(
@@ -120,9 +121,9 @@ class _CreateCollectionBottomSheetState
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Title
                 const Text(
                   'Collection details',
@@ -134,9 +135,9 @@ class _CreateCollectionBottomSheetState
                     color: Color(0xFF121212),
                   ),
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // Folder name field
                 CollectionTextField(
                   initialValue: _collectionName,
@@ -146,9 +147,9 @@ class _CreateCollectionBottomSheetState
                     });
                   },
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Privacy selector
                 PrivacySelector(
                   initialOption: _privacyOptionFromString(_privacy),
@@ -158,20 +159,19 @@ class _CreateCollectionBottomSheetState
                     });
                   },
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Create button
                 ConfirmButton(
                   onPressed: (!_isSaving && _collectionName.trim().isNotEmpty)
                       ? _handleSubmit
                       : null,
                   isEnabled: !_isSaving && _collectionName.trim().isNotEmpty,
-                  label: _isEditMode
-                      ? 'Save changes'
-                      : 'Create a new collection',
+                  label:
+                      _isEditMode ? 'Save changes' : 'Create a new collection',
                 ),
-                
+
                 // Bottom padding for home indicator
                 SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
               ],
@@ -195,7 +195,8 @@ class _CreateCollectionBottomSheetState
       'privacy': _privacy,
       'mode': _isEditMode ? 'edit' : 'create',
     };
-    print('✅ Collection ${_isEditMode ? 'Saved' : 'Created'}: ${jsonEncode(payload)}');
+    AppLogger.i(
+        '[CREATE_COLLECTION] Collection ${_isEditMode ? 'Saved' : 'Created'}: ${jsonEncode(payload)}');
 
     setState(() {
       _isSaving = true;
@@ -242,7 +243,7 @@ class _CreateCollectionBottomSheetState
 
         // Refresh collections immediately
         ref.invalidate(mySavesControllerProvider);
-        
+
         // Close the bottom sheet
         Navigator.of(context).pop();
 
@@ -252,17 +253,17 @@ class _CreateCollectionBottomSheetState
     } catch (e) {
       if (mounted) {
         // Extract user-friendly error message
-        String errorMessage = e.toString();
+        var errorMessage = e.toString();
         if (e is HttpException) {
           errorMessage = e.message;
         } else if (errorMessage.contains('HttpException')) {
           // Extract message from HttpException string
-          final match = RegExp(r'HttpException: (.+)').firstMatch(errorMessage);
+          final match = RegExp('HttpException: (.+)').firstMatch(errorMessage);
           if (match != null) {
             errorMessage = match.group(1) ?? errorMessage;
           }
         }
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -271,7 +272,6 @@ class _CreateCollectionBottomSheetState
                   : 'Failed to create collection: $errorMessage',
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
           ),
         );
       }

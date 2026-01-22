@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../core/constants.dart';
-import '../../core/errors.dart';
-import '../../core/session_service.dart';
+import 'package:genie_mobile/core/constants.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/session_service.dart';
 
 /// Authentication service for handling user registration, login, and token management
 class AuthService {
@@ -27,14 +28,14 @@ class AuthService {
     required String firstName,
     required String password,
   }) async {
-    print('🚀 [AUTH_SERVICE] Starting user registration...');
-    print('📧 Email: $email');
-    print('👤 Username: $username');
-    print('👋 First Name: $firstName');
+    AppLogger.d('[AUTH_SERVICE] Starting user registration...');
+    AppLogger.d('[AUTH_SERVICE] Email: $email');
+    AppLogger.d('[AUTH_SERVICE] Username: $username');
+    AppLogger.d('[AUTH_SERVICE] First Name: $firstName');
 
     try {
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/sign-up');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
@@ -44,7 +45,10 @@ class AuthService {
         'password': password,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      // Don't log request body with password in production
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Make POST request
       final response = await http
@@ -58,17 +62,22 @@ class AuthService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> responseData = jsonDecode(response.body) as Map<String, dynamic>;
-        print('✅ Registration successful!');
-        print(
-            '🎫 Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
-        print(
-            '🔄 Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        AppLogger.i('[AUTH_SERVICE] Registration successful!');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
+          AppLogger.d(
+              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+        }
 
         return responseData;
       } else if (response.statusCode == 400) {
@@ -76,46 +85,45 @@ class AuthService {
           response.body,
           fallback: ApiErrorParser.getDefaultMessage(400),
         );
-        if (kDebugMode) {
-          print('❌ [AUTH_SERVICE] 400 Bad Request: $errorMessage');
-        }
+        AppLogger.e('[AUTH_SERVICE] 400 Bad Request: $errorMessage');
         throw HttpException(errorMessage);
       } else if (response.statusCode == 409) {
         final errorMessage = ApiErrorParser.parseErrorMessage(
           response.body,
-          fallback: 'Username or email already exists. Please use a different one.',
+          fallback:
+              'Username or email already exists. Please use a different one.',
         );
-        if (kDebugMode) {
-          print('❌ [AUTH_SERVICE] 409 Conflict: $errorMessage');
-        }
+        AppLogger.e('[AUTH_SERVICE] 409 Conflict: $errorMessage');
         throw HttpException(errorMessage);
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Something went wrong on our end. Please try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Registration failed with status ${response.statusCode}. Please try again.',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'No internet connection. Please check your network and try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
-      throw HttpException('Registration failed: ${e.toString()}');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
+      throw HttpException('Registration failed: ${e}');
     }
   }
 
@@ -126,7 +134,7 @@ class AuthService {
     required String sessionToken,
     required String refreshToken,
   }) async {
-    print('💾 [AUTH_SERVICE] Saving tokens securely...');
+    AppLogger.d('[AUTH_SERVICE] Saving tokens securely...');
 
     try {
       // Use SessionService for consistent storage
@@ -143,12 +151,16 @@ class AuthService {
         value: 'true',
       );
 
-      print('✅ Tokens saved successfully!');
-      print('🎫 Session Token: ${sessionToken.substring(0, 20)}...');
-      print('🔄 Refresh Token: ${refreshToken.substring(0, 20)}...');
-    } catch (e) {
-      print('❌ Error saving tokens: $e');
-      throw Exception('Failed to save authentication tokens: ${e.toString()}');
+      AppLogger.i('[AUTH_SERVICE] Tokens saved successfully!');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[AUTH_SERVICE] Session Token: ${sessionToken.substring(0, 20)}...');
+        AppLogger.d(
+            '[AUTH_SERVICE] Refresh Token: ${refreshToken.substring(0, 20)}...');
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Error saving tokens: $e', e, stackTrace);
+      throw Exception('Failed to save authentication tokens: ${e}');
     }
   }
 
@@ -157,13 +169,17 @@ class AuthService {
     try {
       final token = await _storage.read(key: 'session_token');
       if (token != null) {
-        print('🎫 Retrieved session token: ${token.substring(0, 20)}...');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[AUTH_SERVICE] Retrieved session token: ${token.substring(0, 20)}...');
+        }
       } else {
-        print('⚠️ No session token found');
+        AppLogger.w('[AUTH_SERVICE] No session token found');
       }
       return token;
-    } catch (e) {
-      print('❌ Error retrieving session token: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[AUTH_SERVICE] Error retrieving session token: $e', e, stackTrace);
       return null;
     }
   }
@@ -173,29 +189,33 @@ class AuthService {
     try {
       final token = await _storage.read(key: 'refresh_token');
       if (token != null) {
-        print('🔄 Retrieved refresh token: ${token.substring(0, 20)}...');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[AUTH_SERVICE] Retrieved refresh token: ${token.substring(0, 20)}...');
+        }
       } else {
-        print('⚠️ No refresh token found');
+        AppLogger.w('[AUTH_SERVICE] No refresh token found');
       }
       return token;
-    } catch (e) {
-      print('❌ Error retrieving refresh token: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[AUTH_SERVICE] Error retrieving refresh token: $e', e, stackTrace);
       return null;
     }
   }
 
   /// Clear all stored tokens
   static Future<void> clearTokens() async {
-    print('🗑️ [AUTH_SERVICE] Clearing all tokens...');
+    AppLogger.d('[AUTH_SERVICE] Clearing all tokens...');
 
     try {
       await _storage.delete(key: 'session_token');
       await _storage.delete(key: 'refresh_token');
       await _storage.delete(key: 'is_logged_in');
-      print('✅ All tokens cleared successfully!');
-    } catch (e) {
-      print('❌ Error clearing tokens: $e');
-      throw Exception('Failed to clear tokens: ${e.toString()}');
+      AppLogger.i('[AUTH_SERVICE] All tokens cleared successfully!');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Error clearing tokens: $e', e, stackTrace);
+      throw Exception('Failed to clear tokens: ${e}');
     }
   }
 
@@ -208,12 +228,12 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    print('🚀 [AUTH_SERVICE] Starting user login...');
-    print('📧 Email: $email');
+    AppLogger.d('[AUTH_SERVICE] Starting user login...');
+    AppLogger.d('[AUTH_SERVICE] Email: $email');
 
     try {
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/sign-in');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
@@ -221,7 +241,9 @@ class AuthService {
         'password': password,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Make POST request
       final response = await http
@@ -235,57 +257,65 @@ class AuthService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code (accept both 200 and 201)
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> responseData = jsonDecode(response.body) as Map<String, dynamic>;
-        print('✅ Login successful!');
-        print(
-            '🎫 Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
-        print(
-            '🔄 Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        AppLogger.i('[AUTH_SERVICE] Login successful!');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[AUTH_SERVICE] Session Token: ${responseData['tokens']?['sessionToken']?.substring(0, 20)}...');
+          AppLogger.d(
+              '[AUTH_SERVICE] Refresh Token: ${responseData['tokens']?['refreshToken']?.substring(0, 20)}...');
+        }
 
         return responseData;
       } else if (response.statusCode == 400 || response.statusCode == 401) {
-        print('❌ Invalid credentials - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Invalid credentials - Status: ${response.statusCode}');
         throw const HttpException(
           'Invalid credentials. Please try again.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Please try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Login failed with status ${response.statusCode}. Please try again.',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'No internet connection. Please check your network and try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Login failed: ${e.toString()}');
+      throw HttpException('Login failed: ${e}');
     }
   }
 
@@ -295,23 +325,27 @@ class AuthService {
   ///
   /// Returns true on success, false on failure
   static Future<bool> logoutUser() async {
-    print('🚀 [AUTH_SERVICE] Starting user logout...');
+    AppLogger.d('[AUTH_SERVICE] Starting user logout...');
 
     try {
       // Get session token from secure storage
       final sessionToken = await getSessionToken();
 
       if (sessionToken == null) {
-        print('⚠️ No session token found - user may already be logged out');
+        AppLogger.w(
+            '[AUTH_SERVICE] No session token found - user may already be logged out');
         // Still try to clear any remaining tokens
         await clearTokens();
         return true;
       }
 
-      print('🎫 Session Token found: ${sessionToken.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[AUTH_SERVICE] Session Token found: ${sessionToken.substring(0, 20)}...');
+      }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/sign-out');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Make POST request with Authorization header
       final response = await http.post(
@@ -323,67 +357,77 @@ class AuthService {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code
       if (response.statusCode == 200 || response.statusCode == 201) {
         try {
           final responseData = jsonDecode(response.body);
           if (responseData is Map<String, dynamic>) {
-            print('✅ Logout successful!');
-            print('💬 Message: ${responseData['message'] ?? 'Logged out successfully'}');
+            AppLogger.i('[AUTH_SERVICE] Logout successful!');
+            AppLogger.d(
+                '[AUTH_SERVICE] Message: ${responseData['message'] ?? 'Logged out successfully'}');
           } else {
-            print('✅ Logout successful! (Response is not a map)');
+            AppLogger.i(
+                '[AUTH_SERVICE] Logout successful! (Response is not a map)');
           }
-        } catch (e) {
+        } catch (e, stackTrace) {
           // If response body is empty or not JSON, still treat as success
-          print('✅ Logout successful! (Could not parse response: $e)');
+          AppLogger.w(
+              '[AUTH_SERVICE] Logout successful! (Could not parse response: $e)',
+              e,
+              stackTrace);
         }
 
         // Clear tokens from secure storage
         await clearTokens();
-        print('🗑️ Tokens cleared from secure storage');
+        AppLogger.d('[AUTH_SERVICE] Tokens cleared from secure storage');
 
         return true;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Token may be expired');
+        AppLogger.w('[AUTH_SERVICE] Unauthorized - Token may be expired');
         // Still clear tokens locally
         await clearTokens();
         return true;
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Please try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Logout failed with status ${response.statusCode}.',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'No internet connection. Please check your network and try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Logout failed: ${e.toString()}');
+      throw HttpException('Logout failed: ${e}');
     }
   }
 
@@ -400,8 +444,8 @@ class AuthService {
   static Future<bool> refreshTokens() async {
     // If refresh is already in progress, wait for it to complete
     if (_refreshInProgress != null) {
-      print('⏳ [AUTH_SERVICE] Refresh already in progress, waiting...');
-      return await _refreshInProgress!;
+      AppLogger.d('[AUTH_SERVICE] Refresh already in progress, waiting...');
+      return _refreshInProgress!;
     }
 
     // Create the refresh future
@@ -414,26 +458,31 @@ class AuthService {
   /// Internal method that performs the actual token refresh
   static Future<bool> _performTokenRefresh() async {
     if (_isRefreshing) {
-      print('⚠️ [AUTH_SERVICE] Refresh already in progress, skipping duplicate call');
+      AppLogger.w(
+          '[AUTH_SERVICE] Refresh already in progress, skipping duplicate call');
       return false;
     }
 
     _isRefreshing = true;
-    print('🔄 [AUTH_SERVICE] Starting token refresh...');
+    AppLogger.d('[AUTH_SERVICE] Starting token refresh...');
 
     try {
       // Get refresh token from secure storage
       final refreshToken = await getRefreshToken();
 
       if (refreshToken == null) {
-        print('⚠️ No refresh token found - user needs to login');
+        AppLogger.w(
+            '[AUTH_SERVICE] No refresh token found - user needs to login');
         return false;
       }
 
-      print('🎫 Refresh Token found: ${refreshToken.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[AUTH_SERVICE] Refresh Token found: ${refreshToken.substring(0, 20)}...');
+      }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/refresh');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Make POST request with Authorization header
       final response = await http.post(
@@ -445,13 +494,16 @@ class AuthService {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code
       if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = jsonDecode(response.body) as Map<String, dynamic>;
-        print('✅ Token refresh successful!');
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        AppLogger.i('[AUTH_SERVICE] Token refresh successful!');
 
         // Extract new tokens
         final tokens = responseData['tokens'] as Map<String, dynamic>?;
@@ -466,8 +518,12 @@ class AuthService {
           throw Exception('Invalid response: missing session or refresh token');
         }
 
-        print('🎫 New Session Token: ${newSessionToken.substring(0, 20)}...');
-        print('🔄 New Refresh Token: ${newRefreshToken.substring(0, 20)}...');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[AUTH_SERVICE] New Session Token: ${newSessionToken.substring(0, 20)}...');
+        }
+        AppLogger.d(
+            '[AUTH_SERVICE] New Refresh Token: ${newRefreshToken.substring(0, 20)}...');
 
         // Save new tokens to secure storage (overwrite old ones)
         await saveTokens(
@@ -475,12 +531,13 @@ class AuthService {
           refreshToken: newRefreshToken,
         );
 
-        print('💾 New tokens saved successfully!');
-        
+        AppLogger.d('[AUTH_SERVICE] New tokens saved successfully!');
+
         _isRefreshing = false;
         return true;
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        print('⚠️ Refresh token expired or invalid - user needs to login');
+        AppLogger.w(
+            '[AUTH_SERVICE] Refresh token expired or invalid - user needs to login');
         // Clear all tokens
         await clearTokens();
         // Also clear SessionService state
@@ -488,38 +545,40 @@ class AuthService {
         _isRefreshing = false;
         return false;
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         // Don't clear tokens on server errors - might be temporary
         _isRefreshing = false;
         throw const HttpException(
           'Server error. Please try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         _isRefreshing = false;
         throw HttpException(
           'Token refresh failed with status ${response.statusCode}.',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       // Don't clear tokens on network errors - might be temporary connectivity issue
       _isRefreshing = false;
       throw const HttpException(
         'No internet connection. Please check your network and try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
       _isRefreshing = false;
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       _isRefreshing = false;
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
       _isRefreshing = false;
 
       // If it's already an HttpException, rethrow it
@@ -527,7 +586,7 @@ class AuthService {
         rethrow;
       }
 
-      throw HttpException('Token refresh failed: ${e.toString()}');
+      throw HttpException('Token refresh failed: ${e}');
     }
   }
 
@@ -540,14 +599,15 @@ class AuthService {
       final sessionToken = await getSessionToken();
 
       if (sessionToken == null || sessionToken.isEmpty) {
-        print('⚠️ No session token found');
+        AppLogger.w('[AUTH_SERVICE] No session token found');
         return false;
       }
 
-      print('✅ Session token exists');
+      AppLogger.i('[AUTH_SERVICE] Session token exists');
       return true;
-    } catch (e) {
-      print('❌ Error checking session validity: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[AUTH_SERVICE] Error checking session validity: $e', e, stackTrace);
       return false;
     }
   }
@@ -557,30 +617,33 @@ class AuthService {
   /// Returns true if session is valid or successfully refreshed
   /// Returns false if user needs to login
   static Future<bool> restoreSession() async {
-    print('🔄 [AUTH_SERVICE] Attempting to restore session...');
+    AppLogger.d('[AUTH_SERVICE] Attempting to restore session...');
 
     try {
       // First check if we have a session token
       final hasSession = await isSessionValid();
 
       if (hasSession) {
-        print('✅ Session token found - user appears to be logged in');
+        AppLogger.i(
+            '[AUTH_SERVICE] Session token found - user appears to be logged in');
         return true;
       }
 
       // No session token, try to refresh
-      print('⚠️ No session token, attempting token refresh...');
+      AppLogger.w(
+          '[AUTH_SERVICE] No session token, attempting token refresh...');
       final refreshed = await refreshTokens();
 
       if (refreshed) {
-        print('✅ Session restored via token refresh!');
+        AppLogger.i('[AUTH_SERVICE] Session restored via token refresh!');
         return true;
       } else {
-        print('❌ Token refresh failed - user needs to login');
+        AppLogger.e(
+            '[AUTH_SERVICE] Token refresh failed - user needs to login');
         return false;
       }
-    } catch (e) {
-      print('❌ Error restoring session: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Error restoring session: $e', e, stackTrace);
       return false;
     }
   }
@@ -591,20 +654,22 @@ class AuthService {
   ///
   /// Returns true on success, throws exception on failure
   static Future<bool> forgotPassword(String email) async {
-    print('🚀 [AUTH_SERVICE] Starting forgot password request...');
-    print('📧 Email: $email');
+    AppLogger.d('[AUTH_SERVICE] Starting forgot password request...');
+    AppLogger.d('[AUTH_SERVICE] Email: $email');
 
     try {
       final url =
           Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/forgot-password');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
         'email': email,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Make POST request
       final response = await http
@@ -618,63 +683,69 @@ class AuthService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code
       if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
         final success = responseData['success'] == true;
 
         if (success) {
-          print('✅ Password reset email sent successfully!');
+          AppLogger.i('[AUTH_SERVICE] Password reset email sent successfully!');
           return true;
         } else {
-          print('❌ API returned success: false');
+          AppLogger.e('[AUTH_SERVICE] API returned success: false');
           throw const HttpException(
             'Failed to send reset email. Please try again.',
           );
         }
       } else if (response.statusCode == 400 || response.statusCode == 404) {
-        print('❌ Email not found - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Email not found - Status: ${response.statusCode}');
         // Note: For security, we might still show "Email sent" to user
         // but the API might indicate the email wasn't found
         throw const HttpException(
           'Email not found. Please check and try again.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Try later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to send reset email. Status: ${response.statusCode}',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to send reset email: ${e.toString()}');
+      throw HttpException('Failed to send reset email: ${e}');
     }
   }
 
@@ -687,13 +758,15 @@ class AuthService {
     required String token,
     required String newPassword,
   }) async {
-    print('🚀 [AUTH_SERVICE] Starting password reset...');
-    print('🎫 Token: ${token.substring(0, 20)}...');
+    AppLogger.d('[AUTH_SERVICE] Starting password reset...');
+    if (kDebugMode) {
+      AppLogger.d('[AUTH_SERVICE] Token: ${token.substring(0, 20)}...');
+    }
 
     try {
       final url =
           Uri.parse('${AppConstants.baseUrl}/$_authEndpoint/reset-password');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[AUTH_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
@@ -701,8 +774,10 @@ class AuthService {
         'newPassword': newPassword,
       };
 
-      print(
-          '📦 Request Body: {"token": "${token.substring(0, 20)}...", "newPassword": "***"}');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[AUTH_SERVICE] Request Body: {"token": "${token.substring(0, 20)}...", "newPassword": "***"}');
+      }
 
       // Make POST request
       final response = await http
@@ -716,61 +791,67 @@ class AuthService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[AUTH_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[AUTH_SERVICE] Response Body: ${response.body}');
+      }
 
       // Handle response based on status code
       if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
         final success = responseData['success'] == true;
 
         if (success) {
-          print('✅ Password reset successful!');
+          AppLogger.i('[AUTH_SERVICE] Password reset successful!');
           return true;
         } else {
-          print('❌ API returned success: false');
+          AppLogger.e('[AUTH_SERVICE] API returned success: false');
           throw const HttpException(
             'Password reset failed. Please try again.',
           );
         }
       } else if (response.statusCode == 400 || response.statusCode == 401) {
-        print('❌ Invalid or expired token - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Invalid or expired token - Status: ${response.statusCode}');
         throw const HttpException(
           'Token invalid or expired. Please request a new reset link.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Please try later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[AUTH_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Password reset failed. Status: ${response.statusCode}',
         );
       }
-    } on io.SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on io.SocketException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[AUTH_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Password reset failed: ${e.toString()}');
+      throw HttpException('Password reset failed: ${e}');
     }
   }
 
@@ -797,17 +878,17 @@ class AuthService {
     }
 
     // Check for at least one uppercase letter
-    if (!password.contains(RegExp(r'[A-Z]'))) {
+    if (!password.contains(RegExp('[A-Z]'))) {
       return 'Password must contain at least one uppercase letter';
     }
 
     // Check for at least one lowercase letter
-    if (!password.contains(RegExp(r'[a-z]'))) {
+    if (!password.contains(RegExp('[a-z]'))) {
       return 'Password must contain at least one lowercase letter';
     }
 
     // Check for at least one digit
-    if (!password.contains(RegExp(r'[0-9]'))) {
+    if (!password.contains(RegExp('[0-9]'))) {
       return 'Password must contain at least one number';
     }
 

@@ -7,20 +7,19 @@ final collectionServiceProvider = Provider<CollectionService>((ref) {
   return CollectionService();
 });
 
-final collectionDetailProvider = AutoDisposeAsyncNotifierProviderFamily<
-    CollectionDetailController,
-    CollectionDetailState,
-    String>(CollectionDetailController.new);
+final collectionDetailProvider = AsyncNotifierProvider.autoDispose
+    .family<CollectionDetailController, CollectionDetailState, String>(
+        (collectionId) => CollectionDetailController(collectionId));
 
-class CollectionDetailController
-    extends AutoDisposeFamilyAsyncNotifier<CollectionDetailState, String> {
+class CollectionDetailController extends AsyncNotifier<CollectionDetailState> {
+  CollectionDetailController(this._collectionId);
+
+  final String _collectionId;
   late final CollectionService _service;
-  late String _collectionId;
 
   @override
-  FutureOr<CollectionDetailState> build(String collectionId) async {
+  FutureOr<CollectionDetailState> build() async {
     _service = ref.watch(collectionServiceProvider);
-    _collectionId = collectionId;
 
     final detail = await _service.fetchCollectionDetail(
       collectionId: _collectionId,
@@ -33,7 +32,7 @@ class CollectionDetailController
   }
 
   void selectCategory(String category) {
-    final current = state.valueOrNull;
+    final current = state.asData?.value;
     if (current == null || current.selectedCategory == category) {
       return;
     }
@@ -41,7 +40,7 @@ class CollectionDetailController
   }
 
   Future<void> refresh() async {
-    final previousSelected = state.valueOrNull?.selectedCategory ?? 'All';
+    final previousSelected = state.asData?.value.selectedCategory ?? 'All';
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final detail = await _service.fetchCollectionDetail(

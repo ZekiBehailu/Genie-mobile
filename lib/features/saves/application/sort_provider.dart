@@ -2,19 +2,19 @@
 ///
 /// Manages the current sort option with persistence to SharedPreferences.
 /// Provides sorted collections based on the selected sort option.
+library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../domain/sort_option.dart';
-import '../domain/models/collection.dart';
-import '../presentation/my_saves_page.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/saves/domain/sort_option.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 
 /// Provider for the current sort option
 final sortOptionProvider =
-    StateNotifierProvider<SortOptionNotifier, SortOption>((ref) {
-  return SortOptionNotifier();
-});
+    NotifierProvider<SortOptionNotifier, SortOption>(SortOptionNotifier.new);
 
 /// Provider for sorted collections
 final sortedCollectionsProvider = Provider<List<CollectionSection>>((ref) {
@@ -34,11 +34,13 @@ final sortedCollectionsProvider = Provider<List<CollectionSection>>((ref) {
 });
 
 /// State notifier for managing sort option with persistence
-class SortOptionNotifier extends StateNotifier<SortOption> {
+class SortOptionNotifier extends Notifier<SortOption> {
   static const String _storageKey = 'saves.sortOption';
 
-  SortOptionNotifier() : super(SortOption.defaultOption) {
+  @override
+  SortOption build() {
     _loadSortOption();
+    return SortOption.defaultOption;
   }
 
   /// Load sort option from SharedPreferences
@@ -51,7 +53,7 @@ class SortOptionNotifier extends StateNotifier<SortOption> {
       }
     } catch (e) {
       // If loading fails, keep default option
-      print('Failed to load sort option: $e');
+      AppLogger.w('[SORT_PROVIDER] Failed to load sort option: $e', e);
     }
   }
 
@@ -62,7 +64,7 @@ class SortOptionNotifier extends StateNotifier<SortOption> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_storageKey, option.toValue());
     } catch (e) {
-      print('Failed to save sort option: $e');
+      AppLogger.w('[SORT_PROVIDER] Failed to save sort option: $e', e);
     }
   }
 }

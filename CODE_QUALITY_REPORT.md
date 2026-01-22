@@ -1,0 +1,431 @@
+# Code Quality Analysis Report
+
+**Date**: January 17, 2026  
+**Analysis Tool**: Flutter Analyzer (very_good_analysis)  
+**Total Issues Found**: ~2,500+ lint warnings/info messages  
+**Build Status**: ✅ Building successfully (all errors resolved)
+
+---
+
+## 🚨 Critical Issues (Fix Before Production)
+
+### 1. **Debug Logging in Production Code** 
+**Severity**: 🔴 **CRITICAL**  
+**Count**: **734 instances** across 35 files
+
+**Problem**: 
+- Using `print()` statements throughout the codebase
+- `AppLogger` utility exists but is **not being used**
+- Debug logs will appear in production, exposing sensitive data
+- No log levels, filtering, or structured output
+
+**Impact**:
+- Security risk (sensitive data in logs)
+- Performance overhead in production
+- Difficult to debug production issues
+- No way to control log verbosity
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+print('User logged in: $userId');
+print('Error: $error');
+
+// ✅ Should be (GOOD)
+import 'package:genie_app/core/logger.dart';
+
+AppLogger.d('User logged in: $userId');
+AppLogger.e('Login failed', error, stackTrace);
+```
+
+**Files Most Affected**:
+- `lib/state/user_providers.dart` (33 print statements)
+- `lib/ui/screens/edit_profile_screen.dart` (12 print statements)
+- `lib/data/services/auth_service.dart` (125 print statements)
+- `lib/data/services/user_service.dart` (172 print statements)
+- `lib/features/products/services/product_service.dart` (77 print statements)
+
+**Estimated Fix Time**: 4-6 hours (automated find/replace + manual review)
+
+---
+
+### 2. **BuildContext Used Across Async Gaps**
+**Severity**: 🔴 **CRITICAL**  
+**Count**: **27 instances**
+
+**Problem**:
+- Using `BuildContext` after `await` without checking if widget is still mounted
+- Can cause memory leaks and crashes when widget is disposed
+
+**Impact**:
+- App crashes when navigating away during async operations
+- Memory leaks
+- Poor user experience
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+final result = await someAsyncOperation();
+Navigator.of(context).pop(); // ❌ Context might be invalid
+
+// ✅ Should be (GOOD)
+final result = await someAsyncOperation();
+if (!context.mounted) return; // ✅ Check before use
+Navigator.of(context).pop();
+```
+
+**Estimated Fix Time**: 2-3 hours
+
+---
+
+### 3. **Discarded Futures (Missing Await)**
+**Severity**: 🟡 **HIGH**  
+**Count**: **103 instances**
+
+**Problem**:
+- Calling async functions without `await` or handling the Future
+- Errors are silently swallowed
+- Can cause race conditions
+
+**Impact**:
+- Silent failures
+- Unpredictable behavior
+- Hard to debug
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+someAsyncFunction(); // Future is discarded
+
+// ✅ Should be (GOOD)
+await someAsyncFunction(); // Or handle with .then()/.catchError()
+```
+
+**Estimated Fix Time**: 2-3 hours
+
+---
+
+## 🟡 High Priority Issues
+
+### 4. **Relative Imports Instead of Package Imports**
+**Severity**: 🟡 **MEDIUM-HIGH**  
+**Count**: **333 instances** across 69 files
+
+**Problem**:
+- Using relative imports (`import '../core/...'`) instead of package imports
+- Makes refactoring harder
+- Less clear where code comes from
+
+**Impact**:
+- Harder to refactor/move files
+- Less maintainable
+- Inconsistent code style
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+import '../core/logger.dart';
+import '../../data/services/auth_service.dart';
+
+// ✅ Should be (GOOD)
+import 'package:genie_app/core/logger.dart';
+import 'package:genie_app/data/services/auth_service.dart';
+```
+
+**Estimated Fix Time**: 3-4 hours (can be automated)
+
+---
+
+### 5. **Catch Clauses Without Exception Types**
+**Severity**: 🟡 **MEDIUM**  
+**Count**: **240 instances** across 51 files
+
+**Problem**:
+- Catching all exceptions without specifying type
+- Makes error handling less precise
+- Can hide bugs
+
+**Impact**:
+- Less precise error handling
+- Harder to debug
+- May catch unexpected exceptions
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+try {
+  await someOperation();
+} catch (e) { // ❌ Too broad
+  print('Error: $e');
+}
+
+// ✅ Should be (GOOD)
+try {
+  await someOperation();
+} on DioException catch (e) { // ✅ Specific
+  AppLogger.e('API error', e);
+} on Exception catch (e) { // ✅ Fallback
+  AppLogger.e('Unexpected error', e);
+}
+```
+
+**Estimated Fix Time**: 3-4 hours
+
+---
+
+### 6. **Void Async Functions**
+**Severity**: 🟡 **MEDIUM**  
+**Count**: **68 instances** across 44 files
+
+**Problem**:
+- Async functions without `Future` return type
+- Callers can't await or handle errors properly
+
+**Impact**:
+- Can't await the function
+- Errors can't be caught by callers
+- Poor API design
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+void async loadData() async {
+  await fetchData();
+}
+
+// ✅ Should be (GOOD)
+Future<void> loadData() async {
+  await fetchData();
+}
+```
+
+**Estimated Fix Time**: 1-2 hours (can be automated)
+
+---
+
+## 🟢 Medium Priority Issues (Code Style)
+
+### 7. **Missing Documentation**
+**Severity**: 🟢 **LOW-MEDIUM**  
+**Count**: **623 instances**
+
+**Problem**:
+- Public members lack documentation
+- Makes API harder to understand
+
+**Impact**:
+- Harder for new developers
+- Poor IDE autocomplete hints
+- Less maintainable
+
+**Estimated Fix Time**: 8-10 hours (can be done incrementally)
+
+---
+
+### 8. **Lines Exceeding 80 Characters**
+**Severity**: 🟢 **LOW**  
+**Count**: **361 instances**
+
+**Problem**:
+- Code style violation
+- Harder to read on smaller screens
+
+**Impact**:
+- Code style inconsistency
+- Readability
+
+**Estimated Fix Time**: 2-3 hours (can be automated with formatter)
+
+---
+
+### 9. **Import Directive Ordering**
+**Severity**: 🟢 **LOW**  
+**Count**: **129 instances**
+
+**Problem**:
+- Imports not sorted alphabetically
+- Inconsistent code style
+
+**Impact**:
+- Code style inconsistency
+- Can be auto-fixed with `dart fix --apply`
+
+**Estimated Fix Time**: 30 minutes (automated)
+
+---
+
+### 10. **Missing Const Constructors**
+**Severity**: 🟢 **LOW**  
+**Count**: **102 instances**
+
+**Problem**:
+- Missing `const` keyword where possible
+- Small performance improvement
+
+**Impact**:
+- Minor performance improvement
+- Better tree-shaking
+
+**Estimated Fix Time**: 1 hour (can be automated)
+
+---
+
+### 11. **No-Op Expressions (Dead Code)**
+**Severity**: 🟢 **LOW**  
+**Count**: **128 instances**
+
+**Problem**:
+- Expressions that have no effect
+- Likely leftover debug code
+
+**Impact**:
+- Dead code
+- Minor performance impact
+
+**Estimated Fix Time**: 1-2 hours
+
+---
+
+### 12. **Deprecated API Usage**
+**Severity**: 🟡 **MEDIUM**  
+**Count**: **50 instances**
+
+**Problem**:
+- Using deprecated `withOpacity()` instead of `withValues()`
+- Will break in future Flutter versions
+
+**Impact**:
+- Future compatibility issues
+- Precision loss warnings
+
+**Solution**:
+```dart
+// ❌ Current (BAD)
+color.withOpacity(0.5)
+
+// ✅ Should be (GOOD)
+color.withValues(alpha: 0.5)
+```
+
+**Estimated Fix Time**: 1 hour (can be automated)
+
+---
+
+## 📊 Summary Statistics
+
+| Category | Count | Priority | Est. Time |
+|----------|-------|----------|-----------|
+| **Critical** | | | |
+| Print statements | 734 | 🔴 Critical | 4-6h |
+| BuildContext async gaps | 27 | 🔴 Critical | 2-3h |
+| Discarded futures | 103 | 🟡 High | 2-3h |
+| **High Priority** | | | |
+| Relative imports | 333 | 🟡 Medium-High | 3-4h |
+| Catch without type | 240 | 🟡 Medium | 3-4h |
+| Void async | 68 | 🟡 Medium | 1-2h |
+| **Medium Priority** | | | |
+| Missing docs | 623 | 🟢 Low-Med | 8-10h |
+| Long lines | 361 | 🟢 Low | 2-3h |
+| Import ordering | 129 | 🟢 Low | 30m |
+| Missing const | 102 | 🟢 Low | 1h |
+| No-op expressions | 128 | 🟢 Low | 1-2h |
+| Deprecated APIs | 50 | 🟡 Medium | 1h |
+| **Total** | **~2,500** | | **~30-40h** |
+
+---
+
+## 🎯 Recommended Action Plan
+
+### Phase 1: Critical (Before Production) - **8-12 hours**
+1. ✅ **Replace all `print()` with `AppLogger`** (4-6h)
+   - Use find/replace with manual review
+   - Map print levels: debug → `AppLogger.d()`, errors → `AppLogger.e()`
+   
+2. ✅ **Fix BuildContext async gaps** (2-3h)
+   - Add `if (!context.mounted) return;` checks
+   
+3. ✅ **Fix discarded futures** (2-3h)
+   - Add `await` or proper error handling
+
+### Phase 2: High Priority (Post-Launch) - **7-10 hours**
+4. ✅ **Convert relative to package imports** (3-4h)
+5. ✅ **Add exception types to catch clauses** (3-4h)
+6. ✅ **Fix void async functions** (1-2h)
+
+### Phase 3: Code Style (Ongoing) - **12-16 hours**
+7. ✅ **Fix deprecated APIs** (1h)
+8. ✅ **Auto-fix import ordering** (30m)
+9. ✅ **Add missing const** (1h)
+10. ✅ **Remove no-op expressions** (1-2h)
+11. ✅ **Fix line lengths** (2-3h)
+12. ✅ **Add documentation** (8-10h - incremental)
+
+---
+
+## 🛠️ Quick Wins (Automated Fixes)
+
+These can be fixed automatically with `dart fix --apply`:
+
+```bash
+# Run automated fixes
+flutter pub get
+dart fix --apply
+
+# This will fix:
+# - Import ordering
+# - Some const constructors
+# - Some deprecated APIs
+# - Some void async functions
+```
+
+**Estimated Time**: 15 minutes  
+**Issues Fixed**: ~200-300
+
+---
+
+## 📝 Notes
+
+### Current State
+- ✅ **App builds successfully** - no breaking errors
+- ✅ **All critical bugs fixed** - login, API errors, keyboard handling
+- ✅ **Riverpod 3.x migrated** - modern state management
+- ⚠️ **Code quality needs improvement** - many lint warnings
+
+### Why These Issues Exist
+- Codebase was likely developed quickly with focus on functionality
+- Debug logging (`print()`) was used for rapid development
+- Relative imports were convenient during initial development
+- Code style rules weren't strictly enforced
+
+### Production Readiness
+**Current Score**: 6.5/10
+
+**Blockers for Production**:
+- ❌ Debug logging in production code (security risk)
+- ❌ BuildContext async gaps (crash risk)
+
+**Can Ship With** (but should fix soon):
+- ⚠️ Relative imports (maintainability)
+- ⚠️ Generic catch clauses (error handling)
+- ⚠️ Missing documentation (developer experience)
+
+---
+
+## 🔍 Tools & Resources
+
+### Automated Tools
+- `dart fix --apply` - Auto-fix many issues
+- `flutter analyze` - Static analysis
+- `dart format` - Code formatting
+
+### Manual Review Needed
+- Print statement replacement (need to determine log levels)
+- BuildContext async gaps (need to understand context)
+- Exception type specification (need to know expected exceptions)
+
+---
+
+**Next Steps**: 
+1. Run `dart fix --apply` for quick wins
+2. Start Phase 1 critical fixes (print statements)
+3. Create a tracking issue/ticket for each phase

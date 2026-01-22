@@ -20,7 +20,15 @@ import 'widgets/create_collection_button.dart';
 import 'widgets/collection_result_tile.dart';
 
 /// Provider for search query state
-final searchQueryProvider = StateProvider<String>((ref) => '');
+final searchQueryProvider =
+    NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
+
+class SearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setQuery(String value) => state = value;
+}
 
 /// Provider for search results
 final searchControllerProvider =
@@ -66,7 +74,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
   void _onSearchChanged() {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 350), () {
-      ref.read(searchQueryProvider.notifier).state = _searchController.text;
+      ref.read(searchQueryProvider.notifier).setQuery(_searchController.text);
     });
   }
 
@@ -332,7 +340,7 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
 
     try {
       // Show loading
-      showDialog(
+      showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => const Center(
@@ -344,7 +352,8 @@ class _SearchCollectionsPageState extends ConsumerState<SearchCollectionsPage>
 
       // Create collection
       final repository = ref.read(savesRepositoryProvider);
-      final newCollection = await repository.createCollection(title, privacy: 'Private');
+      final newCollection =
+          await repository.createCollection(title, privacy: 'Private');
 
       // Hide loading
       if (mounted) Navigator.of(context).pop();

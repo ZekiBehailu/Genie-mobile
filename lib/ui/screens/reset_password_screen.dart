@@ -2,20 +2,20 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/errors.dart';
-import '../../core/navigation_service.dart';
-import '../../data/services/auth_service.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
-  final String? resetToken;
-
   const ResetPasswordScreen({
     super.key,
     this.resetToken,
   });
+  final String? resetToken;
 
   @override
   ConsumerState<ResetPasswordScreen> createState() =>
@@ -163,9 +163,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         const SizedBox(height: 12),
 
         // Title and subtitle
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
+          children: [
             Text(
               'Reset Password',
               style: TextStyle(
@@ -238,15 +238,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               return 'Password must be at least 8 characters';
             }
             // Check for uppercase
-            if (!value.contains(RegExp(r'[A-Z]'))) {
+            if (!value.contains(RegExp('[A-Z]'))) {
               return 'Must contain at least one uppercase letter';
             }
             // Check for lowercase
-            if (!value.contains(RegExp(r'[a-z]'))) {
+            if (!value.contains(RegExp('[a-z]'))) {
               return 'Must contain at least one lowercase letter';
             }
             // Check for number
-            if (!value.contains(RegExp(r'[0-9]'))) {
+            if (!value.contains(RegExp('[0-9]'))) {
               return 'Must contain at least one number';
             }
             // Check for special character
@@ -339,7 +339,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     );
   }
 
-  void _handleResetPassword() async {
+  Future<void> _handleResetPassword() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -384,8 +384,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     }
 
     try {
-      print('🚀 Starting password reset process...');
-
       // Call the reset password API
       final success = await AuthService.resetPassword(
         token: _tokenController.text.trim(),
@@ -396,14 +394,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         throw Exception('Password reset failed');
       }
 
-      print('✅ Password reset successful!');
-
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -423,8 +419,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           ),
         );
 
-        print('🎉 Success! Navigating to login screen in 2 seconds...');
-
         // Wait 2 seconds for user to see the message
         await Future.delayed(const Duration(seconds: 2));
 
@@ -435,7 +429,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our auth service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[RESET_PASSWORD_SCREEN] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         setState(() {
@@ -460,7 +454,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -468,27 +461,27 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e(
+          '[RESET_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Invalid or expired token. Please request again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -501,7 +494,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Password reset process completed!');
       }
     }
   }

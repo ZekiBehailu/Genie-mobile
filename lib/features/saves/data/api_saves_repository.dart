@@ -3,13 +3,14 @@ import 'dart:io' as io;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../core/constants.dart';
-import '../../../core/errors.dart';
-import '../../../core/image_utils.dart';
-import '../../../core/session_service.dart';
-import '../../../data/services/auth_service.dart';
-import '../domain/models/collection.dart';
-import 'saves_repository.dart';
+import 'package:genie_mobile/core/constants.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/image_utils.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 
 /// Real API implementation of SavesRepository
 class ApiSavesRepository implements SavesRepository {
@@ -17,7 +18,7 @@ class ApiSavesRepository implements SavesRepository {
   static const String _listsEndpoint = 'api/lists';
 
   static Future<String?> _getSessionToken() async {
-    return await SessionService.sessionToken;
+    return SessionService.sessionToken;
   }
 
   @override
@@ -25,8 +26,6 @@ class ApiSavesRepository implements SavesRepository {
     String? query,
     String? sort,
   }) async {
-    print('🚀 [SAVES_REPO] Fetching home collections');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -35,7 +34,6 @@ class ApiSavesRepository implements SavesRepository {
 
       // Use /api/collections/my to get user's collections
       final url = Uri.parse('${AppConstants.baseUrl}/$_collectionsEndpoint/my');
-      print('🌐 Request URL: $url');
 
       final response = await http.get(
         url,
@@ -46,15 +44,9 @@ class ApiSavesRepository implements SavesRepository {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      final responsePreview = response.body.length > 200 
-          ? '${response.body.substring(0, 200)}...' 
-          : response.body;
-      print('📄 Response Body: $responsePreview');
-
       if (response.statusCode == 200) {
         final dynamic responseData = jsonDecode(response.body);
-        
+
         // Handle both response formats: direct List or Map with 'collections' key
         List<dynamic> collectionsData;
         if (responseData is List) {
@@ -66,42 +58,50 @@ class ApiSavesRepository implements SavesRepository {
         } else {
           throw const HttpException('Invalid response format from server.');
         }
-        
-        print('✅ Found ${collectionsData.length} collections');
+        // No logging for routine successful requests - only log errors
 
-        final List<CollectionSection> collections = [];
+        final collections = <CollectionSection>[];
 
         for (final collectionData in collectionsData) {
           final collectionMap = collectionData as Map<String, dynamic>?;
           if (collectionMap == null) continue;
-          
+
           // Get lists for this collection
           final collectionId = collectionMap['id'] as String?;
           if (collectionId == null || collectionId.isEmpty) continue;
-          
+
           final lists = await _fetchCollectionLists(collectionId, token);
 
-          collections.add(CollectionSection(
-            id: collectionId,
-            title: collectionMap['name'] as String? ?? 'Collection',
-            listsCount: lists.length,
-            createdAt: collectionMap['createdAt'] != null
-                ? DateTime.parse(collectionMap['createdAt'] as String)
-                : DateTime.now(),
-            updatedAt: collectionMap['updatedAt'] != null
-                ? DateTime.parse(collectionMap['updatedAt'] as String)
-                : DateTime.now(),
-            lists: lists,
-          ));
+          collections.add(
+            CollectionSection(
+              id: collectionId,
+              title: collectionMap['name'] as String? ?? 'Collection',
+              listsCount: lists.length,
+              createdAt: collectionMap['createdAt'] != null
+                  ? DateTime.parse(collectionMap['createdAt'] as String)
+                  : DateTime.now(),
+              updatedAt: collectionMap['updatedAt'] != null
+                  ? DateTime.parse(collectionMap['updatedAt'] as String)
+                  : DateTime.now(),
+              lists: lists,
+            ),
+          );
         }
 
         // Apply search filter if query is provided
         if (query != null && query.isNotEmpty) {
           return collections
-              .where((collection) =>
-                  collection.title.toLowerCase().contains(query.toLowerCase()) ||
-                  collection.lists.any((list) =>
-                      list.title.toLowerCase().contains(query.toLowerCase())))
+              .where(
+                (collection) =>
+                    collection.title
+                        .toLowerCase()
+                        .contains(query.toLowerCase()) ||
+                    collection.lists.any(
+                      (list) => list.title
+                          .toLowerCase()
+                          .contains(query.toLowerCase()),
+                    ),
+              )
               .toList();
         }
 
@@ -110,43 +110,41 @@ class ApiSavesRepository implements SavesRepository {
           switch (sort) {
             case 'title_asc':
               collections.sort((a, b) => a.title.compareTo(b.title));
-              break;
             case 'title_desc':
               collections.sort((a, b) => b.title.compareTo(a.title));
-              break;
             case 'count_asc':
               collections.sort((a, b) => a.listsCount.compareTo(b.listsCount));
-              break;
             case 'count_desc':
               collections.sort((a, b) => b.listsCount.compareTo(a.listsCount));
-              break;
           }
         }
 
         return collections;
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
-        print('⚠️ [SAVES_REPO] 401 Unauthorized - Attempting token refresh...');
         final refreshed = await AuthService.refreshTokens();
-        
+
         if (refreshed) {
-          print('✅ [SAVES_REPO] Token refresh successful! Retrying request...');
           // Retry the request with new token
           return await fetchHomeCollections(query: query, sort: sort);
         } else {
           throw const HttpException('Session expired. Please login again.');
         }
       } else {
-        throw HttpException('Failed to fetch collections: ${response.statusCode}');
+        throw HttpException(
+            'Failed to fetch collections: ${response.statusCode}');
       }
     } on io.SocketException {
-      throw const HttpException('No internet connection. Please check your network.');
+      throw const HttpException(
+          'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e.toString()}');
+      throw HttpException('Network error: ${e}');
     } on FormatException {
       throw const HttpException('Invalid response from server.');
-    } catch (e) {
-      throw HttpException('Error fetching collections: ${e.toString()}');
+    } catch (e, stackTrace) {
+      if (e is HttpException) rethrow;
+      AppLogger.e('[SAVES_REPO] Error fetching collections: $e', e, stackTrace);
+      throw HttpException('Error fetching collections: ${e}');
     }
   }
 
@@ -160,9 +158,6 @@ class ApiSavesRepository implements SavesRepository {
         '${AppConstants.baseUrl}/$_listsEndpoint/collection/$collectionId',
       );
 
-      print('🔄 [SAVES_REPO] Fetching lists for collection: $collectionId');
-      print('🌐 URL: $url');
-
       final response = await http.get(
         url,
         headers: {
@@ -172,38 +167,28 @@ class ApiSavesRepository implements SavesRepository {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 [SAVES_REPO] Lists response status: ${response.statusCode}');
-      print('📄 [SAVES_REPO] Lists response body: ${response.body.length > 500 ? response.body.substring(0, 500) + "..." : response.body}');
-
       if (response.statusCode == 200) {
         final responseBody = response.body;
-        print('📄 [SAVES_REPO] Full response body: $responseBody');
-        
+
         dynamic decodedData;
         try {
           decodedData = jsonDecode(responseBody);
-          print('✅ [SAVES_REPO] JSON decoded successfully');
-          print('📦 [SAVES_REPO] Decoded data type: ${decodedData.runtimeType}');
-        } catch (e) {
-          print('❌ [SAVES_REPO] JSON decode error: $e');
+        } catch (e, stackTrace) {
+          AppLogger.e('[SAVES_REPO] JSON decode error: $e', e, stackTrace);
           return [];
         }
-        
+
         // Handle different response structures
-        List<dynamic> listsData = [];
-        
+        var listsData = <dynamic>[];
+
         if (decodedData is List) {
           // API returns list directly
-          print('📋 [SAVES_REPO] Response is a List directly');
           listsData = decodedData;
         } else if (decodedData is Map<String, dynamic>) {
           // API returns object with lists key
-          print('📋 [SAVES_REPO] Response is a Map, looking for lists key...');
-          
           // Try different possible keys
           if (decodedData.containsKey('lists')) {
             listsData = decodedData['lists'] as List<dynamic>? ?? [];
-            print('✅ [SAVES_REPO] Found lists key with ${listsData.length} items');
           } else if (decodedData.containsKey('data')) {
             final data = decodedData['data'];
             if (data is List) {
@@ -211,61 +196,45 @@ class ApiSavesRepository implements SavesRepository {
             } else if (data is Map && data.containsKey('lists')) {
               listsData = data['lists'] as List<dynamic>? ?? [];
             }
-            print('✅ [SAVES_REPO] Found data key with ${listsData.length} items');
           } else {
-            // Check all keys to see what we got
-            print('⚠️ [SAVES_REPO] No lists or data key found. Available keys: ${decodedData.keys.toList()}');
             // Maybe the response is the list itself wrapped?
             if (decodedData.length == 1 && decodedData.values.first is List) {
               listsData = decodedData.values.first as List<dynamic>;
-              print('✅ [SAVES_REPO] Found list in single map value');
             }
           }
         }
 
-        print('✅ [SAVES_REPO] Final listsData count: ${listsData.length}');
-        
         if (listsData.isEmpty) {
-          print('⚠️ [SAVES_REPO] WARNING: No lists found in API response!');
-          print('   This could mean:');
-          print('   1. Collection has no lists');
-          print('   2. API response structure is different');
-          print('   3. Backend sync delay');
-          print('   Full response was: $responseBody');
+          // No logging for empty lists - this is normal for new collections
         }
 
-        final List<SavedListCard> lists = [];
-        
-        for (int i = 0; i < listsData.length; i++) {
+        final lists = <SavedListCard>[];
+
+        for (var i = 0; i < listsData.length; i++) {
           final listData = listsData[i];
-          print('🔍 [SAVES_REPO] Processing list item $i: ${listData.runtimeType}');
-          
+
           final listMap = listData as Map<String, dynamic>?;
           if (listMap == null) {
-            print('⚠️ [SAVES_REPO] List item $i is null, skipping');
+            // Skip null items silently - no logging needed for routine data issues
             continue;
           }
-          
-          print('   List item $i keys: ${listMap.keys.toList()}');
-          
+
           final listId = listMap['id'] as String?;
           if (listId == null || listId.isEmpty) {
-            print('⚠️ [SAVES_REPO] List item $i has no ID, skipping');
-            print('   Available keys: ${listMap.keys.toList()}');
+            // Skip items without ID silently - no logging needed for routine data issues
             continue;
           }
-          
+
           final listName = listMap['name'] as String? ?? 'List';
-          print('✅ [SAVES_REPO] Processing list: $listName (ID: $listId)');
-          
+
           // Get preview images from items
-          final List<dynamic> itemsData = listMap['items'] as List<dynamic>? ?? [];
-          final List<String> previewImages = [];
-          
+          final itemsData = listMap['items'] as List<dynamic>? ?? [];
+          final previewImages = <String>[];
+
           for (final itemData in itemsData.take(3)) {
             final itemMap = itemData as Map<String, dynamic>?;
             if (itemMap == null) continue;
-            
+
             final imageUrl = ImageUtils.getItemImageUrl(itemMap);
             if (imageUrl.isNotEmpty) {
               previewImages.add(imageUrl);
@@ -275,46 +244,48 @@ class ApiSavesRepository implements SavesRepository {
           // Determine if collage (has multiple images)
           final isCollage = previewImages.length > 1;
 
-          lists.add(SavedListCard(
-            id: listId,
-            title: listName,
-            itemsCount: listMap['itemsCount'] as int? ?? 
-                       (listMap['items'] as List<dynamic>?)?.length ?? 0,
-            previewImages: previewImages,
-            isCollage: isCollage,
-          ));
+          lists.add(
+            SavedListCard(
+              id: listId,
+              title: listName,
+              itemsCount: listMap['itemsCount'] as int? ??
+                  (listMap['items'] as List<dynamic>?)?.length ??
+                  0,
+              previewImages: previewImages,
+              isCollage: isCollage,
+            ),
+          );
         }
-        
-        print('✅ [SAVES_REPO] Returning ${lists.length} lists');
+
         return lists;
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
-        print('⚠️ [SAVES_REPO] 401 Unauthorized - Attempting token refresh...');
         final refreshed = await AuthService.refreshTokens();
-        
+
         if (refreshed) {
-          print('✅ [SAVES_REPO] Token refresh successful! Retrying...');
           final newToken = await SessionService.sessionToken;
           if (newToken != null) {
             return await _fetchCollectionLists(collectionId, newToken);
           }
         }
-        print('❌ [SAVES_REPO] Token refresh failed');
+        AppLogger.w('[SAVES_REPO] Token refresh failed for collection lists');
         return [];
       }
 
-      print('⚠️ [SAVES_REPO] Unexpected status code: ${response.statusCode}');
+      AppLogger.w(
+          '[SAVES_REPO] Unexpected status code: ${response.statusCode}');
       return [];
-    } catch (e) {
-      print('❌ [SAVES_REPO] Error fetching lists for collection $collectionId: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[SAVES_REPO] Error fetching lists for collection $collectionId: $e',
+          e,
+          stackTrace);
       return [];
     }
   }
 
   @override
   Future<CollectionSection> fetchCollectionById(String collectionId) async {
-    print('🚀 [SAVES_REPO] Fetching collection: $collectionId');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -335,9 +306,10 @@ class ApiSavesRepository implements SavesRepository {
       ).timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body) as Map<String, dynamic>;
-        final collectionMap = data['collection'] as Map<String, dynamic>? ?? data;
-        
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final collectionMap =
+            data['collection'] as Map<String, dynamic>? ?? data;
+
         final lists = await _fetchCollectionLists(collectionId, token);
 
         return CollectionSection(
@@ -358,21 +330,20 @@ class ApiSavesRepository implements SavesRepository {
         throw Exception('Failed to fetch collection: ${response.statusCode}');
       }
     } catch (e) {
-      throw Exception('Error fetching collection: ${e.toString()}');
+      throw Exception('Error fetching collection: ${e}');
     }
   }
 
   @override
   Future<SavedListCard> fetchListById(String listId) async {
-    print('🚀 [SAVES_REPO] Fetching list: $listId');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
         throw const HttpException('Not authenticated. Please login again.');
       }
 
-      final url = Uri.parse('${AppConstants.baseUrl}/$_listsEndpoint/single/$listId');
+      final url =
+          Uri.parse('${AppConstants.baseUrl}/$_listsEndpoint/single/$listId');
 
       final response = await http.get(
         url,
@@ -384,17 +355,17 @@ class ApiSavesRepository implements SavesRepository {
       ).timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body) as Map<String, dynamic>;
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
         final listMap = data['list'] as Map<String, dynamic>? ?? data;
-        
+
         // Get preview images from items
-        final List<dynamic> itemsData = listMap['items'] as List<dynamic>? ?? [];
-        final List<String> previewImages = [];
-        
+        final itemsData = listMap['items'] as List<dynamic>? ?? [];
+        final previewImages = <String>[];
+
         for (final itemData in itemsData.take(3)) {
           final itemMap = itemData as Map<String, dynamic>?;
           if (itemMap == null) continue;
-          
+
           final imageUrl = ImageUtils.getItemImageUrl(itemMap);
           if (imageUrl.isNotEmpty) {
             previewImages.add(imageUrl);
@@ -414,7 +385,7 @@ class ApiSavesRepository implements SavesRepository {
         throw Exception('Failed to fetch list: ${response.statusCode}');
       }
     } catch (e) {
-      throw Exception('Error fetching list: ${e.toString()}');
+      throw Exception('Error fetching list: ${e}');
     }
   }
 
@@ -423,8 +394,6 @@ class ApiSavesRepository implements SavesRepository {
     String query, {
     int limit = 20,
   }) async {
-    print('🚀 [SAVES_REPO] Searching collections: $query');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -449,62 +418,65 @@ class ApiSavesRepository implements SavesRepository {
       ).timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body) as Map<String, dynamic>;
-        final List<dynamic> collectionsData = data['collections'] as List<dynamic>? ?? [];
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final collectionsData = data['collections'] as List<dynamic>? ?? [];
 
-        final List<CollectionSummary> validCollections = [];
-        
+        final validCollections = <CollectionSummary>[];
+
         for (final collectionData in collectionsData) {
           final collectionMap = collectionData as Map<String, dynamic>?;
           if (collectionMap == null) continue;
-          
+
           final collectionId = collectionMap['id'] as String?;
           if (collectionId == null || collectionId.isEmpty) continue;
-          
-          validCollections.add(CollectionSummary(
-            id: collectionId,
-            title: collectionMap['name'] as String? ?? 'Collection',
-            listsCount: collectionMap['listsCount'] as int? ?? 0,
-            createdAt: collectionMap['createdAt'] != null
-                ? DateTime.parse(collectionMap['createdAt'] as String)
-                : DateTime.now(),
-            updatedAt: collectionMap['updatedAt'] != null
-                ? DateTime.parse(collectionMap['updatedAt'] as String)
-                : DateTime.now(),
-          ));
+
+          validCollections.add(
+            CollectionSummary(
+              id: collectionId,
+              title: collectionMap['name'] as String? ?? 'Collection',
+              listsCount: collectionMap['listsCount'] as int? ?? 0,
+              createdAt: collectionMap['createdAt'] != null
+                  ? DateTime.parse(collectionMap['createdAt'] as String)
+                  : DateTime.now(),
+              updatedAt: collectionMap['updatedAt'] != null
+                  ? DateTime.parse(collectionMap['updatedAt'] as String)
+                  : DateTime.now(),
+            ),
+          );
         }
-        
+
         return validCollections;
       }
 
       return [];
-    } catch (e) {
-      print('⚠️ Error searching collections: $e');
+    } catch (e, stackTrace) {
+      AppLogger.w(
+          '[SAVES_REPO] Error searching collections: $e', e, stackTrace);
       return [];
     }
   }
 
   @override
-  Future<CollectionSummary> createCollection(String title, {String? privacy}) async {
-    print('🚀 [SAVES_REPO] Creating collection: $title');
-
+  Future<CollectionSummary> createCollection(String title,
+      {String? privacy}) async {
     try {
       final token = await _getSessionToken();
       if (token == null) {
         throw const HttpException('Not authenticated. Please login again.');
       }
 
-      final url = Uri.parse('${AppConstants.baseUrl}/$_collectionsEndpoint/create');
+      final url =
+          Uri.parse('${AppConstants.baseUrl}/$_collectionsEndpoint/create');
 
       // Build request body
       final requestBody = <String, dynamic>{
         'name': title.trim(),
       };
-      
+
       // Add privacy if provided, convert to uppercase format expected by API
       if (privacy != null && privacy.isNotEmpty) {
         // Convert privacy string to API format (PUBLIC, PRIVATE, etc.)
-        String privacyValue = privacy.toUpperCase();
+        var privacyValue = privacy.toUpperCase();
         // Handle "ME ONLY" -> API might expect "PRIVATE" or a different value
         // Based on API docs, privacy values are typically: PUBLIC, PRIVATE
         if (privacyValue == 'ME ONLY' || privacyValue == 'MEONLY') {
@@ -516,24 +488,22 @@ class ApiSavesRepository implements SavesRepository {
         requestBody['privacy'] = 'PRIVATE';
       }
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
-
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(requestBody),
-      ).timeout(AppConstants.apiTimeout);
-
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      final response = await http
+          .post(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> data = jsonDecode(response.body) as Map<String, dynamic>;
-        final collectionMap = data['collection'] as Map<String, dynamic>? ?? data;
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final collectionMap =
+            data['collection'] as Map<String, dynamic>? ?? data;
 
         return CollectionSummary(
           id: collectionMap['id'] as String,
@@ -551,34 +521,32 @@ class ApiSavesRepository implements SavesRepository {
           response.body,
           fallback: 'Failed to create collection. Invalid request.',
         );
-        if (kDebugMode) {
-          print('❌ [SAVES_REPO] 400 Bad Request: $errorMessage');
-        }
         throw HttpException(errorMessage);
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
-        print('⚠️ [SAVES_REPO] 401 Unauthorized - Attempting token refresh...');
         final refreshed = await AuthService.refreshTokens();
-        
+
         if (refreshed) {
-          print('✅ [SAVES_REPO] Token refresh successful! Retrying request...');
           // Retry the request with new token
           return await createCollection(title, privacy: privacy);
         } else {
           throw const HttpException('Session expired. Please login again.');
         }
       } else {
-        throw HttpException('Failed to create collection: ${response.statusCode}');
+        throw HttpException(
+            'Failed to create collection: ${response.statusCode}');
       }
     } on HttpException {
       rethrow;
     } on io.SocketException {
-      throw const HttpException('No internet connection. Please check your network.');
+      throw const HttpException(
+          'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e.toString()}');
-    } catch (e) {
+      throw HttpException('Network error: ${e}');
+    } catch (e, stackTrace) {
       if (e is HttpException) rethrow;
-      throw HttpException('Error creating collection: ${e.toString()}');
+      AppLogger.e('[SAVES_REPO] Error creating collection: $e', e, stackTrace);
+      throw HttpException('Error creating collection: ${e}');
     }
   }
 
@@ -588,8 +556,6 @@ class ApiSavesRepository implements SavesRepository {
     required String title,
     String? privacy,
   }) async {
-    print('🚀 [SAVES_REPO] Updating collection: $id');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -607,19 +573,22 @@ class ApiSavesRepository implements SavesRepository {
         requestBody['privacy'] = privacy;
       }
 
-      final response = await http.patch(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode(requestBody),
-      ).timeout(AppConstants.apiTimeout);
+      final response = await http
+          .patch(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body) as Map<String, dynamic>;
-        final collectionMap = data['collection'] as Map<String, dynamic>? ?? data;
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final collectionMap =
+            data['collection'] as Map<String, dynamic>? ?? data;
 
         return CollectionSummary(
           id: id,
@@ -635,43 +604,43 @@ class ApiSavesRepository implements SavesRepository {
       } else if (response.statusCode == 400) {
         try {
           final errorData = jsonDecode(response.body);
-          final errorMessage = errorData['message'] as String? ?? 
-                              errorData['error'] as String? ?? 
-                              'Invalid request. Please check your input.';
+          final errorMessage = errorData['message'] as String? ??
+              errorData['error'] as String? ??
+              'Invalid request. Please check your input.';
           throw HttpException(errorMessage);
         } catch (e) {
           if (e is HttpException) rethrow;
-          throw HttpException('Failed to update collection: Invalid request (400)');
+          throw const HttpException(
+              'Failed to update collection: Invalid request (400)');
         }
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
-        print('⚠️ [SAVES_REPO] 401 Unauthorized - Attempting token refresh...');
         final refreshed = await AuthService.refreshTokens();
-        
+
         if (refreshed) {
-          print('✅ [SAVES_REPO] Token refresh successful! Retrying request...');
           // Retry the request with new token
           return await updateCollection(id: id, title: title, privacy: privacy);
         } else {
           throw const HttpException('Session expired. Please login again.');
         }
       } else {
-        throw HttpException('Failed to update collection: ${response.statusCode}');
+        throw HttpException(
+            'Failed to update collection: ${response.statusCode}');
       }
     } on io.SocketException {
-      throw const HttpException('No internet connection. Please check your network.');
+      throw const HttpException(
+          'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e.toString()}');
-    } catch (e) {
+      throw HttpException('Network error: ${e}');
+    } catch (e, stackTrace) {
       if (e is HttpException) rethrow;
-      throw HttpException('Error updating collection: ${e.toString()}');
+      AppLogger.e('[SAVES_REPO] Error updating collection: $e', e, stackTrace);
+      throw HttpException('Error updating collection: ${e}');
     }
   }
 
   @override
   Future<void> deleteCollection(String id) async {
-    print('🚀 [SAVES_REPO] Deleting collection: $id');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -692,16 +661,14 @@ class ApiSavesRepository implements SavesRepository {
       ).timeout(AppConstants.apiTimeout);
 
       if (response.statusCode == 200 || response.statusCode == 204) {
-        print('✅ Collection deleted successfully');
+        // No logging for routine successful deletion - only log errors
       } else if (response.statusCode == 404) {
         throw const HttpException('Collection not found.');
       } else if (response.statusCode == 401) {
         // Attempt token refresh on 401
-        print('⚠️ [SAVES_REPO] 401 Unauthorized - Attempting token refresh...');
         final refreshed = await AuthService.refreshTokens();
-        
+
         if (refreshed) {
-          print('✅ [SAVES_REPO] Token refresh successful! Retrying request...');
           // Retry the request with new token
           await deleteCollection(id);
           return;
@@ -709,18 +676,20 @@ class ApiSavesRepository implements SavesRepository {
           throw const HttpException('Session expired. Please login again.');
         }
       } else {
-        throw HttpException('Failed to delete collection: ${response.statusCode}');
+        throw HttpException(
+            'Failed to delete collection: ${response.statusCode}');
       }
     } on io.SocketException {
-      throw const HttpException('No internet connection. Please check your network.');
+      throw const HttpException(
+          'No internet connection. Please check your network.');
     } on http.ClientException catch (e) {
-      throw HttpException('Network error: ${e.toString()}');
-    } catch (e) {
+      throw HttpException('Network error: ${e}');
+    } catch (e, stackTrace) {
       if (e is HttpException) {
         rethrow;
       }
-      throw HttpException('Error deleting collection: ${e.toString()}');
+      AppLogger.e('[SAVES_REPO] Error deleting collection: $e', e, stackTrace);
+      throw HttpException('Error deleting collection: ${e}');
     }
   }
 }
-

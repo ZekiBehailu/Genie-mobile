@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import '../../core/errors.dart';
-import '../../data/models/user_model.dart';
-import '../../data/services/user_service.dart';
-import 'add_address_popup.dart';
-import 'edit_address_popup.dart';
-import 'delete_address_popup.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
+import 'package:genie_mobile/ui/widgets/add_address_popup.dart';
+import 'package:genie_mobile/ui/widgets/edit_address_popup.dart';
+import 'package:genie_mobile/ui/widgets/delete_address_popup.dart';
 
 class SavedAddressesPopup extends StatefulWidget {
-  final List<Address> userAddresses;
-
   const SavedAddressesPopup({
     super.key,
     this.userAddresses = const [],
   });
+  final List<Address> userAddresses;
 
   @override
   State<SavedAddressesPopup> createState() => _SavedAddressesPopupState();
@@ -296,7 +296,6 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
             color: address.isDefault
                 ? const Color(0xFF7D54E3)
                 : const Color(0xFF121212),
-            width: 1,
           ),
           borderRadius: BorderRadius.circular(100),
         ),
@@ -388,9 +387,7 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
   }
 
   // Action handlers
-  void _onAddAddress() async {
-    print('📍 Opening add address popup...');
-
+  Future<void> _onAddAddress() async {
     final result = await showModalBottomSheet<List<Address>>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -400,17 +397,13 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
 
     // If addresses were returned, update the list
     if (result != null && mounted) {
-      print('✅ Received updated addresses: ${result.length} addresses');
       setState(() {
         addresses = result;
       });
-      print('🔄 Address list updated in UI');
     }
   }
 
-  void _onEditAddress(Address address) async {
-    print('📍 Opening edit address popup for: ${address.title}');
-
+  Future<void> _onEditAddress(Address address) async {
     final result = await showModalBottomSheet<List<Address>>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -420,17 +413,13 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
 
     // If addresses were returned, update the list
     if (result != null && mounted) {
-      print('✅ Received updated addresses: ${result.length} addresses');
       setState(() {
         addresses = result;
       });
-      print('🔄 Address list updated in UI');
     }
   }
 
-  void _onDeleteAddress(Address address) async {
-    print('📍 Opening delete address confirmation for: ${address.title}');
-
+  Future<void> _onDeleteAddress(Address address) async {
     final result = await showModalBottomSheet<List<Address>>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -440,17 +429,13 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
 
     // If addresses were returned, update the list
     if (result != null && mounted) {
-      print('✅ Received updated addresses: ${result.length} addresses');
       setState(() {
         addresses = result;
       });
-      print('🔄 Address list updated in UI');
     }
   }
 
-  void _onSelectDefault(Address address) async {
-    print('📍 Setting default address: ${address.title}');
-
+  Future<void> _onSelectDefault(Address address) async {
     // Set loading state for this specific address
     setState(() {
       _loadingAddressId = address.id;
@@ -463,9 +448,6 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
       if (updatedUser == null) {
         throw Exception('Failed to set default address');
       }
-
-      print('✅ Default address set successfully!');
-      print('📍 User now has ${updatedUser.addresses.length} addresses');
 
       if (mounted) {
         // Update addresses list with API response
@@ -497,12 +479,10 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
             ),
           ),
         );
-
-        print('🎉 Default address updated in UI!');
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our user service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[SAVED_ADDRESSES_POPUP] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         setState(() {
@@ -524,7 +504,6 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -532,9 +511,10 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e(
+          '[SAVED_ADDRESSES_POPUP] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         setState(() {
@@ -543,20 +523,19 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to update default address. Please try again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -565,9 +544,7 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
         );
       }
     } finally {
-      if (mounted) {
-        print('✅ Set default address process completed!');
-      }
+      // Process completed
     }
   }
 }

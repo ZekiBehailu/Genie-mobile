@@ -5,19 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../data/models/user_model.dart';
-import '../../state/user_providers.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/state/user_providers.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
-  final UserModel? currentUser;
-
   const EditProfileScreen({
     super.key,
     this.currentUser,
   });
+  final UserModel? currentUser;
 
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -366,7 +366,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
         if (_isUploadingAvatar)
           const Padding(
-            padding: EdgeInsets.only(top: 8.0),
+            padding: EdgeInsets.only(top: 8),
             child: Text(
               'Uploading...',
               style: TextStyle(
@@ -395,7 +395,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Widget _buildAvatarPlaceholder() {
-    return Container(
+    return ColoredBox(
       color: Colors.grey.shade200,
       child: Center(
         child: CircularProgressIndicator(
@@ -409,7 +409,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget _buildAvatarFallback() {
     // Show user initials if available
     final initials = widget.currentUser?.initials ?? '?';
-    return Container(
+    return ColoredBox(
       color: const Color(0xFF6C63FF).withOpacity(0.1),
       child: Center(
         child: Text(
@@ -426,7 +426,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Widget _buildAvatarLoadingState() {
-    return Container(
+    return ColoredBox(
       color: Colors.grey.shade100,
       child: const Center(
         child: CircularProgressIndicator(
@@ -543,9 +543,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     try {
-      print('📸 Picking image from $source...');
-
-      final XFile? pickedFile = await _picker.pickImage(
+      final pickedFile = await _picker.pickImage(
         source: source,
         imageQuality: 80, // Compress to 80% quality
         maxWidth: 1024, // Limit width to 1024px
@@ -553,16 +551,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       );
 
       if (pickedFile == null) {
-        print('❌ No image selected');
         return;
       }
 
-      print('✅ Image selected: ${pickedFile.path}');
-
       // Upload the avatar
       await _uploadAvatar(File(pickedFile.path));
-    } catch (e) {
-      print('❌ Error picking image: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[EDIT_PROFILE_SCREEN] Error picking image: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -573,7 +569,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Failed to pick image: ${e.toString()}',
+                    'Failed to pick image: ${e}',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
@@ -597,15 +593,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     });
 
     try {
-      print('🚀 Starting avatar upload...');
-
       final userNotifier = ref.read(userStateProvider.notifier);
       final success = await userNotifier.uploadAvatar(imageFile);
 
       if (success) {
         // Get updated user data from provider
         final updatedUser = ref.read(currentUserProvider);
-        print('✅ Avatar uploaded successfully: ${updatedUser?.avatar}');
 
         setState(() {
           _currentAvatarKey = updatedUser?.avatar;
@@ -615,8 +608,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Row(
-                children: const [
+              content: const Row(
+                children: [
                   Icon(Icons.check_circle, color: Colors.white),
                   SizedBox(width: 12),
                   Expanded(
@@ -639,8 +632,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       } else {
         throw Exception('Upload failed');
       }
-    } catch (e) {
-      print('❌ Upload error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[EDIT_PROFILE_SCREEN] Upload error: $e', e, stackTrace);
 
       setState(() {
         _isUploadingAvatar = false;
@@ -667,7 +660,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -678,7 +670,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
-  void _handleSave() async {
+  Future<void> _handleSave() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -715,8 +707,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
 
     try {
-      print('🚀 Starting profile update...');
-
       // Call the update profile via provider
       final userNotifier = ref.read(userStateProvider.notifier);
       final success = await userNotifier.updateProfile(
@@ -732,14 +722,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       // Get updated user from provider
       final updatedUser = ref.read(currentUserProvider);
 
-      print('✅ Profile update successful!');
-
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -759,8 +747,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
         );
 
-        print('🎉 Success! Returning to profile screen with updated data...');
-
         // Wait a moment for user to see the success message
         await Future.delayed(const Duration(milliseconds: 500));
 
@@ -769,9 +755,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           Navigator.of(context).pop(updatedUser);
         }
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any exceptions
-      print('❌ Update error: ${e.toString()}');
+      AppLogger.e('[EDIT_PROFILE_SCREEN] Update error: $e', e, stackTrace);
 
       // Get error from provider if available
       final userState = ref.read(userStateProvider);
@@ -801,7 +787,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -814,7 +799,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Profile update process completed!');
       }
     }
   }

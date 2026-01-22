@@ -1,7 +1,8 @@
-import '../../../core/errors.dart';
-import '../../../core/session_service.dart';
-import '../models/link_model.dart';
-import '../../products/services/product_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/features/links/models/link_model.dart';
+import 'package:genie_mobile/features/products/services/product_service.dart';
 
 /// Link service for handling link-related API calls
 class LinkService {
@@ -10,26 +11,22 @@ class LinkService {
 
   /// Get session token for authenticated requests
   static Future<String?> _getSessionToken() async {
-    return await SessionService.sessionToken;
+    return SessionService.sessionToken;
   }
 
   /// Extract metadata from a URL
   /// Note: The API extracts metadata automatically when creating items
   /// This method is kept for preview purposes but metadata will be extracted by the API
   static Future<LinkMetadata> extractMetadata(String url) async {
-    print('🚀 [LINK_SERVICE] Extracting metadata for: $url');
-    
     // Metadata extraction is handled by the API when creating items
     // For preview, we can return basic metadata from URL
     try {
       final uri = Uri.parse(url);
       return LinkMetadata(
         title: uri.host.replaceFirst('www.', ''),
-        description: null,
-        imageUrl: null,
       );
-    } catch (e) {
-      print('⚠️ Error parsing URL: ${e.toString()}');
+    } catch (e, stackTrace) {
+      AppLogger.w('[LINK_SERVICE] Error parsing URL: $e', e, stackTrace);
       return const LinkMetadata();
     }
   }
@@ -44,8 +41,6 @@ class LinkService {
     String? imageUrl,
     String? category,
   }) async {
-    print('🚀 [LINK_SERVICE] Adding link to collection: $collectionId');
-
     try {
       final token = await _getSessionToken();
       if (token == null) {
@@ -63,8 +58,7 @@ class LinkService {
         category: category,
         description: description,
       );
-
-      print('✅ Link added successfully as product: ${product.id}');
+      // No logging for routine link addition - only log errors
 
       return {
         'success': true,
@@ -75,7 +69,7 @@ class LinkService {
     } on HttpException {
       rethrow;
     } catch (e) {
-      throw HttpException('Error adding link: ${e.toString()}');
+      throw HttpException('Error adding link: ${e}');
     }
   }
 
@@ -83,8 +77,6 @@ class LinkService {
   /// Note: This feature may not be available in the API
   /// Returns empty list if not available
   static Future<List<LinkModel>> getSuggestions({String? query}) async {
-    print('🚀 [LINK_SERVICE] Getting link suggestions');
-    
     // Link suggestions endpoint may not exist in the API
     // Return empty list for now
     // TODO: Implement if API provides suggestions endpoint
@@ -105,4 +97,3 @@ class LinkService {
     }
   }
 }
-

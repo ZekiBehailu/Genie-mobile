@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/errors.dart';
-import '../../core/navigation_service.dart';
-import '../../core/session_service.dart';
-import '../../state/user_providers.dart';
-import '../../data/services/auth_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/state/user_providers.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
 
 class LogoutDialog extends ConsumerWidget {
   const LogoutDialog({super.key});
@@ -94,9 +95,9 @@ class LogoutDialog extends ConsumerWidget {
         const SizedBox(height: 16),
 
         // Title and subtitle
-        Column(
+        const Column(
           children: [
-            const Text(
+            Text(
               'Log out?',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -107,8 +108,8 @@ class LogoutDialog extends ConsumerWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Are you sure you want to log out?',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -224,9 +225,7 @@ class LogoutDialog extends ConsumerWidget {
     );
   }
 
-  void _handleLogout(BuildContext context, WidgetRef ref) async {
-    print('🚀 Starting logout process...');
-
+  Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
     // Close the modal first
     if (context.mounted) {
       Navigator.of(context).pop();
@@ -234,7 +233,7 @@ class LogoutDialog extends ConsumerWidget {
 
     // Show loading indicator
     if (!context.mounted) return;
-    
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -250,16 +249,16 @@ class LogoutDialog extends ConsumerWidget {
       final success = await AuthService.logoutUser().timeout(
         const Duration(seconds: 10),
         onTimeout: () {
-          print('⚠️ Logout timeout - proceeding with local logout');
+          AppLogger.w(
+              '[LOGOUT_DIALOG] Logout timeout - proceeding with local logout');
           return false;
         },
       );
 
       if (!success) {
-        print('⚠️ Logout API returned false - proceeding with local logout');
+        AppLogger.w(
+            '[LOGOUT_DIALOG] Logout API returned false - proceeding with local logout');
       }
-
-      print('✅ Logout API call successful!');
 
       // Always clear state, even if API call failed
       try {
@@ -270,10 +269,8 @@ class LogoutDialog extends ConsumerWidget {
         // Update session state
         final sessionNotifier = ref.read(sessionProvider.notifier);
         await sessionNotifier.logout();
-
-        print('✅ Session and user state cleared!');
-      } catch (e) {
-        print('⚠️ Error clearing state: $e');
+      } catch (e, stackTrace) {
+        AppLogger.e('[LOGOUT_DIALOG] Error clearing state: $e', e, stackTrace);
         // Continue anyway
       }
 
@@ -281,11 +278,9 @@ class LogoutDialog extends ConsumerWidget {
       if (context.mounted) {
         Navigator.of(context).pop();
       }
-      
+
       // Small delay to ensure dialog is closed
       await Future.delayed(const Duration(milliseconds: 100));
-
-      print('🎉 Success! Navigating to login screen...');
 
       // Navigate to login screen and clear navigation stack
       if (context.mounted) {
@@ -294,8 +289,8 @@ class LogoutDialog extends ConsumerWidget {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -315,11 +310,9 @@ class LogoutDialog extends ConsumerWidget {
           ),
         );
       }
-
-      print('✅ Logout process completed!');
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our auth service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[LOGOUT_DIALOG] HTTP Exception: ${e.message}', e);
 
       // Still clear state even on HTTP error
       try {
@@ -327,8 +320,9 @@ class LogoutDialog extends ConsumerWidget {
         await userNotifier.logout();
         final sessionNotifier = ref.read(sessionProvider.notifier);
         await sessionNotifier.logout();
-      } catch (clearError) {
-        print('⚠️ Error clearing state: $clearError');
+      } catch (clearError, stackTrace) {
+        AppLogger.e('[LOGOUT_DIALOG] Error clearing state: $clearError',
+            clearError, stackTrace);
       }
 
       // Close loading dialog
@@ -366,9 +360,9 @@ class LogoutDialog extends ConsumerWidget {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[LOGOUT_DIALOG] Unexpected error: $e', e, stackTrace);
 
       // Always clear state even on error
       try {
@@ -376,15 +370,16 @@ class LogoutDialog extends ConsumerWidget {
         await userNotifier.logout();
         final sessionNotifier = ref.read(sessionProvider.notifier);
         await sessionNotifier.logout();
-      } catch (clearError) {
-        print('⚠️ Error clearing state: $clearError');
+      } catch (clearError, stackTrace2) {
+        AppLogger.e('[LOGOUT_DIALOG] Error clearing state: $clearError',
+            clearError, stackTrace2);
       }
 
       // Close loading dialog - ensure it's closed
       if (context.mounted) {
         Navigator.of(context).pop();
       }
-      
+
       // Small delay to ensure dialog is closed
       await Future.delayed(const Duration(milliseconds: 100));
 
@@ -397,14 +392,14 @@ class LogoutDialog extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Logged out (some errors occurred).',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],

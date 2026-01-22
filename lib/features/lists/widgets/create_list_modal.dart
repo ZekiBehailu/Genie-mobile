@@ -1,19 +1,21 @@
 /// Create List Modal
 ///
 /// Modal for creating a new list in a collection
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../saves/presentation/my_saves_page.dart';
-import '../services/list_service.dart';
-import '../../../core/errors.dart';
-import '../../../ui/widgets/toast_message.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
-import '../../collections/providers/collection_provider.dart';
-import '../../saves/data/saves_repository.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/features/lists/services/list_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/ui/widgets/toast_message.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/features/collections/providers/collection_provider.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
 
 /// Show the create list modal
 Future<bool?> showCreateListModal(
@@ -24,7 +26,7 @@ Future<bool?> showCreateListModal(
   String? initialCategory,
   String? initialPrivacy,
 }) async {
-  return await showModalBottomSheet<bool>(
+  return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -40,12 +42,6 @@ Future<bool?> showCreateListModal(
 }
 
 class CreateListModal extends ConsumerStatefulWidget {
-  final String collectionId;
-  final String? initialName;
-  final String? initialDescription;
-  final String? initialCategory;
-  final String? initialPrivacy;
-
   const CreateListModal({
     super.key,
     required this.collectionId,
@@ -54,6 +50,11 @@ class CreateListModal extends ConsumerStatefulWidget {
     this.initialCategory,
     this.initialPrivacy,
   });
+  final String collectionId;
+  final String? initialName;
+  final String? initialDescription;
+  final String? initialCategory;
+  final String? initialPrivacy;
 
   @override
   ConsumerState<CreateListModal> createState() => _CreateListModalState();
@@ -70,7 +71,8 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName ?? '');
-    _descriptionController = TextEditingController(text: widget.initialDescription ?? '');
+    _descriptionController =
+        TextEditingController(text: widget.initialDescription ?? '');
     _privacy = widget.initialPrivacy ?? 'PRIVATE';
   }
 
@@ -101,99 +103,75 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
 
     try {
       HapticFeedback.mediumImpact();
-      print('🔄 [CREATE_LIST_MODAL] Starting list creation...');
-      print('   Collection ID: ${widget.collectionId}');
-      print('   List Name: $name');
-      
+
       final createdList = await ListService.createList(
         collectionId: widget.collectionId,
         name: name,
-        description: _descriptionController.text.trim().isEmpty 
-            ? null 
+        description: _descriptionController.text.trim().isEmpty
+            ? null
             : _descriptionController.text.trim(),
         // Note: category is not sent - API doesn't accept it for list creation
         privacy: _privacy ?? 'PRIVATE', // Default privacy
       );
 
-      print('✅ [CREATE_LIST_MODAL] List creation API call successful');
-      print('📋 [CREATE_LIST_MODAL] Created list data: $createdList');
-      
       // CRITICAL: Verify the response structure
       if (createdList.isEmpty) {
-        print('❌ [CREATE_LIST_MODAL] CRITICAL: Empty response from API!');
-        throw HttpException('List creation returned empty response. Please try again.');
+        AppLogger.e('[CREATE_LIST_MODAL] Empty response from API');
+        throw const HttpException(
+            'List creation returned empty response. Please try again.');
       }
-      
+
       // Verify the list was created with an ID
       final listId = createdList['id'] as String?;
       final listName = createdList['name'] as String? ?? name;
-      
-      print('📋 [CREATE_LIST_MODAL] Created list details:');
-      print('   ID: $listId');
-      print('   Name: $listName');
-      print('   Full data keys: ${createdList.keys.toList()}');
-      print('   Full data: $createdList');
-      
+
       if (listId == null || listId.isEmpty) {
-        print('❌ [CREATE_LIST_MODAL] CRITICAL: List created but has no ID!');
-        print('   Response structure: $createdList');
-        print('   This means the list may not have been saved properly.');
-        throw HttpException('List created but missing ID. The list may not have been saved. Please check and try again.');
+        AppLogger.e(
+            '[CREATE_LIST_MODAL] List created but has no ID. Response structure: $createdList');
+        throw const HttpException(
+            'List created but missing ID. The list may not have been saved. Please check and try again.');
       }
-      
-      print('✅ [CREATE_LIST_MODAL] List has valid ID: $listId');
 
       if (!mounted) return;
 
       // CRITICAL: Immediately test if we can fetch the list back
-      print('🔍 [CREATE_LIST_MODAL] Testing if list can be fetched immediately...');
       try {
         final repository = ref.read(savesRepositoryProvider);
         // Wait a moment for backend
         await Future.delayed(const Duration(milliseconds: 1000));
-        
+
         // Fetch collection to see if list appears
-        final testCollection = await repository.fetchCollectionById(widget.collectionId);
-        print('📊 [CREATE_LIST_MODAL] Test fetch: Collection has ${testCollection.lists.length} lists');
-        
-        final foundInTest = testCollection.lists.any((l) => 
-          l.id == listId || l.title == listName
+        final testCollection =
+            await repository.fetchCollectionById(widget.collectionId);
+
+        final foundInTest = testCollection.lists.any(
+          (l) => l.id == listId || l.title == listName,
         );
-        
-        if (foundInTest) {
-          print('✅ [CREATE_LIST_MODAL] SUCCESS: List found in collection immediately!');
-        } else {
-          print('⚠️ [CREATE_LIST_MODAL] List not found in first test. Retrying...');
-          
+
+        if (!foundInTest) {
           // Retry with longer delays
-          for (int retry = 1; retry <= 5; retry++) {
+          for (var retry = 1; retry <= 5; retry++) {
             await Future.delayed(Duration(milliseconds: 1000 * retry));
-            final retryCollection = await repository.fetchCollectionById(widget.collectionId);
-            print('🔄 [CREATE_LIST_MODAL] Retry $retry: Collection has ${retryCollection.lists.length} lists');
-            
-            final found = retryCollection.lists.any((l) => 
-              l.id == listId || l.title == listName
+            final retryCollection =
+                await repository.fetchCollectionById(widget.collectionId);
+
+            final found = retryCollection.lists.any(
+              (l) => l.id == listId || l.title == listName,
             );
-            
+
             if (found) {
-              print('✅ [CREATE_LIST_MODAL] List found on retry $retry!');
               break;
-            } else {
-              // Log what lists we DO have
-              print('   Lists in collection:');
-              for (final l in retryCollection.lists) {
-                print('     - ${l.title} (ID: ${l.id})');
-              }
             }
           }
         }
-      } catch (e) {
-        print('❌ [CREATE_LIST_MODAL] Error testing list fetch: $e');
+      } catch (e, stackTrace) {
+        AppLogger.e(
+            '[CREATE_LIST_MODAL] Error testing list fetch: $e', e, stackTrace);
       }
 
       // Refresh collections on home screen
       ref.invalidate(mySavesControllerProvider);
-      
+
       // Refresh collection detail provider
       ref.invalidate(collectionDetailProvider(widget.collectionId));
 
@@ -213,7 +191,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
       if (!mounted) return;
       ToastMessage.showError(
         context,
-        message: 'Failed to create list: ${e.toString()}',
+        message: 'Failed to create list: ${e}',
       );
     } finally {
       if (mounted) {
@@ -257,7 +235,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 6),
-                  
+
                   // Drag handle
                   Center(
                     child: Container(
@@ -274,9 +252,9 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 20),
-                  
+
                   // Title
                   const Text(
                     'Create New List',
@@ -288,9 +266,9 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                       color: Color(0xFF121212),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // List name field
                   CustomInputField(
                     controller: _nameController,
@@ -303,25 +281,26 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                       return null;
                     },
                   ),
-                  
+
                   const SizedBox(height: 16),
-                  
+
                   // Description field (optional)
                   CustomInputField(
                     controller: _descriptionController,
                     label: 'Description',
                     placeholder: 'Enter description (optional)',
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Create button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isSaving || _nameController.text.trim().isEmpty
-                          ? null
-                          : _handleSave,
+                      onPressed:
+                          _isSaving || _nameController.text.trim().isEmpty
+                              ? null
+                              : _handleSave,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF7D54E3),
                         foregroundColor: Colors.white,
@@ -337,7 +316,8 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
                           : const Text(
@@ -350,7 +330,7 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
                             ),
                     ),
                   ),
-                  
+
                   // Bottom padding for home indicator
                   SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
                 ],
@@ -362,4 +342,3 @@ class _CreateListModalState extends ConsumerState<CreateListModal> {
     );
   }
 }
-

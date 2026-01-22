@@ -5,10 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart'; // For MediaType
 
-import '../../core/constants.dart';
-import '../../core/errors.dart';
-import '../models/user_model.dart';
-import 'auth_service.dart';
+import 'package:genie_mobile/core/constants.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
 
 /// User service for API operations
 class UserService {
@@ -18,21 +19,25 @@ class UserService {
   ///
   /// Returns UserModel if successful, null if user needs to login
   static Future<UserModel?> getCurrentUser() async {
-    print('🚀 [USER_SERVICE] Fetching current user profile...');
+    AppLogger.d('[USER_SERVICE] Fetching current user profile...');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         return null;
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Make GET request
       final response = await http.get(
@@ -44,67 +49,78 @@ class UserService {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ User profile fetched successfully!');
-        print('📄 Response Body: ${response.body}');
+        AppLogger.i('[USER_SERVICE] User profile fetched successfully!');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+        }
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final user = UserModel.fromJson(data);
 
-        print('👤 User: ${user.fullName} (${user.displayUsername})');
-        print('📧 Email: ${user.email}');
-        print('🏠 Addresses: ${user.addresses.length}');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[USER_SERVICE] User: ${user.fullName} (${user.displayUsername})');
+          AppLogger.d('[USER_SERVICE] Email: ${user.email}');
+          AppLogger.d('[USER_SERVICE] Addresses: ${user.addresses.length}');
+        }
 
         return user;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying user profile fetch...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying user profile fetch...');
           // Retry the API call with new token
           return await getCurrentUser();
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           return null;
         }
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server temporarily unavailable. Please try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to load user profile. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Please check your internet connection.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to load user profile: ${e.toString()}');
+      throw HttpException('Failed to load user profile: ${e}');
     }
   }
 
@@ -116,25 +132,30 @@ class UserService {
     required String lastName,
     required String username,
   }) async {
-    print('🚀 [USER_SERVICE] Updating user profile...');
-    print('👤 First Name: $firstName');
-    print('👤 Last Name: $lastName');
-    print('👤 Username: $username');
+    AppLogger.d('[USER_SERVICE] Updating user profile...');
+    AppLogger.d('[USER_SERVICE] First Name: $firstName');
+    AppLogger.d('[USER_SERVICE] Last Name: $lastName');
+    AppLogger.d('[USER_SERVICE] Username: $username');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
@@ -143,7 +164,9 @@ class UserService {
         'username': username,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Make PATCH request
       final response = await http
@@ -158,27 +181,35 @@ class UserService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ Profile updated successfully!');
-        print('📄 Response Body: ${response.body}');
+        AppLogger.i('[USER_SERVICE] Profile updated successfully!');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+        }
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
 
-        print(
-            '👤 Updated User: ${updatedUser.fullName} (${updatedUser.displayUsername})');
+        if (kDebugMode) {
+          AppLogger.d(
+            '[USER_SERVICE] Updated User: ${updatedUser.fullName} (${updatedUser.displayUsername})',
+          );
+        }
 
         return updatedUser;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying profile update...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying profile update...');
           // Retry the API call with new token
           return await updateUserProfile(
             firstName: firstName,
@@ -186,7 +217,8 @@ class UserService {
             username: username,
           );
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
@@ -194,43 +226,43 @@ class UserService {
           response.body,
           fallback: ApiErrorParser.getDefaultMessage(400),
         );
-        if (kDebugMode) {
-          print('❌ [USER_SERVICE] 400 Bad Request: $errorMessage');
-        }
+        AppLogger.e('[USER_SERVICE] 400 Bad Request: $errorMessage');
         throw HttpException(errorMessage);
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to update profile. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to update profile: ${e.toString()}');
+      throw HttpException('Failed to update profile: ${e}');
     }
   }
 
@@ -238,32 +270,39 @@ class UserService {
   ///
   /// Returns avatar key (URL path) if successful
   static Future<String?> uploadAvatar(File imageFile) async {
-    print('🚀 [USER_SERVICE] Uploading avatar...');
-    print('📁 File path: ${imageFile.path}');
+    AppLogger.d('[USER_SERVICE] [USER_SERVICE] Uploading avatar...');
+    AppLogger.d('[USER_SERVICE] File path: ${imageFile.path}');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/avatar');
-      print('🌐 Request URL: $url');
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Create multipart request
-      var request = http.MultipartRequest('POST', url);
+      final request = http.MultipartRequest('POST', url);
 
       // Add authorization header
       request.headers['Authorization'] = 'Bearer $token';
       request.headers['Accept'] = 'application/json';
 
-      print('📦 Adding file to multipart request...');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Adding file to multipart request...');
+      }
 
       // Add file to request
       final multipartFile = await http.MultipartFile.fromPath(
@@ -274,90 +313,103 @@ class UserService {
       );
 
       request.files.add(multipartFile);
-      print(
-          '✅ File added: ${multipartFile.filename} (${multipartFile.length} bytes)');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] File added: ${multipartFile.filename} (${multipartFile.length} bytes)');
+      }
 
       // Send request with timeout
-      print('📤 Sending multipart request...');
+      AppLogger.d('[USER_SERVICE] Sending multipart request...');
       final streamedResponse = await request.send().timeout(
             const Duration(seconds: 30), // Longer timeout for file upload
           );
 
       // Get response body
       final responseBody = await streamedResponse.stream.bytesToString();
-      print('📡 Response Status Code: ${streamedResponse.statusCode}');
-      print('📄 Response Body: $responseBody');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${streamedResponse.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Response Body: $responseBody');
+      }
 
       if (streamedResponse.statusCode == 200) {
-        print('✅ Avatar uploaded successfully!');
+        AppLogger.i('[USER_SERVICE] Avatar uploaded successfully!');
 
         final data = jsonDecode(responseBody) as Map<String, dynamic>;
         final avatarKey = data['key'] as String?;
 
         if (avatarKey != null) {
-          print('🖼️ Avatar Key: $avatarKey');
+          if (kDebugMode) {
+            AppLogger.d('[USER_SERVICE] Avatar Key: $avatarKey');
+          }
           return avatarKey;
         } else {
-          print('⚠️ No avatar key in response');
+          AppLogger.w('[USER_SERVICE] No avatar key in response');
           throw const HttpException('Invalid response: Missing avatar key');
         }
       } else if (streamedResponse.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying avatar upload...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying avatar upload...');
           // Retry the API call with new token
           return await uploadAvatar(imageFile);
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (streamedResponse.statusCode == 400) {
-        print('❌ Bad Request - Status: ${streamedResponse.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Bad Request - Status: ${streamedResponse.statusCode}');
         throw const HttpException(
           'Invalid file. Please upload a valid image.',
         );
       } else if (streamedResponse.statusCode >= 500) {
-        print('❌ Server Error - Status: ${streamedResponse.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${streamedResponse.statusCode}');
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${streamedResponse.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${streamedResponse.statusCode}');
         throw HttpException(
           'Failed to upload avatar. Status: ${streamedResponse.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } on TimeoutException catch (e) {
-      print('❌ Timeout Error: $e');
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Timeout Error: $e', e, stackTrace);
       throw const HttpException(
         'Upload timeout. Please check your connection and try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to upload avatar: ${e.toString()}');
+      throw HttpException('Failed to upload avatar: ${e}');
     }
   }
 
@@ -374,23 +426,28 @@ class UserService {
     required String country,
     required bool isDefault,
   }) async {
-    print('🚀 [USER_SERVICE] Adding new address...');
-    print('📍 Title: $title');
-    print('📍 Address: $address');
-    print('📍 City: $city, State: $state');
-    print('📍 Is Default: $isDefault');
+    AppLogger.d('[USER_SERVICE] Adding new address...');
+    AppLogger.d('[USER_SERVICE] Title: $title');
+    AppLogger.d('[USER_SERVICE] Address: $address');
+    AppLogger.d('[USER_SERVICE] City: $city, State: $state');
+    AppLogger.d('[USER_SERVICE] Is Default: $isDefault');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       // Prepare request body
       final requestBody = {
@@ -404,11 +461,13 @@ class UserService {
         'isDefault': isDefault,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Try /me/address first (as per integration docs), fallback to /me/add-address if 404
       var url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/address');
-      print('🌐 Request URL (primary): $url');
+      AppLogger.d('[USER_SERVICE] Request URL (primary): $url');
 
       // Make POST request
       var response = await http
@@ -423,15 +482,20 @@ class UserService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+      }
 
       // If 404, try the alternative endpoint
       if (response.statusCode == 404) {
-        print('⚠️ 404 on /me/address, trying /me/add-address...');
-        url = Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/add-address');
-        print('🌐 Request URL (fallback): $url');
-        
+        AppLogger.w(
+            '[USER_SERVICE] 404 on /me/address, trying /me/add-address...');
+        url =
+            Uri.parse('${AppConstants.baseUrl}/$_baseEndpoint/me/add-address');
+        AppLogger.d('[USER_SERVICE] Request URL (fallback): $url');
+
         response = await http
             .post(
               url,
@@ -443,39 +507,49 @@ class UserService {
               body: jsonEncode(requestBody),
             )
             .timeout(AppConstants.apiTimeout);
-        
-        print('📡 Response Status Code (fallback): ${response.statusCode}');
-        print('📄 Response Body (fallback): ${response.body}');
+
+        AppLogger.d(
+            '[USER_SERVICE] Response Status Code (fallback): ${response.statusCode}');
+        if (kDebugMode) {
+          AppLogger.d(
+              '[USER_SERVICE] Response Body (fallback): ${response.body}');
+        }
       }
 
       if (response.statusCode == 200) {
-        print('✅ Address added successfully!');
+        AppLogger.i('[USER_SERVICE] Address added successfully!');
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
 
-        print('📍 Updated User has ${updatedUser.addresses.length} addresses');
+        AppLogger.i(
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
 
         return updatedUser;
       } else if (response.statusCode == 201) {
         // Some APIs return 201 for creation
-        print('✅ Address created successfully (201)!');
-        print('📄 Response Body: ${response.body}');
+        AppLogger.i('[USER_SERVICE] Address created successfully (201)!');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+        }
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
 
-        print('📍 Updated User has ${updatedUser.addresses.length} addresses');
+        AppLogger.i(
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
 
         return updatedUser;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying add address...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying add address...');
           // Retry the API call with new token
           return await addUserAddress(
             title: title,
@@ -488,67 +562,76 @@ class UserService {
             isDefault: isDefault,
           );
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
-        print('❌ Bad Request - Status: ${response.statusCode}');
-        print('📄 Error Response: ${response.body}');
-        
+        AppLogger.e(
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
+        }
+
         // Try to parse error message from response
         try {
           final errorData = jsonDecode(response.body) as Map<String, dynamic>;
-          final errorMessage = errorData['message'] ?? errorData['error'] ?? 'Invalid address data. Please check inputs.';
+          final errorMessage = errorData['message'] ??
+              errorData['error'] ??
+              'Invalid address data. Please check inputs.';
           throw HttpException(errorMessage.toString());
-        } catch (e) {
+        } catch (e, stackTrace) {
+          AppLogger.e('[USER_SERVICE] Error: $e', e, stackTrace);
           if (e is HttpException) rethrow;
           throw const HttpException(
             'Invalid address data. Please check inputs.',
           );
         }
       } else if (response.statusCode == 409) {
-        print('❌ Conflict - Status: ${response.statusCode}');
+        AppLogger.e('[USER_SERVICE] Conflict - Status: ${response.statusCode}');
         throw const HttpException(
           'An address with this title already exists.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to add address. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } on TimeoutException catch (e) {
-      print('❌ Timeout Error: $e');
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Timeout Error: $e', e, stackTrace);
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to add address: ${e.toString()}');
+      throw HttpException('Failed to add address: ${e}');
     }
   }
 
@@ -566,28 +649,34 @@ class UserService {
     required String country,
     required bool isDefault,
   }) async {
-    print('🚀 [USER_SERVICE] Updating address...');
-    print('📍 Address ID: $addressId');
-    print('📍 Title: $title');
-    print('📍 Address: $address');
-    print('📍 City: $city, State: $state');
-    print('📍 Is Default: $isDefault');
+    AppLogger.d('[USER_SERVICE] Updating address...');
+    AppLogger.d('[USER_SERVICE] Address ID: $addressId');
+    AppLogger.d('[USER_SERVICE] Title: $title');
+    AppLogger.d('[USER_SERVICE] Address: $address');
+    AppLogger.d('[USER_SERVICE] City: $city, State: $state');
+    AppLogger.d('[USER_SERVICE] Is Default: $isDefault');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId');
-      print('🌐 Request URL: $url');
+        '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId',
+      );
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Prepare request body
       final requestBody = {
@@ -601,7 +690,9 @@ class UserService {
         'isDefault': isDefault,
       };
 
-      print('📦 Request Body: ${jsonEncode(requestBody)}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Request Body: ${jsonEncode(requestBody)}');
+      }
 
       // Make PATCH request
       final response = await http
@@ -616,26 +707,32 @@ class UserService {
           )
           .timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+      }
 
       if (response.statusCode == 200) {
-        print('✅ Address updated successfully!');
+        AppLogger.i('[USER_SERVICE] Address updated successfully!');
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
 
-        print('📍 Updated User has ${updatedUser.addresses.length} addresses');
+        AppLogger.i(
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses');
 
         return updatedUser;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying update address...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying update address...');
           // Retry the API call with new token
           return await updateUserAddress(
             addressId: addressId,
@@ -649,72 +746,82 @@ class UserService {
             isDefault: isDefault,
           );
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
-        print('❌ Bad Request - Status: ${response.statusCode}');
-        print('📄 Error Response: ${response.body}');
-        
+        AppLogger.e(
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
+        }
+
         // Try to parse error message from response
         try {
           final errorData = jsonDecode(response.body) as Map<String, dynamic>;
-          final errorMessage = errorData['message'] ?? errorData['error'] ?? 'Invalid input. Please check all fields.';
+          final errorMessage = errorData['message'] ??
+              errorData['error'] ??
+              'Invalid input. Please check all fields.';
           throw HttpException(errorMessage.toString());
-        } catch (e) {
+        } catch (e, stackTrace) {
+          AppLogger.e('[USER_SERVICE] Error: $e', e, stackTrace);
           if (e is HttpException) rethrow;
           throw const HttpException(
             'Invalid input. Please check all fields.',
           );
         }
       } else if (response.statusCode == 404) {
-        print('❌ Not Found - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
         throw const HttpException(
           'Address not found.',
         );
       } else if (response.statusCode == 409) {
-        print('❌ Conflict - Status: ${response.statusCode}');
+        AppLogger.e('[USER_SERVICE] Conflict - Status: ${response.statusCode}');
         throw const HttpException(
           'Duplicate address title.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to update address. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } on TimeoutException catch (e) {
-      print('❌ Timeout Error: $e');
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Timeout Error: $e', e, stackTrace);
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to update address: ${e.toString()}');
+      throw HttpException('Failed to update address: ${e}');
     }
   }
 
@@ -722,24 +829,30 @@ class UserService {
   ///
   /// Returns updated UserModel with remaining addresses if successful
   static Future<UserModel?> deleteUserAddress(String addressId) async {
-    print('🚀 [USER_SERVICE] Deleting address...');
-    print('📍 Address ID: $addressId');
+    AppLogger.d('[USER_SERVICE] Deleting address...');
+    AppLogger.d('[USER_SERVICE] Address ID: $addressId');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId');
-      print('🌐 Request URL: $url');
+        '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId',
+      );
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Make DELETE request
       final response = await http.delete(
@@ -751,88 +864,99 @@ class UserService {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        print('✅ Address deleted successfully!');
-        print('📄 Response Body: ${response.body}');
+        AppLogger.i('[USER_SERVICE] Address deleted successfully!');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+        }
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
 
-        print(
-            '📍 Updated User has ${updatedUser.addresses.length} addresses remaining');
+        AppLogger.i(
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses remaining');
 
         return updatedUser;
       } else if (response.statusCode == 204) {
         // Some APIs return 204 No Content for successful deletion
-        print('✅ Address deleted successfully (204 No Content)!');
+        AppLogger.i(
+            '[USER_SERVICE] Address deleted successfully (204 No Content)!');
 
         // Since there's no body, we need to fetch the updated user
-        print('🔄 Fetching updated user profile...');
+        AppLogger.d('[USER_SERVICE] Fetching updated user profile...');
         return await getCurrentUser();
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying delete address...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying delete address...');
           // Retry the API call with new token
           return await deleteUserAddress(addressId);
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
-        print('❌ Bad Request - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
         throw const HttpException(
           'Invalid address ID.',
         );
       } else if (response.statusCode == 404) {
-        print('❌ Not Found - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
         throw const HttpException(
           'Address not found or already deleted.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Server error. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to delete address. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } on TimeoutException catch (e) {
-      print('❌ Timeout Error: $e');
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Timeout Error: $e', e, stackTrace);
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to delete address: ${e.toString()}');
+      throw HttpException('Failed to delete address: ${e}');
     }
   }
 
@@ -840,24 +964,30 @@ class UserService {
   ///
   /// Returns updated UserModel with the specified address marked as default
   static Future<UserModel?> setDefaultAddress(String addressId) async {
-    print('🚀 [USER_SERVICE] Setting default address...');
-    print('📍 Address ID: $addressId');
+    AppLogger.d('[USER_SERVICE] [USER_SERVICE] Setting default address...');
+    AppLogger.d('[USER_SERVICE] Address ID: $addressId');
 
     try {
       // Get session token from secure storage
       final token = await AuthService.getSessionToken();
 
       if (token == null) {
-        print('⚠️ No session token found - user needs to login');
+        AppLogger.w(
+            '[USER_SERVICE] No session token found - user needs to login');
         throw const HttpException(
-            'User not authenticated. Please login again.');
+          'User not authenticated. Please login again.',
+        );
       }
 
-      print('🎫 Session Token found: ${token.substring(0, 20)}...');
+      if (kDebugMode) {
+        AppLogger.d(
+            '[USER_SERVICE] Session Token found: ${token.substring(0, 20)}...');
+      }
 
       final url = Uri.parse(
-          '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId');
-      print('🌐 Request URL: $url');
+        '${AppConstants.baseUrl}/$_baseEndpoint/me/address/$addressId',
+      );
+      AppLogger.d('[USER_SERVICE] Request URL: $url');
 
       // Make PATCH request (no body needed - just marking as default)
       final response = await http.patch(
@@ -869,11 +999,14 @@ class UserService {
         },
       ).timeout(AppConstants.apiTimeout);
 
-      print('📡 Response Status Code: ${response.statusCode}');
-      print('📄 Response Body: ${response.body}');
+      AppLogger.d(
+          '[USER_SERVICE] Response Status Code: ${response.statusCode}');
+      if (kDebugMode) {
+        AppLogger.d('[USER_SERVICE] Response Body: ${response.body}');
+      }
 
       if (response.statusCode == 200) {
-        print('✅ Default address set successfully!');
+        AppLogger.i('[USER_SERVICE] Default address set successfully!');
 
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final updatedUser = UserModel.fromJson(data);
@@ -881,88 +1014,100 @@ class UserService {
         // Count how many addresses are marked as default
         final defaultCount =
             updatedUser.addresses.where((addr) => addr.isDefault).length;
-        print(
-            '📍 Updated User has ${updatedUser.addresses.length} addresses ($defaultCount default)');
+        AppLogger.i(
+            '[USER_SERVICE] Updated User has ${updatedUser.addresses.length} addresses ($defaultCount default)');
 
         return updatedUser;
       } else if (response.statusCode == 401) {
-        print('⚠️ Unauthorized - Attempting token refresh...');
+        AppLogger.w(
+            '[USER_SERVICE] Unauthorized - Attempting token refresh...');
 
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          print('✅ Token refresh successful! Retrying set default address...');
+          AppLogger.i(
+              '[USER_SERVICE] Token refresh successful! Retrying set default address...');
           // Retry the API call with new token
           return await setDefaultAddress(addressId);
         } else {
-          print('❌ Token refresh failed - user needs to login');
+          AppLogger.e(
+              '[USER_SERVICE] Token refresh failed - user needs to login');
           throw const HttpException('Session expired. Please login again.');
         }
       } else if (response.statusCode == 400) {
-        print('❌ Bad Request - Status: ${response.statusCode}');
-        print('📄 Error Response: ${response.body}');
-        
+        AppLogger.e(
+            '[USER_SERVICE] Bad Request - Status: ${response.statusCode}');
+        if (kDebugMode) {
+          AppLogger.d('[USER_SERVICE] Error Response: ${response.body}');
+        }
+
         // Try to parse error message from response
         try {
           final errorData = jsonDecode(response.body) as Map<String, dynamic>;
-          final errorMessage = errorData['message'] ?? errorData['error'] ?? 'Invalid request. Please try again.';
+          final errorMessage = errorData['message'] ??
+              errorData['error'] ??
+              'Invalid request. Please try again.';
           throw HttpException(errorMessage.toString());
-        } catch (e) {
+        } catch (e, stackTrace) {
+          AppLogger.e('[USER_SERVICE] Error: $e', e, stackTrace);
           if (e is HttpException) rethrow;
           throw const HttpException(
             'Invalid request. Please try again.',
           );
         }
       } else if (response.statusCode == 404) {
-        print('❌ Not Found - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Not Found - Status: ${response.statusCode}');
         throw const HttpException(
           'Address not found or already deleted.',
         );
       } else if (response.statusCode >= 500) {
-        print('❌ Server Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Server Error - Status: ${response.statusCode}');
         throw const HttpException(
           'Unable to update default address. Try again later.',
         );
       } else {
-        print('❌ Unexpected Error - Status: ${response.statusCode}');
+        AppLogger.e(
+            '[USER_SERVICE] Unexpected Error - Status: ${response.statusCode}');
         throw HttpException(
           'Failed to set default address. Status: ${response.statusCode}',
         );
       }
-    } on SocketException catch (e) {
-      print('❌ Network Error: $e');
+    } on SocketException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Network Error: $e', e, stackTrace);
       throw const HttpException(
         'Network issue. Try again.',
       );
-    } on http.ClientException catch (e) {
-      print('❌ Client Error: $e');
-      throw HttpException('Network error: ${e.toString()}');
-    } on FormatException catch (e) {
-      print('❌ JSON Parse Error: $e');
+    } on http.ClientException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Client Error: $e', e, stackTrace);
+      throw HttpException('Network error: ${e}');
+    } on FormatException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] JSON Parse Error: $e', e, stackTrace);
       throw const HttpException(
         'Invalid response from server. Please try again.',
       );
-    } on TimeoutException catch (e) {
-      print('❌ Timeout Error: $e');
+    } on TimeoutException catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Timeout Error: $e', e, stackTrace);
       throw const HttpException(
         'Request timeout. Please check your connection and try again.',
       );
-    } catch (e) {
-      print('❌ Unexpected Error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_SERVICE] Unexpected Error: $e', e, stackTrace);
 
       // If it's already an HttpException, rethrow it
       if (e is HttpException) {
         rethrow;
       }
 
-      throw HttpException('Failed to set default address: ${e.toString()}');
+      throw HttpException('Failed to set default address: ${e}');
     }
   }
 
   /// Delete user account (placeholder for future implementation)
   static Future<void> deleteAccount() async {
-    print('⚠️ Delete account not implemented yet');
+    AppLogger.w('[USER_SERVICE] Delete account not implemented yet');
     throw UnimplementedError('Delete account not implemented yet');
   }
 }

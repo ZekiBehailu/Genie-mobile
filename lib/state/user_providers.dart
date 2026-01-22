@@ -1,25 +1,23 @@
 import 'dart:io';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../core/errors.dart';
-import '../data/models/user_model.dart';
-import '../data/services/user_service.dart';
-import '../data/services/auth_service.dart';
-
-part 'user_providers.g.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
 
 /// User state model with comprehensive state management
 class UserState {
-  final UserModel? user;
-  final bool isLoading;
-  final bool isAuthenticated;
-  final String? error;
-
   const UserState({
     this.user,
     this.isLoading = false,
     this.isAuthenticated = false,
     this.error,
   });
+  final UserModel? user;
+  final bool isLoading;
+  final bool isAuthenticated;
+  final String? error;
 
   UserState copyWith({
     UserModel? user,
@@ -56,45 +54,45 @@ class UserState {
 }
 
 /// User state notifier with all user-related operations
-class UserStateNotifier extends StateNotifier<UserState> {
-  UserStateNotifier() : super(const UserState());
+class UserStateNotifier extends Notifier<UserState> {
+  @override
+  UserState build() => const UserState();
 
   /// Load current user profile
   Future<void> loadUserProfile() async {
-    print('🔄 [USER_PROVIDER] Loading user profile...');
+    AppLogger.d('[USER_PROVIDER] Loading user profile...');
     state = state.copyWith(isLoading: true);
 
     try {
       final user = await UserService.getCurrentUser();
 
       if (user == null) {
-        print('❌ [USER_PROVIDER] No user data - session invalid');
+        AppLogger.w('[USER_PROVIDER] No user data - session invalid');
         state = state.copyWith(
           isLoading: false,
           isAuthenticated: false,
-          user: null,
         );
         return;
       }
 
-      print('✅ [USER_PROVIDER] User profile loaded: ${user.fullName}');
+      AppLogger.i('[USER_PROVIDER] User profile loaded: ${user.fullName}');
       state = state.copyWith(
         user: user,
         isAuthenticated: true,
         isLoading: false,
         clearError: true,
       );
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.message,
       );
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to load profile: ${e.toString()}',
+        error: 'Failed to load profile: ${e}',
       );
     }
   }
@@ -105,7 +103,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
     required String lastName,
     required String username,
   }) async {
-    print('🔄 [USER_PROVIDER] Updating profile...');
+    AppLogger.d('[USER_PROVIDER] Updating profile...');
     state = state.copyWith(isLoading: true);
 
     try {
@@ -119,25 +117,25 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to update profile');
       }
 
-      print('✅ [USER_PROVIDER] Profile updated: ${updatedUser.fullName}');
+      AppLogger.i('[USER_PROVIDER] Profile updated: ${updatedUser.fullName}');
       state = state.copyWith(
         user: updatedUser,
         isLoading: false,
         clearError: true,
       );
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.message,
       );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to update profile: ${e.toString()}',
+        error: 'Failed to update profile: ${e}',
       );
       return false;
     }
@@ -145,7 +143,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
 
   /// Upload user avatar
   Future<bool> uploadAvatar(File imageFile) async {
-    print('🔄 [USER_PROVIDER] Uploading avatar...');
+    AppLogger.d('[USER_PROVIDER] Uploading avatar...');
     state = state.copyWith(isLoading: true);
 
     try {
@@ -155,7 +153,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to upload avatar');
       }
 
-      print('✅ [USER_PROVIDER] Avatar uploaded: $avatarKey');
+      AppLogger.i('[USER_PROVIDER] Avatar uploaded: $avatarKey');
 
       // Update user with new avatar key
       final updatedUser = state.user?.copyWith(avatar: avatarKey);
@@ -168,18 +166,18 @@ class UserStateNotifier extends StateNotifier<UserState> {
       // Reload full user profile to get latest data
       await loadUserProfile();
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.message,
       );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to upload avatar: ${e.toString()}',
+        error: 'Failed to upload avatar: ${e}',
       );
       return false;
     }
@@ -196,7 +194,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
     required String country,
     required bool isDefault,
   }) async {
-    print('🔄 [USER_PROVIDER] Adding address...');
+    AppLogger.d('[USER_PROVIDER] Adding address...');
     this.state = this.state.copyWith(isLoading: true);
 
     try {
@@ -215,26 +213,27 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to add address');
       }
 
-      print(
-          '✅ [USER_PROVIDER] Address added. Total addresses: ${updatedUser.addresses.length}');
+      AppLogger.i(
+        '[USER_PROVIDER] Address added. Total addresses: ${updatedUser.addresses.length}',
+      );
       this.state = this.state.copyWith(
             user: updatedUser,
             isLoading: false,
             clearError: true,
           );
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
             error: e.message,
           );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
-            error: 'Failed to add address: ${e.toString()}',
+            error: 'Failed to add address: ${e}',
           );
       return false;
     }
@@ -252,7 +251,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
     required String country,
     required bool isDefault,
   }) async {
-    print('🔄 [USER_PROVIDER] Updating address...');
+    AppLogger.d('[USER_PROVIDER] Updating address...');
     this.state = this.state.copyWith(isLoading: true);
 
     try {
@@ -272,25 +271,25 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to update address');
       }
 
-      print('✅ [USER_PROVIDER] Address updated successfully');
+      AppLogger.i('[USER_PROVIDER] Address updated successfully');
       this.state = this.state.copyWith(
             user: updatedUser,
             isLoading: false,
             clearError: true,
           );
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
             error: e.message,
           );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       this.state = this.state.copyWith(
             isLoading: false,
-            error: 'Failed to update address: ${e.toString()}',
+            error: 'Failed to update address: ${e}',
           );
       return false;
     }
@@ -298,7 +297,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
 
   /// Delete address
   Future<bool> deleteAddress(String addressId) async {
-    print('🔄 [USER_PROVIDER] Deleting address...');
+    AppLogger.d('[USER_PROVIDER] Deleting address...');
     state = state.copyWith(isLoading: true);
 
     try {
@@ -308,26 +307,27 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to delete address');
       }
 
-      print(
-          '✅ [USER_PROVIDER] Address deleted. Remaining addresses: ${updatedUser.addresses.length}');
+      AppLogger.i(
+        '[USER_PROVIDER] Address deleted. Remaining addresses: ${updatedUser.addresses.length}',
+      );
       state = state.copyWith(
         user: updatedUser,
         isLoading: false,
         clearError: true,
       );
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.message,
       );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to delete address: ${e.toString()}',
+        error: 'Failed to delete address: ${e}',
       );
       return false;
     }
@@ -335,7 +335,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
 
   /// Set address as default
   Future<bool> setDefaultAddress(String addressId) async {
-    print('🔄 [USER_PROVIDER] Setting default address...');
+    AppLogger.d('[USER_PROVIDER] Setting default address...');
     state = state.copyWith(isLoading: true);
 
     try {
@@ -345,25 +345,25 @@ class UserStateNotifier extends StateNotifier<UserState> {
         throw const HttpException('Failed to set default address');
       }
 
-      print('✅ [USER_PROVIDER] Default address set successfully');
+      AppLogger.i('[USER_PROVIDER] Default address set successfully');
       state = state.copyWith(
         user: updatedUser,
         isLoading: false,
         clearError: true,
       );
       return true;
-    } on HttpException catch (e) {
-      print('❌ [USER_PROVIDER] HTTP Error: ${e.message}');
+    } on HttpException catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] HTTP Error: ${e.message}', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
         error: e.message,
       );
       return false;
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Unexpected error: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e('[USER_PROVIDER] Unexpected error: $e', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
-        error: 'Failed to set default address: ${e.toString()}',
+        error: 'Failed to set default address: ${e}',
       );
       return false;
     }
@@ -371,17 +371,18 @@ class UserStateNotifier extends StateNotifier<UserState> {
 
   /// Clear user state and logout
   Future<void> logout() async {
-    print('🔄 [USER_PROVIDER] Logging out...');
+    AppLogger.d('[USER_PROVIDER] Logging out...');
     state = state.copyWith(isLoading: true);
 
     try {
       await AuthService.logoutUser();
-      print('✅ [USER_PROVIDER] Logout successful');
+      AppLogger.i('[USER_PROVIDER] Logout successful');
 
       // Clear all state
       state = const UserState();
-    } catch (e) {
-      print('❌ [USER_PROVIDER] Logout error (clearing state anyway): $e');
+    } catch (e, stackTrace) {
+      AppLogger.w('[USER_PROVIDER] Logout error (clearing state anyway): $e', e,
+          stackTrace);
       // Still clear state even if API call fails
       state = const UserState();
     }
@@ -394,7 +395,7 @@ class UserStateNotifier extends StateNotifier<UserState> {
 
   /// Set user from login/signup
   void setUser(UserModel user) {
-    print('✅ [USER_PROVIDER] Setting user: ${user.fullName}');
+    AppLogger.i('[USER_PROVIDER] Setting user: ${user.fullName}');
     state = state.copyWith(
       user: user,
       isAuthenticated: true,
@@ -403,7 +404,9 @@ class UserStateNotifier extends StateNotifier<UserState> {
   }
 }
 
-// User state provider is now generated automatically by @riverpod
+/// User state provider
+final userStateProvider =
+    NotifierProvider<UserStateNotifier, UserState>(UserStateNotifier.new);
 
 /// Current user provider
 final currentUserProvider = Provider<UserModel?>((ref) {

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../core/errors.dart';
-import '../../data/models/user_model.dart';
-import '../../data/services/user_service.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
 
 class EditAddressPopup extends StatefulWidget {
-  final Address address;
-
   const EditAddressPopup({
     super.key,
     required this.address,
   });
+  final Address address;
 
   @override
   State<EditAddressPopup> createState() => _EditAddressPopupState();
@@ -137,10 +137,10 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
   }
 
   Widget _buildHeader() {
-    return Column(
+    return const Column(
       children: [
         // Title
-        const Text(
+        Text(
           'Edit address',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -152,10 +152,10 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
           textAlign: TextAlign.center,
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
 
         // Subtitle
-        const Text(
+        Text(
           'Please enter your address details',
           style: TextStyle(
             fontFamily: 'Inter',
@@ -323,7 +323,6 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
             color: const Color(0xFFF8F8F8),
             border: Border.all(
               color: const Color(0xFFE7E7E7),
-              width: 1,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -466,7 +465,7 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
     );
   }
 
-  void _onSaveAddress() async {
+  Future<void> _onSaveAddress() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -480,8 +479,6 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
     });
 
     try {
-      print('🚀 Starting address update...');
-
       // Call the update address API
       final updatedUser = await UserService.updateUserAddress(
         addressId: widget.address.id,
@@ -499,15 +496,12 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
         throw Exception('Failed to update address');
       }
 
-      print('✅ Address updated successfully!');
-      print('📍 User now has ${updatedUser.addresses.length} addresses');
-
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -527,8 +521,6 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
           ),
         );
 
-        print('🎉 Success! Returning updated addresses list...');
-
         // Wait a moment for user to see the success message
         await Future.delayed(const Duration(milliseconds: 500));
 
@@ -539,7 +531,7 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our user service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[EDIT_ADDRESS_POPUP] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -557,7 +549,6 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -565,27 +556,26 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[EDIT_ADDRESS_POPUP] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to update address. Please try again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -598,7 +588,6 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Address update process completed!');
       }
     }
   }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/errors.dart';
-import '../../data/services/user_service.dart';
-import 'custom_input_field.dart';
-import 'custom_button.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/services/user_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
 
 class AddAddressPopup extends StatefulWidget {
   const AddAddressPopup({super.key});
@@ -401,8 +402,6 @@ class _AddAddressPopupState extends State<AddAddressPopup>
     });
 
     try {
-      print('🚀 Starting address creation...');
-
       // Call the add address API
       final updatedUser = await UserService.addUserAddress(
         title: _selectedTitle,
@@ -419,15 +418,12 @@ class _AddAddressPopupState extends State<AddAddressPopup>
         throw Exception('Failed to add address');
       }
 
-      print('✅ Address added successfully!');
-      print('📍 User now has ${updatedUser.addresses.length} addresses');
-
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -447,8 +443,6 @@ class _AddAddressPopupState extends State<AddAddressPopup>
           ),
         );
 
-        print('🎉 Success! Returning updated addresses list...');
-
         // Wait a moment for user to see the success message
         await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -459,7 +453,7 @@ class _AddAddressPopupState extends State<AddAddressPopup>
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our user service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[ADD_ADDRESS_POPUP] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -477,7 +471,6 @@ class _AddAddressPopupState extends State<AddAddressPopup>
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -485,27 +478,26 @@ class _AddAddressPopupState extends State<AddAddressPopup>
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[ADD_ADDRESS_POPUP] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to add address. Please try again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -518,7 +510,6 @@ class _AddAddressPopupState extends State<AddAddressPopup>
         setState(() {
           _isLoading = false;
         });
-        print('✅ Address creation process completed!');
       }
     }
   }

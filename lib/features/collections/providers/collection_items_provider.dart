@@ -9,31 +9,32 @@ final collectionItemsServiceProvider =
   return CollectionItemsService();
 });
 
-final listItemsProvider = AutoDisposeAsyncNotifierProviderFamily<
-    ListItemsController,
-    ListItemsResponse,
-    String>(ListItemsController.new);
+final listItemsProvider = AsyncNotifierProvider.autoDispose
+    .family<ListItemsController, ListItemsResponse, String>(
+        (key) => ListItemsController(key));
 
-class ListItemsController
-    extends AutoDisposeFamilyAsyncNotifier<ListItemsResponse, String> {
+class ListItemsController extends AsyncNotifier<ListItemsResponse> {
+  ListItemsController(this._key);
+
+  final String _key;
   late final CollectionItemsService _service;
   late String _listId;
   late String _collectionId;
 
   @override
-  FutureOr<ListItemsResponse> build(String key) async {
+  FutureOr<ListItemsResponse> build() async {
     // Keep provider alive to prevent disposal
     ref.keepAlive();
     
     // Parse the key: format is "listId|collectionId"
-    final parts = key.split('|');
+    final parts = _key.split('|');
     _listId = parts[0];
     _collectionId = parts.length > 1 ? parts[1] : '';
     
     _service = ref.watch(collectionItemsServiceProvider);
 
     debugPrint('🔨 [LIST_ITEMS_PROVIDER] Building provider for listId: $_listId');
-    debugPrint('   Key: $key');
+    debugPrint('   Key: $_key');
     final result = await _service.fetchListItems(
       listId: _listId,
       collectionId: _collectionId.isEmpty ? null : _collectionId,

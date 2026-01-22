@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:genie_mobile/core/logger.dart';
 
 /// Environment configuration for the app
 /// Supports dev, staging, and production environments
@@ -19,17 +20,17 @@ class AppConfig {
         defaultValue: '.env',
       );
 
-      await dotenv.load(fileName: envFile);
+      await dotenv.load();
       _initialized = true;
 
       if (kDebugMode) {
-        print('✅ [CONFIG] Environment loaded: ${AppConfig.environment}');
-        print('🌐 [CONFIG] API Base URL: ${AppConfig.baseUrl}');
+        AppLogger.i('[CONFIG] Environment loaded: ${AppConfig.environment}');
+        AppLogger.d('[CONFIG] API Base URL: ${AppConfig.baseUrl}');
       }
     } catch (e) {
       if (kDebugMode) {
-        print('⚠️ [CONFIG] Failed to load .env file: $e');
-        print('⚠️ [CONFIG] Using default configuration');
+        AppLogger.w('[CONFIG] Failed to load .env file: $e', e);
+        AppLogger.w('[CONFIG] Using default configuration');
       }
       // Use defaults if .env file not found
       _initialized = true;
@@ -52,8 +53,9 @@ class AppConfig {
   /// Get API timeout duration
   static Duration get apiTimeout {
     final timeoutSeconds = int.tryParse(
-      dotenv.env['API_TIMEOUT_SECONDS'] ?? '30',
-    ) ?? 30;
+          dotenv.env['API_TIMEOUT_SECONDS'] ?? '30',
+        ) ??
+        30;
     return Duration(seconds: timeoutSeconds);
   }
 

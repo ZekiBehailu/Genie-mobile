@@ -2,15 +2,16 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/errors.dart';
-import '../../core/navigation_service.dart';
-import '../../core/session_service.dart';
-import '../../state/user_providers.dart';
-import '../../data/services/auth_service.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/google_button.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/core/session_service.dart';
+import 'package:genie_mobile/state/user_providers.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/google_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -140,10 +141,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 12),
 
         // Title and subtitle
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Log in',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -153,8 +154,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 color: Color(0xFF121212),
               ),
             ),
-            const SizedBox(height: 6),
-            const Text(
+            SizedBox(height: 6),
+            Text(
               'Welcome back!',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -329,7 +330,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  void _handleLogin() async {
+  Future<void> _handleLogin() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -352,16 +353,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     try {
-      print('🚀 Starting login process...');
-
       // Call the login API
       final response = await AuthService.loginUser(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-
-      print('✅ Login API call successful!');
-      print('📦 Response: $response');
 
       // Extract tokens from response
       final tokens = response['tokens'] as Map<String, dynamic>?;
@@ -376,16 +372,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         throw Exception('Invalid response: missing session or refresh token');
       }
 
-      print('🎫 Session Token received: ${sessionToken.substring(0, 20)}...');
-      print('🔄 Refresh Token received: ${refreshToken.substring(0, 20)}...');
-
       // Save tokens securely using AuthService
       await AuthService.saveTokens(
         sessionToken: sessionToken,
         refreshToken: refreshToken,
       );
-
-      print('💾 Tokens saved securely!');
 
       // Update session state
       final sessionNotifier = ref.read(sessionProvider.notifier);
@@ -394,16 +385,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         refreshToken: refreshToken,
       );
 
-      print('✅ Session state updated!');
-
       // Wait a bit to ensure session state is fully propagated
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
       // Load user profile data
       final userNotifier = ref.read(userStateProvider.notifier);
       await userNotifier.loadUserProfile();
-
-      print('✅ User profile loaded!');
 
       if (mounted) {
         // Show success message
@@ -430,8 +417,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         );
 
-        print('🎉 Success! Navigating to My Saves screen...');
-
         // Delay for smoother UX and to ensure tokens are fully saved
         await Future<void>.delayed(const Duration(milliseconds: 500));
 
@@ -442,7 +427,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our auth service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[LOGIN_SCREEN] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         setState(() {
@@ -468,7 +453,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -476,9 +460,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e('[LOGIN_SCREEN] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -489,14 +473,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'An unexpected error occurred: ${e.toString()}',
+                    'An unexpected error occurred: ${e}',
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -509,7 +492,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Login process completed!');
       }
     }
   }

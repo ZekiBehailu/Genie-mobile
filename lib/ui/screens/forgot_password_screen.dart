@@ -2,11 +2,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/errors.dart';
-import '../../data/services/auth_service.dart';
-import '../widgets/custom_button.dart';
-import '../widgets/custom_input_field.dart';
-import '../widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -140,10 +141,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         const SizedBox(height: 12),
 
         // Title and subtitle
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Forgot password',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -153,8 +154,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 color: Color(0xFF121212),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Please enter your email',
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -246,7 +247,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  void _handleSendResetLink() async {
+  Future<void> _handleSendResetLink() async {
     // Validate form
     if (!_formKey.currentState!.validate()) {
       return;
@@ -268,8 +269,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     }
 
     try {
-      print('🚀 Starting forgot password process...');
-
       // Call the forgot password API
       final success = await AuthService.forgotPassword(
         _emailController.text.trim(),
@@ -279,14 +278,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         throw Exception('Failed to send reset email');
       }
 
-      print('✅ Password reset email sent!');
-
       if (mounted) {
         // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: const [
+            content: const Row(
+              children: [
                 Icon(Icons.check_circle, color: Colors.white),
                 SizedBox(width: 12),
                 Expanded(
@@ -306,8 +303,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         );
 
-        print('🎉 Success! Navigating back to login screen in 2 seconds...');
-
         // Wait 2 seconds for user to see the message
         await Future.delayed(const Duration(seconds: 2));
 
@@ -318,7 +313,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       }
     } on HttpException catch (e) {
       // Handle specific HTTP exceptions from our auth service
-      print('❌ HTTP Exception: ${e.toString()}');
+      AppLogger.e('[FORGOT_PASSWORD_SCREEN] HTTP Exception: ${e.message}', e);
 
       if (mounted) {
         setState(() {
@@ -340,7 +335,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ],
             ),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -348,27 +342,27 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       // Handle any other exceptions
-      print('❌ Unexpected error: ${e.toString()}');
+      AppLogger.e(
+          '[FORGOT_PASSWORD_SCREEN] Unexpected error: $e', e, stackTrace);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.warning_amber_rounded, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Unable to send reset email. Please try again.',
-                    style: const TextStyle(fontSize: 14),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
             backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -381,7 +375,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         setState(() {
           _isLoading = false;
         });
-        print('✅ Forgot password process completed!');
       }
     }
   }

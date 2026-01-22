@@ -7,6 +7,7 @@
 /// - Collection and list selector
 /// - Add button
 /// - Loading and error states
+library;
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -14,18 +15,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../../core/theme.dart';
-import '../../../core/errors.dart';
-import '../../../core/navigation_service.dart';
-import '../../../ui/widgets/custom_input_field.dart';
-import '../../../ui/widgets/keyboard_aware_scroll_view.dart';
-import '../../../ui/widgets/custom_button.dart';
-import '../../../ui/widgets/bottom_nav_bar.dart';
-import '../services/link_service.dart';
-import '../models/link_model.dart';
-import '../../saves/data/saves_repository.dart';
-import '../../saves/domain/models/collection.dart';
-import '../../saves/presentation/my_saves_page.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/core/theme.dart';
+import 'package:genie_mobile/core/errors.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/ui/widgets/custom_input_field.dart';
+import 'package:genie_mobile/ui/widgets/keyboard_aware_scroll_view.dart';
+import 'package:genie_mobile/ui/widgets/custom_button.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/features/links/services/link_service.dart';
+import 'package:genie_mobile/features/links/models/link_model.dart';
+import 'package:genie_mobile/features/saves/data/saves_repository.dart';
+import 'package:genie_mobile/features/saves/domain/models/collection.dart';
+import 'package:genie_mobile/features/saves/presentation/my_saves_page.dart';
 
 class AddNewLinkScreen extends ConsumerStatefulWidget {
   const AddNewLinkScreen({super.key});
@@ -97,8 +99,9 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           }
         });
       }
-    } catch (e) {
-      print('Error loading collections: $e');
+    } catch (e, stackTrace) {
+      AppLogger.e(
+          '[ADD_NEW_LINK] Error loading collections: $e', e, stackTrace);
     }
   }
 
@@ -132,7 +135,8 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           if (metadata.title != null && _titleController.text.isEmpty) {
             _titleController.text = metadata.title!;
           }
-          if (metadata.description != null && _descriptionController.text.isEmpty) {
+          if (metadata.description != null &&
+              _descriptionController.text.isEmpty) {
             _descriptionController.text = metadata.description!;
           }
         });
@@ -144,7 +148,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           _linkMetadata = null;
         });
         // Silently fail metadata extraction - not critical
-        print('Metadata extraction failed: $e');
+        AppLogger.e('[ADD_NEW_LINK] Metadata extraction failed: $e', e);
       }
     }
   }
@@ -162,12 +166,12 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
   String _normalizeUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.isEmpty) return trimmed;
-    
+
     // If it already has a scheme, return as is
     if (trimmed.contains('://')) {
       return trimmed;
     }
-    
+
     // Add https:// if missing
     return 'https://$trimmed';
   }
@@ -175,13 +179,13 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
   /// Validates if a string is a valid URL (with or without scheme)
   bool _isValidUrl(String url) {
     if (url.trim().isEmpty) return false;
-    
+
     // Try parsing with the original URL
     var uri = Uri.tryParse(url);
     if (uri != null && uri.hasScheme) {
       return true;
     }
-    
+
     // Try parsing with https:// prepended
     final normalized = _normalizeUrl(url);
     uri = Uri.tryParse(normalized);
@@ -200,7 +204,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
     try {
       // Normalize the URL before sending (add https:// if missing)
       final normalizedUrl = _normalizeUrl(_urlController.text.trim());
-      
+
       await LinkService.addLink(
         url: normalizedUrl,
         collectionId: _selectedCollectionId!,
@@ -218,14 +222,14 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
+            content: const Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Link added successfully',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16),
                   ),
                 ),
               ],
@@ -249,7 +253,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
 
         // Refresh collections to show new item
         ref.invalidate(mySavesControllerProvider);
-        
+
         // Navigate back after a short delay
         await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) {
@@ -263,7 +267,6 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           SnackBar(
             content: Text(e.message),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -276,9 +279,8 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add link: ${e.toString()}'),
+            content: Text('Failed to add link: ${e}'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -402,7 +404,6 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                               color: const Color(0xFFF8F8F8),
                               border: Border.all(
                                 color: const Color(0xFFE7E7E7),
-                                width: 1,
                               ),
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -416,9 +417,9 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                                 height: 24 / 16,
                                 color: Color(0xFF121212),
                               ),
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 hintText: 'Enter description',
-                                hintStyle: const TextStyle(
+                                hintStyle: TextStyle(
                                   fontFamily: AppTheme.fontFamily,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
@@ -426,7 +427,7 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                                   color: Color(0x99121212),
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
+                                contentPadding: EdgeInsets.symmetric(
                                   horizontal: 12,
                                   vertical: 12,
                                 ),
@@ -444,19 +445,20 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                       const SizedBox(height: 16),
 
                       // List Selector
-                      if (_selectedCollectionId != null)
-                        _buildListSelector(),
+                      if (_selectedCollectionId != null) _buildListSelector(),
 
                       const SizedBox(height: 32),
 
                       // Add Button
                       CustomButton(
                         text: 'Add Link',
-                        onPressed: _isLoading || !_isFormValid ? null : _handleAdd,
+                        onPressed:
+                            _isLoading || !_isFormValid ? null : _handleAdd,
                         isLoading: _isLoading,
                       ),
 
-                      SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
+                      SizedBox(
+                          height: MediaQuery.of(context).padding.bottom + 20),
                     ],
                   ),
                 ),
@@ -524,10 +526,9 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         borderRadius: BorderRadius.circular(AppTheme.radiusSM),
         border: Border.all(
           color: AppTheme.grey300,
-          width: 1,
         ),
       ),
-      child: Row(
+      child: const Row(
         children: [
           SizedBox(
             width: 20,
@@ -537,8 +538,8 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
               valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
             ),
           ),
-          const SizedBox(width: 12),
-          const Text(
+          SizedBox(width: 12),
+          Text(
             'Extracting link information...',
             style: TextStyle(
               fontFamily: AppTheme.fontFamily,
@@ -561,7 +562,6 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         borderRadius: BorderRadius.circular(AppTheme.radiusSM),
         border: Border.all(
           color: AppTheme.grey300,
-          width: 1,
         ),
       ),
       child: Column(
@@ -582,7 +582,8 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
                   child: const Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
                     ),
                   ),
                 ),
@@ -628,17 +629,16 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
         borderRadius: BorderRadius.circular(AppTheme.radiusSM),
         border: Border.all(
           color: AppTheme.grey300,
-          width: 1,
         ),
       ),
-      child: Row(
+      child: const Row(
         children: [
           Icon(
             Icons.link,
             size: 20,
             color: AppTheme.textTertiary,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               'Enter a valid URL to see preview',
@@ -677,7 +677,6 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
               color: _collectionError != null
                   ? AppTheme.errorColor
                   : AppTheme.grey300,
-              width: 1,
             ),
             borderRadius: BorderRadius.circular(AppTheme.radiusSM),
           ),
@@ -761,7 +760,6 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
               borderRadius: BorderRadius.circular(AppTheme.radiusSM),
               border: Border.all(
                 color: AppTheme.grey300,
-                width: 1,
               ),
             ),
             child: const Text(
@@ -796,10 +794,8 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
           decoration: BoxDecoration(
             color: AppTheme.grey100,
             border: Border.all(
-              color: _listError != null
-                  ? AppTheme.errorColor
-                  : AppTheme.grey300,
-              width: 1,
+              color:
+                  _listError != null ? AppTheme.errorColor : AppTheme.grey300,
             ),
             borderRadius: BorderRadius.circular(AppTheme.radiusSM),
           ),
@@ -847,4 +843,3 @@ class _AddNewLinkScreenState extends ConsumerState<AddNewLinkScreen> {
     );
   }
 }
-

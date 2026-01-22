@@ -2,14 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
-import '../data/services/auth_service.dart';
-import 'constants.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/services/auth_service.dart';
+import 'package:genie_mobile/core/constants.dart';
 
 /// Production-grade Dio client with automatic token refresh and retry logic
 class DioClient {
-  static final DioClient _instance = DioClient._internal();
-  late final Dio _dio;
-
   factory DioClient() => _instance;
 
   DioClient._internal() {
@@ -52,6 +50,8 @@ class DioClient {
       );
     }
   }
+  static final DioClient _instance = DioClient._internal();
+  late final Dio _dio;
 
   Dio get dio => _dio;
 }
@@ -68,9 +68,7 @@ class _AuthInterceptor extends Interceptor {
 
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
-      if (kDebugMode) {
-        print('🔐 [DIO] Added auth token to request: ${options.uri}');
-      }
+      // No logging for routine token addition - only log errors
     }
 
     handler.next(options);
@@ -83,20 +81,13 @@ class _AuthInterceptor extends Interceptor {
   ) async {
     // Handle 401 Unauthorized - attempt token refresh
     if (err.response?.statusCode == 401) {
-      if (kDebugMode) {
-        print('⚠️ [DIO] 401 Unauthorized - Attempting token refresh...');
-      }
+      AppLogger.w('[DIO] 401 Unauthorized - Attempting token refresh...');
 
       try {
         // Attempt to refresh tokens
         final refreshed = await AuthService.refreshTokens();
 
         if (refreshed) {
-          if (kDebugMode) {
-            print(
-                '✅ [DIO] Token refresh successful! Retrying original request...');
-          }
-
           // Get new token
           final newToken = await AuthService.getSessionToken();
 
@@ -106,27 +97,23 @@ class _AuthInterceptor extends Interceptor {
 
             // Retry the original request
             try {
-              final response = await DioClient().dio.fetch<dynamic>(err.requestOptions);
+              final response =
+                  await DioClient().dio.fetch<dynamic>(err.requestOptions);
               return handler.resolve(response);
-            } catch (e) {
-              if (kDebugMode) {
-                print('❌ [DIO] Retry failed: $e');
-              }
+            } catch (e, stackTrace) {
+              AppLogger.e(
+                  '[DIO] Retry failed after token refresh: $e', e, stackTrace);
               return handler.next(err);
             }
           }
         }
 
-        if (kDebugMode) {
-          print('❌ [DIO] Token refresh failed - user needs to login');
-        }
+        AppLogger.w('[DIO] Token refresh failed - user needs to login');
 
         // Token refresh failed - let the error propagate
         return handler.next(err);
-      } catch (e) {
-        if (kDebugMode) {
-          print('❌ [DIO] Error during token refresh: $e');
-        }
+      } catch (e, stackTrace) {
+        AppLogger.e('[DIO] Error during token refresh: $e', e, stackTrace);
         return handler.next(err);
       }
     }

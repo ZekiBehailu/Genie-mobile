@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/models/user_model.dart';
-import '../../state/user_providers.dart';
-import '../../core/navigation_service.dart';
-import '../widgets/settings_item.dart';
-import '../widgets/profile_header.dart';
-import '../widgets/bottom_nav_bar.dart';
-import '../widgets/logout_dialog.dart';
-import '../widgets/delete_account_dialog.dart';
-import '../widgets/saved_addresses_popup.dart';
-import 'edit_profile_screen.dart';
+import 'package:genie_mobile/core/logger.dart';
+import 'package:genie_mobile/data/models/user_model.dart';
+import 'package:genie_mobile/state/user_providers.dart';
+import 'package:genie_mobile/core/navigation_service.dart';
+import 'package:genie_mobile/ui/widgets/settings_item.dart';
+import 'package:genie_mobile/ui/widgets/profile_header.dart';
+import 'package:genie_mobile/ui/widgets/bottom_nav_bar.dart';
+import 'package:genie_mobile/ui/widgets/logout_dialog.dart';
+import 'package:genie_mobile/ui/widgets/delete_account_dialog.dart';
+import 'package:genie_mobile/ui/widgets/saved_addresses_popup.dart';
+import 'package:genie_mobile/ui/screens/edit_profile_screen.dart';
 
 class SettingsProfileScreen extends ConsumerStatefulWidget {
   const SettingsProfileScreen({super.key});
@@ -37,7 +38,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
     // Check if user data was loaded successfully
     final userState = ref.read(userStateProvider);
     if (userState.user == null && !userState.isLoading) {
-      print('❌ No user data - redirecting to login');
+      AppLogger.w('[SETTINGS_PROFILE] No user data - redirecting to login');
       if (mounted) {
         NavigationService.navigateAndClear(AppRoutes.login);
       }
@@ -199,7 +200,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
     );
   }
 
-  void _handleEditProfile() async {
+  Future<void> _handleEditProfile() async {
     final currentUser = ref.read(currentUserProvider);
 
     // Navigate to edit profile and wait for result
@@ -212,7 +213,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
 
     // If user was updated, the provider already has the latest data
     if (updatedUser != null && mounted) {
-      print('🔄 Profile updated successfully!');
+      AppLogger.i('[SETTINGS_PROFILE] Profile updated successfully!');
     }
   }
 
@@ -225,7 +226,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
     );
   }
 
-  void _handleChangePhoto() async {
+  Future<void> _handleChangePhoto() async {
     // This will be implemented in the ProfileHeader widget
     // For now, show a message
     ScaffoldMessenger.of(context).showSnackBar(
@@ -237,7 +238,7 @@ class _SettingsProfileScreenState extends ConsumerState<SettingsProfileScreen> {
     );
   }
 
-  void _handleSavedAddresses() async {
+  Future<void> _handleSavedAddresses() async {
     final currentUser = ref.read(currentUserProvider);
 
     // Show addresses and wait for result
