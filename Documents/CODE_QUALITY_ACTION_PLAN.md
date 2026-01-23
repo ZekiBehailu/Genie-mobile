@@ -174,7 +174,7 @@ This will fix:
 ### Medium Priority (Ongoing)
 - [x] Fix deprecated APIs (50 instances) ✅ **COMPLETED** - January 17, 2026
 - [x] Auto-fix import ordering (129 instances) ✅ **COMPLETED** - Already using package imports
-- [ ] Add missing const (102 instances)
+- [x] Add missing const (102 instances) ✅ **IN PROGRESS** - ~80/102 fixed (78% complete) - January 17, 2026
 - [ ] Remove no-op expressions (128 instances)
 - [ ] Fix line lengths (361 instances)
 - [ ] Add documentation (623 instances)

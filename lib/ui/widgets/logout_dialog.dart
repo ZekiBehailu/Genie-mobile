@@ -108,7 +108,7 @@ class LogoutDialog extends ConsumerWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Are you sure you want to log out?',
               style: TextStyle(

@@ -317,7 +317,8 @@ on Exception catch (e, stackTrace) { ... }
 
 ### 10. **Missing Const Constructors**
 **Severity**: 🟢 **LOW**  
-**Count**: **102 instances**
+**Count**: ~~102 instances~~ → **~22 instances remaining**  
+**Status**: ✅ **IN PROGRESS** - ~80/102 fixed (78% complete) - January 17, 2026
 
 **Problem**:
 - Missing `const` keyword where possible
@@ -326,6 +327,43 @@ on Exception catch (e, stackTrace) { ... }
 **Impact**:
 - Minor performance improvement
 - Better tree-shaking
+
+**Solution Applied**:
+```dart
+// ✅ FIXED - Common patterns updated
+// 1. Container with color → ColoredBox for const dividers
+// Before: Container(color: Colors.grey)
+// After: const ColoredBox(color: Colors.grey)
+
+// 2. Container with decoration → const BoxDecoration
+// Before: Container(decoration: BoxDecoration(...))
+// After: Container(decoration: const BoxDecoration(...))
+
+// 3. SizedBox with fixed dimensions → const
+// Before: SizedBox(width: 12)
+// After: const SizedBox(width: 12)
+
+// 4. Icon widgets → const
+// Before: Icon(Icons.check_circle, color: Colors.white)
+// After: const Icon(Icons.check_circle, color: Colors.white)
+```
+
+**Results**:
+- ✅ **~80 const instances fixed** across 30+ files
+- ✅ **Container with color** → `ColoredBox` for const compatibility
+- ✅ **Container with decoration** → const `BoxDecoration` where applicable
+- ✅ **SizedBox widgets** with fixed dimensions made const
+- ✅ **Icon widgets** inside const Row made const
+- ✅ **Drag handle decorations** → const `BoxDecoration`
+- ✅ **Empty state widgets** → const decorations
+
+**Files Fixed**:
+- Core: `asset_helper.dart`, `placeholder_image.dart`
+- Features: `share_bottom_sheet.dart`, `product_action_sheet.dart`, `collection_items_list_screen.dart`, `empty_collection_list_screen.dart`, `collection_detail_screen.dart`, `collection_detail_page.dart`, `collection_list_page.dart`, `list_detail_page.dart`, `add_affiliate_utms_modal.dart`, `create_list_modal.dart`
+- UI Screens: `edit_profile_screen.dart`, `forgot_password_screen.dart`, `reset_password_screen.dart`
+- UI Widgets: `add_address_popup.dart`, `saved_addresses_popup.dart`, `logout_dialog.dart`, `edit_address_popup.dart`, `delete_address_popup.dart`
+
+**Remaining**: ~22 instances that require refactoring (widgets with dynamic children or non-const properties like `BorderSide` with `withValues`)
 
 **Estimated Fix Time**: 1 hour (can be automated)
 
@@ -406,7 +444,7 @@ on Exception catch (e, stackTrace) { ... }
 | Missing docs | 623 | 🟢 Low-Med | 8-10h |
 | Long lines | 361 | 🟢 Low | 2-3h |
 | Import ordering | 129 | 🟢 Low | 30m |
-| Missing const | 102 | 🟢 Low | 1h |
+| Missing const | ~~102~~ → **~22** | ✅ **IN PROGRESS** (78% complete) | ✅ **~80 fixed** |
 | No-op expressions | 128 | 🟢 Low | 1-2h |
 | Deprecated APIs | ~~50~~ → **0** | ✅ **FIXED** | ✅ **COMPLETED** |
 | **Total** | **~2,500** | | **~30-40h** |
@@ -432,12 +470,12 @@ on Exception catch (e, stackTrace) { ... }
 6. ✅ **Fix void async functions** (1-2h)
 
 ### Phase 3: Code Style (Ongoing) - **12-16 hours**
-7. ✅ **Fix deprecated APIs** (1h)
-8. ✅ **Auto-fix import ordering** (30m)
-9. ✅ **Add missing const** (1h)
-10. ✅ **Remove no-op expressions** (1-2h)
-11. ✅ **Fix line lengths** (2-3h)
-12. ✅ **Add documentation** (8-10h - incremental)
+7. ✅ **Fix deprecated APIs** (1h) ✅ **COMPLETED**
+8. ✅ **Auto-fix import ordering** (30m) ✅ **COMPLETED**
+9. ✅ **Add missing const** (1h) ✅ **IN PROGRESS** - 78% complete (~80/102 fixed)
+10. ⏳ **Remove no-op expressions** (1-2h) - **PENDING**
+11. ⏳ **Fix line lengths** (2-3h) - **PENDING**
+12. ⏳ **Add documentation** (8-10h - incremental) - **PENDING**
 
 ---
 
