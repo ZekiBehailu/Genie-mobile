@@ -28,7 +28,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 class CollectionItemsListScreen extends ConsumerStatefulWidget {
   const CollectionItemsListScreen({
-    required this.list, required this.collectionId, super.key,
+    required this.list,
+    required this.collectionId,
+    super.key,
   });
   final SavedListCard list;
   final String collectionId;
@@ -210,26 +212,28 @@ class _CollectionItemsListScreenState
               },
               onMore: () {
                 HapticFeedback.lightImpact();
-                unawaited(showCollectionActionSheet(
-                  context,
-                  onEdit: () async {
-                    Navigator.of(context).pop(); // Close action sheet first
-                    await showEditListModal(
-                      context,
-                      listId: widget.list.id,
-                      currentName: widget.list.title,
-                      onSaved: () {
-                        // Refresh the list
-                        ref.invalidate(listItemsProvider(providerKey));
-                        // Optionally refresh parent collections
-                        ref.invalidate(mySavesControllerProvider);
-                      },
-                    );
-                  },
-                  onDelete: () async {
-                    await _handleDelete(context);
-                  },
-                ),);
+                unawaited(
+                  showCollectionActionSheet(
+                    context,
+                    onEdit: () async {
+                      Navigator.of(context).pop(); // Close action sheet first
+                      await showEditListModal(
+                        context,
+                        listId: widget.list.id,
+                        currentName: widget.list.title,
+                        onSaved: () {
+                          // Refresh the list
+                          ref.invalidate(listItemsProvider(providerKey));
+                          // Optionally refresh parent collections
+                          ref.invalidate(mySavesControllerProvider);
+                        },
+                      );
+                    },
+                    onDelete: () async {
+                      await _handleDelete(context);
+                    },
+                  ),
+                );
               },
             ),
             // Search Bar
@@ -361,139 +365,162 @@ class _CollectionItemsListScreenState
                         );
                         // If product was deleted or edited, refresh the list
                         if (result == true && mounted) {
-                          unawaited(ref
-                              .read(listItemsProvider(providerKey).notifier)
-                              .refresh(),);
+                          unawaited(
+                            ref
+                                .read(listItemsProvider(providerKey).notifier)
+                                .refresh(),
+                          );
                         }
                       },
                       onMoreTap: (item) {
-                        unawaited(showProductActionSheet(
-                          context,
-                          item: item,
-                          onEdit: () async {
-                            final result = await NavigationService.navigateTo(
-                              AppRoutes.editProduct,
-                              arguments: {'product': item},
-                            );
-                            if (result == true) {
-                              // Refresh the list
-                              unawaited(ref
-                                  .read(listItemsProvider(providerKey).notifier)
-                                  .refresh(),);
-                            }
-                          },
-                          onAddAffiliateUtms: () {
-                            unawaited(showAddAffiliateUTMsModal(
-                              context,
-                              productId: item.id,
-                              onSaved: () {
-                                // Refresh the list to show updated product
-                                unawaited(ref
-                                    .read(
-                                      listItemsProvider(providerKey).notifier,
-                                    )
-                                    .refresh(),);
-                              },
-                            ),);
-                          },
-                          onMove: () {
-                            unawaited(showMoveProductModal(
-                              context,
-                              productId: item.id,
-                              currentCollectionId: widget.collectionId,
-                              currentListId: widget.list.id,
-                              onMoved: () {
+                        unawaited(
+                          showProductActionSheet(
+                            context,
+                            item: item,
+                            onEdit: () async {
+                              final result = await NavigationService.navigateTo(
+                                AppRoutes.editProduct,
+                                arguments: {'product': item},
+                              );
+                              if (result == true) {
                                 // Refresh the list
-                                unawaited(ref
-                                    .read(
-                                      listItemsProvider(providerKey).notifier,
-                                    )
-                                    .refresh(),);
-                              },
-                            ),);
-                          },
-                          onDelete: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
+                                unawaited(
+                                  ref
+                                      .read(listItemsProvider(providerKey)
+                                          .notifier)
+                                      .refresh(),
+                                );
+                              }
+                            },
+                            onAddAffiliateUtms: () {
+                              unawaited(
+                                showAddAffiliateUTMsModal(
+                                  context,
+                                  productId: item.id,
+                                  onSaved: () {
+                                    // Refresh the list to show updated product
+                                    unawaited(
+                                      ref
+                                          .read(
+                                            listItemsProvider(providerKey)
+                                                .notifier,
+                                          )
+                                          .refresh(),
+                                    );
+                                  },
                                 ),
-                                title: const Text('Delete Product'),
-                                content: Text(
-                                  'Are you sure you want to delete "${item.title}"? This action cannot be undone.',
+                              );
+                            },
+                            onMove: () {
+                              unawaited(
+                                showMoveProductModal(
+                                  context,
+                                  productId: item.id,
+                                  currentCollectionId: widget.collectionId,
+                                  currentListId: widget.list.id,
+                                  onMoved: () {
+                                    // Refresh the list
+                                    unawaited(
+                                      ref
+                                          .read(
+                                            listItemsProvider(providerKey)
+                                                .notifier,
+                                          )
+                                          .refresh(),
+                                    );
+                                  },
                                 ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(false),
-                                    child: const Text('Cancel'),
+                              );
+                            },
+                            onDelete: () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(true),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: const Color(0xFFE30808),
+                                  title: const Text('Delete Product'),
+                                  content: Text(
+                                    'Are you sure you want to delete "${item.title}"? This action cannot be undone.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(false),
+                                      child: const Text('Cancel'),
                                     ),
-                                    child: const Text('Delete'),
-                                  ),
-                                ],
-                              ),
-                            );
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(true),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor:
+                                            const Color(0xFFE30808),
+                                      ),
+                                      child: const Text('Delete'),
+                                    ),
+                                  ],
+                                ),
+                              );
 
-                            if (confirmed ?? false) {
-                              try {
-                                await ProductService.deleteProduct(item.id);
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: const Row(
-                                        children: [
-                                          Icon(
-                                            Icons.check_circle,
-                                            color: Colors.white,
-                                          ),
-                                          SizedBox(width: 12),
-                                          Expanded(
-                                            child: Text(
-                                              'Product deleted successfully',
-                                              style: TextStyle(fontSize: 16),
+                              if (confirmed ?? false) {
+                                try {
+                                  await ProductService.deleteProduct(item.id);
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle,
+                                              color: Colors.white,
                                             ),
-                                          ),
-                                        ],
+                                            SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                'Product deleted successfully',
+                                                style: TextStyle(fontSize: 16),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        backgroundColor: Colors.green,
+                                        duration: const Duration(seconds: 2),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
                                       ),
-                                      backgroundColor: Colors.green,
-                                      duration: const Duration(seconds: 2),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
+                                    );
+                                    // Refresh the list
+                                    unawaited(
+                                      ref
+                                          .read(
+                                            listItemsProvider(providerKey)
+                                                .notifier,
+                                          )
+                                          .refresh(),
+                                    );
+                                  }
+                                } on HttpException catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(e.message),
+                                        backgroundColor: Colors.red,
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                  // Refresh the list
-                                  unawaited(ref
-                                      .read(
-                                        listItemsProvider(providerKey).notifier,
-                                      )
-                                      .refresh(),);
-                                }
-                              } on HttpException catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(e.message),
-                                      backgroundColor: Colors.red,
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                  );
+                                    );
+                                  }
                                 }
                               }
-                            }
-                          },
-                        ),);
+                            },
+                          ),
+                        );
                       },
                     );
                   },
@@ -720,7 +747,9 @@ class _ListItemsContent extends StatelessWidget {
     required this.isGridView,
     required this.collectionId,
     required this.listId,
-    required this.onProductTap, required this.onMoreTap, this.searchQuery = '',
+    required this.onProductTap,
+    required this.onMoreTap,
+    this.searchQuery = '',
   });
   final ListItemsResponse listItems;
   final bool isGridView;

@@ -20,7 +20,8 @@ import 'package:genie_mobile/ui/widgets/toast_message.dart';
 
 class EmptyCollectionListScreen extends ConsumerStatefulWidget {
   const EmptyCollectionListScreen({
-    required this.collection, super.key,
+    required this.collection,
+    super.key,
   });
   final CollectionSection collection;
 
@@ -127,7 +128,8 @@ class _EmptyCollectionListScreenState
                   try {
                     // Wait progressively longer: 1s, 2s, 3s, 4s, 5s
                     await Future.delayed(
-                        Duration(milliseconds: 1000 * attempt),);
+                      Duration(milliseconds: 1000 * attempt),
+                    );
 
                     // Fetch collection directly by ID
                     updatedCollection = await repository
@@ -139,8 +141,11 @@ class _EmptyCollectionListScreenState
                       break;
                     }
                   } on Exception catch (e, stackTrace) {
-                    AppLogger.e('[EMPTY_SCREEN] Error on attempt $attempt: $e',
-                        e, stackTrace,);
+                    AppLogger.e(
+                      '[EMPTY_SCREEN] Error on attempt $attempt: $e',
+                      e,
+                      stackTrace,
+                    );
                     if (attempt == 5) {
                       // Last attempt failed, try fetching all collections as fallback
                       try {
@@ -151,8 +156,11 @@ class _EmptyCollectionListScreenState
                           orElse: () => widget.collection,
                         );
                       } on Exception catch (e2, stackTrace2) {
-                        AppLogger.e('[EMPTY_SCREEN] Fallback also failed: $e2',
-                            e2, stackTrace2,);
+                        AppLogger.e(
+                          '[EMPTY_SCREEN] Fallback also failed: $e2',
+                          e2,
+                          stackTrace2,
+                        );
                         updatedCollection = widget.collection;
                       }
                     }
@@ -166,7 +174,8 @@ class _EmptyCollectionListScreenState
 
                 if (finalCollection.lists.isEmpty && !foundLists) {
                   AppLogger.w(
-                      '[EMPTY_SCREEN] No lists found after all attempts. This might indicate backend sync delay, API response structure issue, or list not actually created.',);
+                    '[EMPTY_SCREEN] No lists found after all attempts. This might indicate backend sync delay, API response structure issue, or list not actually created.',
+                  );
                 }
 
                 // Update local state
@@ -176,13 +185,15 @@ class _EmptyCollectionListScreenState
 
                 // Always navigate to CollectionListPage
                 if (!context.mounted) return;
-                unawaited(Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => CollectionListPage(
-                      collection: finalCollection,
+                unawaited(
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder: (_) => CollectionListPage(
+                        collection: finalCollection,
+                      ),
                     ),
                   ),
-                ),);
+                );
               }
             },
           ),
@@ -216,26 +227,28 @@ class _EmptyCollectionListScreenState
             icon: Icons.more_vert,
             onTap: () {
               HapticFeedback.lightImpact();
-              unawaited(showCollectionActionSheet(
-                context,
-                onEdit: () async {
-                  final updatedCollection =
-                      await showCreateCollectionBottomSheet(
-                    context,
-                    initialCollection: _collection,
-                    initialPrivacy: 'Private',
-                  );
+              unawaited(
+                showCollectionActionSheet(
+                  context,
+                  onEdit: () async {
+                    final updatedCollection =
+                        await showCreateCollectionBottomSheet(
+                      context,
+                      initialCollection: _collection,
+                      initialPrivacy: 'Private',
+                    );
 
-                  if (updatedCollection != null) {
-                    setState(() {
-                      _collection = updatedCollection;
-                    });
-                  }
-                },
-                onDelete: () async {
-                  await _handleDeleteCollection();
-                },
-              ),);
+                    if (updatedCollection != null) {
+                      setState(() {
+                        _collection = updatedCollection;
+                      });
+                    }
+                  },
+                  onDelete: () async {
+                    await _handleDeleteCollection();
+                  },
+                ),
+              );
             },
           ),
         ],
@@ -309,9 +322,9 @@ class _EmptyCollectionListScreenState
       ref.invalidate(mySavesControllerProvider);
 
       // Navigate back to My Saves
-      Navigator.of(context).popUntil((route) =>
-          route.isFirst ||
-          route.settings.name == AppRoutes.saves,);
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst || route.settings.name == AppRoutes.saves,
+      );
       if (!Navigator.of(context).canPop()) {
         unawaited(NavigationService.navigateAndReplace(AppRoutes.saves));
       }

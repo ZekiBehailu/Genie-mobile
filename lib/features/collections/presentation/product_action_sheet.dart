@@ -36,7 +36,7 @@ Future<void> showProductActionSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha:0.4),
+    barrierColor: Colors.black.withValues(alpha: 0.4),
     builder: (_) => ProductActionSheet(
       item: item,
       onEdit: onEdit,
@@ -49,7 +49,12 @@ Future<void> showProductActionSheet(
 
 class ProductActionSheet extends StatelessWidget {
   const ProductActionSheet({
-    required this.item, required this.onEdit, required this.onAddAffiliateUtms, required this.onMove, required this.onDelete, super.key,
+    required this.item,
+    required this.onEdit,
+    required this.onAddAffiliateUtms,
+    required this.onMove,
+    required this.onDelete,
+    super.key,
   });
   final CollectionItem item;
   final VoidCallback onEdit;
@@ -80,7 +85,7 @@ class ProductActionSheet extends StatelessWidget {
                   border: Border(
                     top: BorderSide(
                       width: 3,
-                      color: const Color(0xFF121212).withValues(alpha:0.2),
+                      color: const Color(0xFF121212).withValues(alpha: 0.2),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(3),
