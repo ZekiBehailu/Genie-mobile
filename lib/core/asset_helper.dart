@@ -49,9 +49,9 @@ class AssetHelper {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return placeholder ??
-              Container(
-                color: Colors.grey[300],
-                child: const Center(
+              const ColoredBox(
+                color: Color(0xFFE0E0E0), // Colors.grey[300]
+                child: Center(
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               );

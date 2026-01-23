@@ -378,11 +378,11 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 80,
             height: 80,
             child: DecoratedBox(

@@ -151,7 +151,7 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
           textAlign: TextAlign.center,
         ),
 
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
 
         // Subtitle
         Text(
@@ -502,7 +502,7 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
             content: const Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Address updated successfully.',
@@ -565,7 +565,7 @@ class _EditAddressPopupState extends State<EditAddressPopup> {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to update address. Please try again.',

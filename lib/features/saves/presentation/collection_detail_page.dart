@@ -250,11 +250,11 @@ class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
       child: Row(
         children: [
           // Collection icon
-          SizedBox(
+          const SizedBox(
             width: 48,
             height: 48,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Color.fromRGBO(125, 84, 227, 0.1),
                 borderRadius: BorderRadius.all(Radius.circular(12)),
               ),

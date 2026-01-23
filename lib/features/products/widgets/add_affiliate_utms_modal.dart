@@ -167,14 +167,14 @@ class _AddAffiliateUTMsModalState extends ConsumerState<AddAffiliateUTMsModal> {
                     child: Container(
                       width: 32,
                       height: 6,
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         border: Border(
                           top: BorderSide(
                             width: 3,
-                            color: const Color(0xFF121212).withValues(alpha:0.2),
+                            color: Color.fromRGBO(18, 18, 18, 0.2),
                           ),
                         ),
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.all(Radius.circular(3)),
                       ),
                     ),
                   ),
