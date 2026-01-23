@@ -386,8 +386,9 @@ class _CollectionItemsListScreenState
                                 // Refresh the list
                                 unawaited(
                                   ref
-                                      .read(listItemsProvider(providerKey)
-                                          .notifier)
+                                      .read(
+                                        listItemsProvider(providerKey).notifier,
+                                      )
                                       .refresh(),
                                 );
                               }
@@ -474,7 +475,7 @@ class _CollectionItemsListScreenState
                                               Icons.check_circle,
                                               color: Colors.white,
                                             ),
-                                            SizedBox(width: 12),
+                                            const SizedBox(width: 12),
                                             Expanded(
                                               child: Text(
                                                 'Product deleted successfully',
@@ -951,10 +952,12 @@ class _ProductList extends StatelessWidget {
                 onMoreTap: () => onMoreTap(item),
               ),
               if (index < items.length - 1)
-                Container(
+                const SizedBox(
                   width: 343,
                   height: 1,
-                  color: const Color.fromRGBO(18, 18, 18, 0.1),
+                  child: ColoredBox(
+                    color: Color.fromRGBO(18, 18, 18, 0.1),
+                  ),
                 ),
             ],
           );
@@ -1583,8 +1586,8 @@ class _EmptyStateView extends StatelessWidget {
                 Container(
                   width: 80,
                   height: 80,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF7D54E3).withValues(alpha: 0.1),
+                  decoration: const BoxDecoration(
+                    color: Color.fromRGBO(125, 84, 227, 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(

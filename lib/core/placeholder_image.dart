@@ -90,6 +90,6 @@ class _UiImageProvider extends ImageProvider<_UiImageProvider> {
     );
     // ImageDecoderCallback in Flutter 3.38.7 still expects ImmutableBuffer
     // Pass the buffer directly to the decode callback
-    return await decode(buffer);
+    return decode(buffer);
   }
 }

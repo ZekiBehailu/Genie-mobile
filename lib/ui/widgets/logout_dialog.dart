@@ -292,7 +292,7 @@ class LogoutDialog extends ConsumerWidget {
             content: const Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Logged out successfully',
@@ -395,7 +395,7 @@ class LogoutDialog extends ConsumerWidget {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Logged out (some errors occurred).',

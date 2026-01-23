@@ -610,7 +610,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               content: const Row(
                 children: [
                   Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Profile photo updated.',

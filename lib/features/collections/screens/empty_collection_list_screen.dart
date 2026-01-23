@@ -257,22 +257,24 @@ class _EmptyCollectionListScreenState
   }
 
   Widget _buildEmptyStateContent() {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Circular icon with purple background
-          Container(
+          SizedBox(
             width: 80,
             height: 80,
-            decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.list_alt_outlined,
-              color: Color(0xFF7D54E3),
-              size: 40,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: Color.fromRGBO(125, 84, 227, 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.list_alt_outlined,
+                color: Color(0xFF7D54E3),
+                size: 40,
+              ),
             ),
           ),
           const SizedBox(height: 16),

@@ -526,7 +526,7 @@ class _SavedAddressesPopupState extends State<SavedAddressesPopup> {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to update default address. Please try again.',

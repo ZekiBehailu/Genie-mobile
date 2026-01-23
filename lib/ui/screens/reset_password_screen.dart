@@ -401,7 +401,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             content: const Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Password updated successfully. You can now log in.',
@@ -472,7 +472,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Invalid or expired token. Please request again.',

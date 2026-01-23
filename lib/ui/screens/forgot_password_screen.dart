@@ -285,7 +285,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             content: const Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Password reset link has been sent to your email.',
@@ -353,7 +353,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Unable to send reset email. Please try again.',

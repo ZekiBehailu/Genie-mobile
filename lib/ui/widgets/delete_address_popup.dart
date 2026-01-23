@@ -353,7 +353,7 @@ class _DeleteAddressPopupState extends State<DeleteAddressPopup> {
             content: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: Colors.white),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'Failed to delete address. Please try again.',

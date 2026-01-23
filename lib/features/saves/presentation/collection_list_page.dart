@@ -382,17 +382,19 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
+          const SizedBox(
             width: 80,
             height: 80,
-            decoration: BoxDecoration(
-              color: const Color(0xFF7D54E3).withValues(alpha:0.1),
-              borderRadius: BorderRadius.circular(40),
-            ),
-            child: const Icon(
-              Icons.list_alt_outlined,
-              color: Color(0xFF7D54E3),
-              size: 40,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color.fromRGBO(125, 84, 227, 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.list_alt_outlined,
+                color: Color(0xFF7D54E3),
+                size: 40,
+              ),
             ),
           ),
           const SizedBox(height: 16),
