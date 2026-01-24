@@ -1,215 +1,568 @@
-# Genie Mobile
+# Genie Mobile App
 
-A Flutter mobile application scaffold with Riverpod state management, organized folder structure, and global theme system.
+A modern Flutter e-commerce/collection management mobile application with Riverpod 3.x state management, comprehensive code quality improvements, and responsive design.
 
-## Features
+> **Last Updated**: January 17, 2026
 
-- ✅ **Riverpod State Management** - Lightweight and performant state management
-- ✅ **Global Theme System** - Comprehensive color and typography constants
-- ✅ **Organized Folder Structure** - Clean separation of concerns
-- ✅ **API Service Layer** - Ready-to-use HTTP client with error handling
-- ✅ **User Management** - Complete user state management
-- ✅ **Dark/Light Theme** - Built-in theme switching support
-- ✅ **Utility Functions** - Common helper functions and validators
+---
 
-## Project Structure
+## 📱 Project Overview
+
+Genie Mobile App is a feature-rich Flutter application for managing collections, products, and lists with modern best practices including:
+
+- ✅ **Production-Ready Code Quality** (85% complete improvement phase)
+- ✅ **Riverpod 3.x State Management** - Modern, performant reactive programming
+- ✅ **Structured Logging** - AppLogger with multiple levels (no production debug logs)
+- ✅ **Comprehensive Theme System** - Global colors, typography, and spacing
+- ✅ **Type-Safe API Layer** - Dio with error handling and logging
+- ✅ **Secure Storage** - SharedPreferences & Flutter Secure Storage
+- ✅ **Image Caching & Loading** - Optimized image handling
+- ✅ **Environment Configuration** - Flutter Dotenv for multiple environments
+- ✅ **Error Tracking** - Sentry integration for crash reporting
+- ✅ **Clean Architecture** - Organized folder structure with separation of concerns
+
+---
+
+## 🛠️ System Requirements
+
+| Component | Version | Status |
+|-----------|---------|--------|
+| **Flutter SDK** | ≥3.1.4, <4.0.0 | ✅ Required |
+| **Dart SDK** | ≥3.1.4, <4.0.0 | ✅ Required |
+| **Android** | API 21+ | ✅ Supported |
+| **iOS** | 11.0+ | ✅ Supported |
+| **macOS** | 10.14+ | ✅ Supported |
+| **Windows** | Windows 7+ | ✅ Supported |
+
+### Verify Installation
+
+```bash
+# Check Flutter version
+flutter --version
+
+# Check Dart version
+dart --version
+
+# Verify environment setup
+flutter doctor -v
+```
+
+---
+
+## 📦 Key Dependencies & Versions
+
+### State Management
+```yaml
+flutter_riverpod: ^3.2.0      # ⭐ Upgraded from 2.x to 3.x (January 2026)
+hooks_riverpod: ^3.2.0        # Riverpod hooks integration
+```
+
+**Major Update**: Riverpod was migrated from 2.4.9 to 3.2.0 to use modern reactive patterns and improved performance.
+
+### HTTP Client & Networking
+```yaml
+dio: ^5.4.0                   # HTTP client with interceptors
+http: ^1.1.0                  # Fallback HTTP client
+http_parser: ^4.0.2           # Multipart file upload support
+pretty_dio_logger: ^1.3.1     # Request/response logging
+```
+
+### Storage & Preferences
+```yaml
+shared_preferences: ^2.2.2           # User preferences
+flutter_secure_storage: ^10.0.0      # Secure credential storage
+```
+
+### Image Handling
+```yaml
+image_picker: ^1.1.0                 # Camera & gallery picker
+cached_network_image: ^3.3.0         # Network image caching
+```
+
+### Utilities & Tools
+```yaml
+freezed_annotation: ^2.4.4           # Code generation for models
+json_annotation: ^4.8.1              # JSON serialization
+share_plus: ^12.0.1                  # Share functionality
+url_launcher: ^6.2.2                 # URL launching
+logger: ^2.0.0                       # Structured logging (replaces print)
+flutter_dotenv: ^6.0.0               # Environment variables
+sentry_flutter: ^9.10.0              # Crash reporting & error tracking
+```
+
+### Routing & Navigation
+```yaml
+go_router: ^17.0.1                   # Modern declarative routing
+```
+
+### Dev Dependencies
+```yaml
+build_runner: ^2.5.4                 # Code generation runner
+freezed: ^2.5.8                      # Model generation
+json_serializable: ^6.9.5            # JSON serialization
+very_good_analysis: ^10.0.0          # Comprehensive linting (very_good_analysis)
+mocktail: ^1.0.1                     # Testing mocks
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/yourusername/genie-app.git
+cd genie-app-master
+```
+
+### 2. Install Dependencies
+
+```bash
+# Get all Flutter packages
+flutter pub get
+
+# Run code generation (if needed)
+flutter pub run build_runner build
+```
+
+### 3. Configure Environment (Optional)
+
+Create a `.env` file in the project root:
+
+```env
+# API Configuration
+API_BASE_URL=https://api.example.com
+API_TIMEOUT=30000
+
+# Feature Flags
+ENABLE_CRASH_REPORTING=true
+ENABLE_ANALYTICS=true
+
+# Sentry DSN for crash reporting
+SENTRY_DSN=https://your-sentry-dsn@sentry.io/project-id
+```
+
+### 4. Run the Application
+
+```bash
+# Run on default device
+flutter run
+
+# Run in release mode (faster, better performance)
+flutter run --release
+
+# Run on specific device
+flutter run -d <device-id>
+
+# List available devices
+flutter devices
+```
+
+---
+
+## 📁 Project Structure
 
 ```
 lib/
-├── main.dart                 # App entry point with Riverpod setup
-├── core/                     # Core utilities and constants
-│   ├── theme.dart           # Global theme configuration
-│   ├── constants.dart       # App constants and configurations
-│   └── utils.dart           # Utility functions
-├── data/                     # Data layer
-│   ├── models/              # Data models
-│   │   └── user_model.dart
-│   └── services/            # API services
-│       ├── api_service.dart
-│       └── user_service.dart
-├── state/                    # Riverpod state management
-│   ├── app_providers.dart   # Global app providers
-│   └── user_providers.dart  # User-related providers
-└── ui/                       # User interface
-    ├── screens/             # App screens
-    │   └── home_screen.dart
-    └── widgets/             # Reusable widgets
+├── main.dart                           # App entry point with Riverpod setup
+├── core/                               # Core utilities and constants
+│   ├── theme.dart                     # Global theme (colors, typography, spacing)
+│   ├── constants.dart                 # App-wide constants
+│   ├── logger.dart                    # Structured AppLogger (replaces print)
+│   ├── asset_helper.dart              # Asset image loading helpers
+│   └── placeholder_image.dart         # Custom placeholder image provider
+├── data/                               # Data layer
+│   ├── models/                        # Data models (with Freezed)
+│   ├── services/                      # API & business logic services
+│   └── repositories/                  # Data repositories
+├── state/                              # Riverpod state management
+│   ├── providers.dart                 # Global app providers
+│   └── [feature]_providers.dart       # Feature-specific providers
+├── features/                           # Feature-specific modules
+│   ├── collections/                   # Collection management
+│   ├── products/                      # Product management
+│   ├── lists/                         # List management
+│   ├── saves/                         # Saved items
+│   └── links/                         # Link management
+└── ui/                                 # User interface layer
+    ├── screens/                       # Full-page widgets
+    ├── widgets/                       # Reusable UI components
+    └── styles/                        # UI constants and styles
 ```
 
-## Getting Started
+---
 
-### Prerequisites
+## 🎨 Theme System
 
-- Flutter SDK (>=3.1.4)
-- Dart SDK
-- Android Studio / VS Code with Flutter extensions
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone <repository-url>
-   cd genie_mobile
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   flutter pub get
-   ```
-
-3. Run the app:
-   ```bash
-   flutter run
-   ```
-
-## Dependencies
-
-### Main Dependencies
-
-- `flutter_riverpod: ^2.4.9` - State management
-- `http: ^1.1.0` - HTTP client for API calls
-
-### Dev Dependencies
-
-- `build_runner: ^2.4.7` - Code generation
-- `riverpod_generator: ^2.3.9` - Riverpod code generation
-- `custom_lint: ^0.6.2` - Custom linting rules
-- `riverpod_lint: ^2.3.7` - Riverpod-specific linting
-
-## Theme System
-
-The app includes a comprehensive theme system with:
+The app includes a comprehensive theme system accessible via `AppTheme`:
 
 ### Colors
-
-- Primary, secondary, and surface colors
-- Semantic colors (success, warning, error, info)
-- Neutral grey palette (50-900)
-- Dark and light theme variants
-
-### Typography
-
-- Display, headline, title, body, and label text styles
-- Consistent font weights and line heights
-- Material Design 3 typography scale
-
-### Spacing & Layout
-
-- Consistent spacing system (XS to XXL)
-- Border radius constants
-- Elevation/shadow values
-
-## State Management
-
-### Providers
-
-- `themeModeProvider` - Theme switching (light/dark)
-- `appStateProvider` - Global app state
-- `userStateProvider` - User authentication and data
-
-### Usage Example
-
 ```dart
-// Watch a provider
-final userState = ref.watch(userStateProvider);
+// Primary & Secondary
+AppTheme.primaryColor      // Main brand color
+AppTheme.secondaryColor    // Secondary brand color
 
-// Read a provider
-final user = ref.read(userStateProvider.notifier);
+// Semantic Colors
+AppTheme.successColor      // Success state
+AppTheme.warningColor      // Warning state
+AppTheme.errorColor        // Error state
 
-// Update state
-ref.read(userStateProvider.notifier).setUser(newUser);
+// Neutral
+AppTheme.textPrimary       // Main text color
+AppTheme.textSecondary     // Secondary text color
+AppTheme.grey100 - grey900 // Grey scale palette
 ```
 
-## API Service
+### Typography
+```dart
+// Text Styles
+AppTheme.displayStyle      // Large display text
+AppTheme.headlineStyle     // Headlines
+AppTheme.titleStyle        // Section titles
+AppTheme.bodyStyle         // Body text
+AppTheme.captionStyle      // Small captions
 
-The `ApiService` class provides:
+// Font
+AppTheme.fontFamily        // Primary font (Inter)
+AppTheme.fontSizeBody      // 14px
+AppTheme.fontSizeHeadline  // 18px
+```
 
-- GET, POST, PUT, DELETE HTTP methods
-- Automatic error handling
-- Request timeout configuration
-- Header management
+### Spacing & Layout
+```dart
+// Border Radius
+AppTheme.radiusSM          // 4px
+AppTheme.radiusMD          // 8px
+AppTheme.radiusLG          // 16px
 
-### Usage Example
+// Elevation & Shadows
+AppTheme.elevationLow      // Subtle shadow
+AppTheme.elevationMedium   // Medium shadow
+AppTheme.elevationHigh     // Strong shadow
+```
+
+---
+
+## 🏗️ Architecture
+
+### Riverpod State Management
+
+The app uses **Riverpod 3.x** for state management with the following patterns:
+
+#### Simple Provider
+```dart
+final userProvider = StateProvider<User?>((ref) => null);
+```
+
+#### Future Provider (Async Data)
+```dart
+final userDataProvider = FutureProvider<User>((ref) async {
+  return await fetchUser();
+});
+```
+
+#### State Notifier
+```dart
+class UserNotifier extends StateNotifier<User> {
+  UserNotifier() : super(User.empty());
+  
+  void updateUser(User user) => state = user;
+}
+
+final userNotifierProvider = StateNotifierProvider<UserNotifier, User>(
+  (ref) => UserNotifier(),
+);
+```
+
+### API Service Layer
+
+The app uses **Dio** for HTTP requests with comprehensive error handling:
 
 ```dart
 // GET request
-final data = await ApiService.get('/users',
-  headers: {'Authorization': 'Bearer $token'}
-);
+final response = await ApiService.get('/users/123');
 
-// POST request
-final result = await ApiService.post('/users',
-  body: {'name': 'John', 'email': 'john@example.com'}
-);
+// POST request with body
+final response = await ApiService.post('/users', data: {
+  'name': 'John Doe',
+  'email': 'john@example.com',
+});
+
+// Error handling
+try {
+  await ApiService.get('/endpoint');
+} on SocketException catch (e) {
+  AppLogger.e('Network error', e);
+} on FormatException catch (e) {
+  AppLogger.e('Format error', e);
+} on Exception catch (e) {
+  AppLogger.e('Unexpected error', e);
+}
 ```
 
-## Utility Functions
+### Logging
 
-The `AppUtils` class provides common utilities:
+The app uses structured logging via **AppLogger** (replaces print statements):
 
-- Network connectivity checking
-- Snackbar and dialog helpers
-- Date/time formatting
-- Input validation
-- String manipulation
-- Debouncing
+```dart
+import 'package:genie_mobile/core/logger.dart';
 
-## Development
+// Debug (only in debug mode)
+AppLogger.d('Debug message');
+
+// Info
+AppLogger.i('User logged in');
+
+// Warning
+AppLogger.w('Cache miss for user data');
+
+// Error
+AppLogger.e('Failed to load data', exception, stackTrace);
+```
+
+---
+
+## 🔍 Code Quality
+
+### Status: 85% Complete
+- ✅ **734 print() → AppLogger** (Replaced all debug logging)
+- ✅ **27 BuildContext async gaps** (Fixed with context.mounted checks)
+- ✅ **103 discarded futures** (Fixed with unawaited())
+- ✅ **240 catch clauses** (Added specific exception types)
+- ✅ **50 deprecated APIs** (Migrated to modern alternatives)
+- ✅ **~80/102 const instances** (78% complete)
+- ⏳ **128 no-op expressions** (Pending)
+- ⏳ **361 line length issues** (Pending)
+- ⏳ **623 documentation instances** (Pending)
+
+### Run Analysis
+
+```bash
+# Static analysis
+flutter analyze
+
+# Format code
+dart format lib/
+
+# Run tests
+flutter test
+
+# Code generation (if needed)
+flutter pub run build_runner build
+```
+
+### Linting Rules
+
+The project uses `very_good_analysis` which enforces strict linting rules for code quality.
+
+**Documentation**: See `documents/` folder for detailed analysis reports:
+- `CODE_QUALITY_REPORT.md` - Complete quality analysis
+- `CODE_QUALITY_ACTION_PLAN.md` - Improvement tracking
+- `LAYOUT_ISSUES.md` - UI/layout analysis
+
+---
+
+## 🎯 Development Workflow
+
+### Building Features
+
+1. **Create Feature Folder** in `lib/features/`
+2. **Add Providers** in `state/` folder
+3. **Create Models** in `data/models/`
+4. **Build Screens** in `ui/screens/`
+5. **Add Widgets** in `ui/widgets/`
 
 ### Code Generation
 
-Run code generation when using Riverpod annotations:
+When using Freezed models or code generation:
 
 ```bash
-flutter packages pub run build_runner build
+# Build generated files
+flutter pub run build_runner build
+
+# Watch for changes
+flutter pub run build_runner watch
 ```
 
-### Linting
-
-The project uses custom linting rules for Riverpod:
+### Hot Reload & Testing
 
 ```bash
-flutter analyze
-```
+# Run with hot reload
+flutter run
 
-### Testing
+# Hot reload shortcut: Press 'r' in terminal
+# Full restart: Press 'R' in terminal
 
-Run the test suite:
-
-```bash
+# Run tests
 flutter test
+
+# Run specific test file
+flutter test test/unit/logger_test.dart
 ```
 
-## Customization
+---
 
-### Adding New Screens
+## 📲 Deployment
 
-1. Create screen in `lib/ui/screens/`
-2. Add route in `lib/core/constants.dart`
-3. Update navigation logic
+### Build Android APK
 
-### Adding New Providers
+```bash
+# Debug APK
+flutter build apk --debug
 
-1. Create provider in `lib/state/`
-2. Export in relevant files
-3. Use in UI components
+# Release APK (optimized)
+flutter build apk --release
 
-### Extending Theme
+# Split APK by architecture
+flutter build apk --split-per-abi --release
+```
 
-1. Add colors/typography to `lib/core/theme.dart`
-2. Update light/dark theme configurations
-3. Use in UI components
+### Build iOS App
 
-## Contributing
+```bash
+# Debug IPA
+flutter build ios --debug
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+# Release IPA
+flutter build ios --release
+```
 
-## License
+### Build Web
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+```bash
+flutter build web --release
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Issues & Solutions
+
+#### "Flutter version not compatible"
+```bash
+# Upgrade Flutter to required version
+flutter upgrade
+
+# Check version
+flutter --version
+```
+
+#### "Packages not found"
+```bash
+# Clean and reinstall
+flutter clean
+flutter pub get
+```
+
+#### "Build cache issues"
+```bash
+# Clean build
+flutter clean
+rm -rf .dart_tool
+flutter pub get
+```
+
+#### "Code generation not working"
+```bash
+# Rebuild generated files
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+---
+
+## 📚 Resources
+
+### Documentation
+- [Flutter Official Docs](https://flutter.dev/docs)
+- [Riverpod Documentation](https://riverpod.dev)
+- [Dio Documentation](https://pub.dev/packages/dio)
+- [Material Design 3](https://m3.material.io)
+
+### Project Documentation
+- `documents/README.md` - Project documentation index
+- `documents/CODE_QUALITY_REPORT.md` - Detailed code quality analysis
+- `documents/LAYOUT_ISSUES.md` - UI/layout improvements needed
+- `documents/TIME_TRACKING.md` - Development time log
+
+### Useful Commands
+
+```bash
+# Check Flutter setup
+flutter doctor -v
+
+# List devices
+flutter devices
+
+# Clean build
+flutter clean
+
+# Get latest packages
+flutter pub upgrade
+
+# Run tests with coverage
+flutter test --coverage
+
+# Analyze code
+flutter analyze --no-fatal-infos
+```
+
+---
+
+## 👥 Team & Development
+
+### Environment
+- **IDE**: Android Studio / VS Code with Flutter extensions
+- **Source Control**: Git
+- **Code Style**: Dart formatting via `dart format`
+
+### Development Setup
+1. Install Flutter SDK (≥3.1.4)
+2. Run `flutter pub get`
+3. Run `flutter pub run build_runner build` (if needed)
+4. Start coding!
+
+### Code Style Guide
+- Follow [Effective Dart](https://dart.dev/guides/language/effective-dart)
+- Use `very_good_analysis` for linting
+- Format code with `dart format`
+- Write meaningful commit messages
+
+---
+
+## 📝 Version History
+
+### Current Version: 1.0.0
+- ✅ Modern Riverpod 3.x state management
+- ✅ Production-grade code quality improvements
+- ✅ Structured logging system
+- ✅ Comprehensive theme system
+- ✅ Error tracking with Sentry
+
+### Recent Updates (January 2026)
+- 🔄 Code quality improvements (Phase 1-3)
+- 🔄 Deprecation migrations
+- 🔄 Async safety improvements
+- 🔄 Layout analysis & optimization planning
+
+---
+
+## 📞 Support & Questions
+
+For issues, questions, or contributions:
+1. Check existing issues/PRs
+2. Review documentation in `documents/` folder
+3. Check code comments and inline documentation
+4. Reach out to the development team
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see LICENSE file for details.
+
+---
+
+**Happy coding! 🚀**
+
+*For detailed development guides and analysis reports, see the `documents/` folder.*
